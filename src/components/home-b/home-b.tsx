@@ -60,14 +60,8 @@ export function HomeB() {
       <HomeSimboli />
       <HomeMoto />
 
-      {/* 1 · Prima schermata: il sole (o la luna), il titolo, il percorso in cinque passi (come il menu, 22/11/2026), il medico */}
+      {/* 1 · Prima schermata: il titolo, il percorso in cinque passi (come il menu, 22/11/2026), il medico */}
       <section className="hb-hero" aria-labelledby="hb-titolo">
-        <span className="hb-astro" aria-hidden="true">
-          <i style={v({ "--x": "-11%", "--y": "88%", "--s": "2px", "--d": "-1.2s" })} />
-          <i style={v({ "--x": "29%", "--y": "115%", "--d": "-2.1s" })} />
-          <i style={v({ "--x": "56%", "--y": "127%", "--s": "2px", "--d": "-.6s" })} />
-          <i className="hb-solo-pc" style={v({ "--x": "-34%", "--y": "118%", "--s": "2px", "--d": "-2.8s" })} />
-        </span>
         <div className="hb-wrap hb-hero-g">
           <div className="hb-hero-t">
             <p className="hb-kicker">Gratis per cominciare</p>

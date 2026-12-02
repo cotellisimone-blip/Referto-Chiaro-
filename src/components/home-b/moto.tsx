@@ -5,7 +5,7 @@ import { useEffect } from "react";
 /**
  * Movimento della home «chiara e scura». A riposo tutto è visibile: niente resta nascosto in attesa dello scorrimento.
  * - `hb-anim` su <html>: il movimento è permesso (la persona non ha chiesto «meno movimento»).
- * - `hb-primo` su <html> per 1,8 s: il primo sguardo (le tappe del percorso salgono, il sole sorge).
+ * - `hb-primo` su <html> per 1,8 s: il primo sguardo (le tappe del percorso salgono).
  * - una tessera prende `hb-in` solo nell'attimo in cui sta per entrare dal basso, e allora «entra».
  * Al primo caricamento le due classi le mette già lo script delle preferenze (src/lib/prefs-init.ts), prima della prima
  * pittura (niente lampo); arrivando alla home da un'altra pagina le mette questo componente.

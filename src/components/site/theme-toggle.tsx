@@ -61,14 +61,11 @@ export function switchTheme(next: Theme, from?: { x: number; y: number }) {
   try {
     t = doc.startViewTransition(() => {
       save();
-      // L'astro della home (il sole o la luna) sorge di nuovo: la classe dura quanto la sua animazione.
-      root.classList.add("luce-cambio");
     });
   } catch {
     save();
     return;
   }
-  window.setTimeout(() => root.classList.remove("luce-cambio"), 1700);
   t.ready
     .then(() => {
       root.animate(

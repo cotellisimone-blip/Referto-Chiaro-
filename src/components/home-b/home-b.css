@@ -24,21 +24,7 @@ svg.hb-ic{width:1.15em;height:1.15em;flex:none}
 .hb-home h1 em,.hb-home h2 em{display:inline-block}
 .hb-hero{position:relative;padding-block:1.5rem 1rem;overflow:clip;overflow-clip-margin:48px}
 .hb-hero-g{display:grid;gap:1.1rem;position:relative;z-index:1}
-.hb-astro{position:absolute;right:-52px;top:-58px;width:150px;height:150px;pointer-events:none}
-.hb-astro::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--astro);box-shadow:var(--astro-sh)}
-.hb-astro::after{content:"";position:absolute;left:50%;top:50%;width:660px;height:660px;margin:-330px 0 0 -330px;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 37px,var(--anello) 37px 38px);-webkit-mask-image:radial-gradient(circle,transparent 80px,#000 82px,rgba(0,0,0,.5) 34%,transparent 62%);mask-image:radial-gradient(circle,transparent 80px,#000 82px,rgba(0,0,0,.5) 34%,transparent 62%)}
-.hb-astro i{position:absolute;left:var(--x);top:var(--y);width:var(--s,3px);height:var(--s,3px);border-radius:50%;background:#fff;box-shadow:0 0 7px 1px rgba(190,240,230,.85)}
-@media(max-width:399px){
-  .hb-astro i{display:none}
-}
-.hb-astro .hb-solo-pc{display:none}
-@media(min-width:900px){
-  .hb-astro .hb-solo-pc{display:block}
-}
-@media(min-width:900px){
-  .hb-astro{width:230px;height:230px;right:max(-70px,calc(50% - 690px));top:-104px}
-  .hb-astro::after{width:1000px;height:1000px;margin:-500px 0 0 -500px;background:repeating-radial-gradient(circle,transparent 0 51px,var(--anello) 51px 52px);-webkit-mask-image:radial-gradient(circle,transparent 120px,#000 122px,rgba(0,0,0,.5) 34%,transparent 62%);mask-image:radial-gradient(circle,transparent 120px,#000 122px,rgba(0,0,0,.5) 34%,transparent 62%)}
-}
+/* 2/12/2026 (scelta di Simone: «toglili, così sono accecanti»): tolti il sole e la luna in alto, con anelli, stelle e animazioni. Il pulsante della luce nella testata resta. */
 .hb-kicker{font-size:.76rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
 .hb-hero h1{font-size:clamp(2.35rem,5vw,3.9rem);margin-top:.55rem}
 .hb-lead{font-size:1.06rem;color:var(--soft);margin-top:.75rem;max-width:34rem;text-wrap:pretty}
@@ -272,8 +258,6 @@ svg.hb-art{position:absolute;right:-16px;top:-16px;width:88px;height:88px;opacit
 :root:not([data-theme="dark"]) .hb-home{--bg:#fbfaf6;--ink:#10303b;--soft:#2e4c57;--muted:#4f676e;--line:#dfe9e5;--accent:#00756f;--mark:#7be0d2;--r:26px;--h-font:var(--serif);--h-weight:560;
   --btn-bg:linear-gradient(180deg,#15485a,#0c3340);--btn-fg:#fff;--btn-sh:0 12px 22px -14px rgba(12,51,64,.8),inset 0 1px 0 rgba(255,255,255,.16);
   --sh-bg:rgba(251,250,246,.84);--luce-bg:#0c3340;--luce-line:#0c3340;--luce-fg:#ffe7b3;--luce-eco:rgba(12,51,64,.45);
-  --astro:radial-gradient(circle at 36% 38%,#fff8e6 0%,#ffe6b4 52%,#ffd595 100%);
-  --astro-sh:0 0 0 14px rgba(255,214,140,.2),0 0 0 34px rgba(255,214,140,.09),0 0 90px 44px rgba(255,203,128,.42);
   --anello:rgba(190,128,44,.3);
   --via-a:#00756f;--via-b:#3f86b8;--via-c:#00a79c;--via-dot:#0c3340;--via-dash:.1 6.6;--via-dot-glow:drop-shadow(0 0 4px rgba(0,167,156,.9));
   --tr-ic-bg:#e2f6f0;--tr-ic:#00665f;
@@ -282,7 +266,6 @@ svg.hb-art{position:absolute;right:-16px;top:-16px;width:88px;height:88px;opacit
 :root:not([data-theme="dark"]) .hb-home .hb-doc-p h2 em{background-image:linear-gradient(#ffd2a8,#ffd2a8)}
 @keyframes hb-evid{from{background-size:0% 38%}}
 html.hb-primo:not([data-theme="dark"]) .hb-home .hb-hero h1 em{animation:hb-evid 1s .3s cubic-bezier(.22,1,.36,1) backwards}
-:root:not([data-theme="dark"]) .hb-home .hb-astro i{display:none}
 :root:not([data-theme="dark"]) .hb-home .hb-k-pr{--tb:#0c3340;--tf:#fff;--ts:rgba(255,255,255,.85);--ta:#7be0d2;--ti:#7be0d2;--tic:#0c3340}
 :root:not([data-theme="dark"]) .hb-home .hb-k-es{--tb:#e2f6f0;--tc:#c4efe3;--ta:#00665f}
 :root:not([data-theme="dark"]) .hb-home .hb-k-re{--tb:#e6f0f8;--tc:#cbe2f5;--ta:#1f5a82}
@@ -331,8 +314,6 @@ html.hb-primo:not([data-theme="dark"]) .hb-home .hb-hero h1 em{animation:hb-evid
   --btn-bg:linear-gradient(180deg,#9aece0,#6fdccd);--btn-fg:#06222b;--btn-sh:0 12px 22px -12px rgba(123,224,210,.4),inset 0 1px 0 rgba(255,255,255,.55);
   --chip-bg:transparent;--chip-fg:#fff;--round-bg:rgba(255,255,255,.06);--demo-bg:#041319;--foot-bg:#041319;--gp-bg:rgba(4,19,25,.5);--gp-line:rgba(255,255,255,.12);
   --sh-bg:rgba(6,26,34,.72);--luce-bg:#ffe7b3;--luce-line:#ffe7b3;--luce-fg:#3b2a08;--luce-eco:rgba(255,231,179,.5);
-  --astro:radial-gradient(circle at 27% 67%,rgba(96,150,144,.3) 0 6.5%,transparent 7.5%),radial-gradient(circle at 44% 86%,rgba(96,150,144,.24) 0 4.5%,transparent 5.5%),radial-gradient(circle at 16% 49%,rgba(96,150,144,.2) 0 3.5%,transparent 4.5%),radial-gradient(circle at 50% 60%,rgba(96,150,144,.16) 0 9%,transparent 10%),radial-gradient(circle at 36% 38%,#f6fcfa 0%,#d6efe9 46%,#a3d2c9 100%);
-  --astro-sh:0 0 0 12px rgba(190,240,230,.06),0 0 0 30px rgba(190,240,230,.035),0 0 70px 22px rgba(123,224,210,.32);
   --anello:rgba(255,255,255,.09);
   --via-a:#7be0d2;--via-b:#8cc3f5;--via-c:#7be0d2;--via-dot:#fff;--via-glow:drop-shadow(0 0 5px rgba(123,224,210,.7));--via-dot-glow:drop-shadow(0 0 6px #7be0d2) drop-shadow(0 0 2px #fff);
   --mini-solid:#0b222b;--mini-road:rgba(255,255,255,.14);--mini-muted:rgba(255,255,255,.7);--tag-bg:rgba(255,255,255,.1);--tag-fg:rgba(255,255,255,.8);--pv-f:34%;
@@ -353,7 +334,6 @@ html.hb-primo:not([data-theme="dark"]) .hb-home .hb-hero h1 em{animation:hb-evid
 :root[data-theme="dark"] .hb-home .hb-k-te{--ta:#a9cce0;--tg:159,195,214}
 :root[data-theme="dark"] .hb-home .hb-k-sh{--ta:#ffd98a;--tg:255,210,122}
 :root[data-theme="dark"] .hb-home .hb-filo{background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-:root[data-theme="dark"] .hb-home .hb-astro::before{scale:.9}
 :root[data-theme="dark"] .hb-home .hb-st{background:#0b2a35;color:var(--ta);box-shadow:inset 0 0 0 1.5px rgba(var(--tg),.7),0 0 0 5px rgba(var(--tg),.1),0 0 20px rgba(var(--tg),.38)}
 :root[data-theme="dark"] .hb-home .hb-k-pr .hb-st{background:#7be0d2;color:#06222b;--st-eco:#7be0d2}
 :root[data-theme="dark"] .hb-home .hb-docq{background:radial-gradient(70% 160% at 0% 0%,rgba(255,200,146,.36),transparent 64%),linear-gradient(118deg,#6a3e1f 0%,#44291c 52%,#22292c 100%);border:1px solid rgba(255,200,146,.6);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
@@ -410,10 +390,6 @@ html.hb-anim.hb-primo .hb-home .hb-filo li:nth-child(2){animation-delay:.3s}
 html.hb-anim.hb-primo .hb-home .hb-filo li:nth-child(3){animation-delay:.45s}
 html.hb-anim.hb-primo .hb-home .hb-filo li:nth-child(4){animation-delay:.6s}
 html.hb-anim.hb-primo .hb-home .hb-docq{animation-delay:.85s}
-@keyframes hb-sorge{from{translate:28px -34px;scale:.55;opacity:0}}
-html.hb-anim.hb-primo .hb-home .hb-astro,html.hb-anim.luce-cambio .hb-home .hb-astro{animation:hb-sorge 1.6s .06s cubic-bezier(.3,.75,.25,1) backwards}
-@keyframes hb-brilla{0%,100%{opacity:1}50%{opacity:.2}}
-html.hb-anim[data-theme="dark"] .hb-home .hb-astro i{animation:hb-brilla 3.6s var(--d,0s) ease-in-out infinite}
 @keyframes hb-via-va{0%{stroke-dashoffset:0;opacity:0}5%{stroke-dashoffset:0;opacity:1}28%{stroke-dashoffset:-33.33}36%{stroke-dashoffset:-33.33}59%{stroke-dashoffset:-66.67}67%{stroke-dashoffset:-66.67}90%{stroke-dashoffset:-100;opacity:1}96%,100%{stroke-dashoffset:-100;opacity:0}}
 html.hb-anim .hb-via-p{animation:hb-via-va 8s cubic-bezier(.6,0,.4,1) infinite}
 @keyframes hb-tocca{0%{opacity:0;scale:.92}3%{opacity:.9}16%,100%{opacity:0;scale:1.34}}
