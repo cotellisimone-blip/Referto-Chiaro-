@@ -148,7 +148,7 @@ export const CORE_SERVICES: CoreService[] = [
     envPriceKey: "PRICE_SECONDO_PARERE_CENTS",
     defaultPriceCents: PRICES.SECONDO_PARERE_BASE,
     // 2/12/2026 (P4, sì di Simone): tempi scritti, «entro 5 giorni lavorativi» (src/domain/convenienza.ts).
-    timing: "Sintesi scritta entro 5 giorni lavorativi da quando lo specialista accetta",
+    timing: "Sintesi scritta entro 5 giorni lavorativi dal sì dello specialista",
     who: "Un medico specialista abilitato e identificabile. Mai un'intelligenza artificiale.",
     includes: [
       "Per un quesito clinico circoscritto, accettato dallo specialista",

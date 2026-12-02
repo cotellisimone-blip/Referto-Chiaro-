@@ -128,7 +128,7 @@ export default function PrezziPage() {
             {medici
               ? "Molto è gratis. Paghi solo il referto spiegato e il medico. "
               : "Molto è gratis. Paghi solo il referto spiegato, valore per valore. "}
-            Nessun rinnovo automatico. In questa versione dimostrativa nessun
+            Niente rinnovi automatici. In questa versione dimostrativa nessun
             pagamento è reale.
           </p>
           <p className="mt-4 text-[1.0625rem]">
