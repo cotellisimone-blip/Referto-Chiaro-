@@ -46,8 +46,8 @@ const COLS = "grid grid-cols-[0.8fr_0.8fr_1fr] gap-x-2 sm:grid-cols-[1.4fr_0.6fr
 function Before() {
   return (
     <>
-      <p className="mt-11 text-[0.8125rem] font-bold uppercase tracking-wider text-[#5b6b70] sm:text-sm sm:tracking-widest">Laboratorio Analisi · referto n. 000000</p>
-      <div className="mt-3 border-y border-[#d9dfe0] py-2 text-[0.8125rem] text-[#3b4a4f] sm:text-[0.9375rem]">
+      <p className="mt-11 text-[0.875rem] font-bold uppercase tracking-wider text-[#5b6b70] sm:text-sm sm:tracking-widest">Laboratorio Analisi · referto n. 000000</p>
+      <div className="mt-3 border-y border-[#d9dfe0] py-2 text-[0.875rem] text-[#3b4a4f] sm:text-[0.9375rem]">
         <p className={`${COLS} border-b border-dashed border-[#d9dfe0] pb-2 font-bold`}>
           <span className="max-sm:hidden">ESAME</span>
           <span>RIS.</span>
