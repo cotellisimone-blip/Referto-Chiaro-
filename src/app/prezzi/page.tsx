@@ -128,7 +128,8 @@ export default function PrezziPage() {
             {medici
               ? "Molto è gratis. Paghi solo il referto spiegato e il medico. "
               : "Molto è gratis. Paghi solo il referto spiegato, valore per valore. "}
-            Niente rinnovi automatici. In questa versione dimostrativa nessun
+            {/* Su telefono «niente rinnovi» lo dicono già le domande sui pagamenti. */}
+            <span className="max-sm:hidden">Niente rinnovi automatici. </span>In questa versione dimostrativa nessun
             pagamento è reale.
           </p>
           <p className="mt-4 text-[1.0625rem]">
@@ -257,7 +258,8 @@ export default function PrezziPage() {
                     </div>
                     <p className="price-card-for">{s.forWhom}</p>
                     <div className="price-card-price">
-                      {prices ? <OfferPrice item={s} size="lg" /> : null}
+                      {/* 2/12/2026: su telefono «prezzo fisso» sta accanto alla cifra, la pagina resta sotto le 7 schermate. */}
+                      {prices ? <OfferPrice item={s} size="lg" className={s.coreId ? undefined : "max-sm:flex max-sm:items-baseline max-sm:gap-x-3"} /> : null}
                     </div>
                     <p className="svc-meta price-card-time">
                       <Clock3 aria-hidden />
@@ -336,14 +338,15 @@ export default function PrezziPage() {
       {/* 22/11/2026 (analisi di chiarezza, punto 25, sì di Simone): il piano Famiglia (una proposta) non sta più tra i
           prezzi, dove sembrava un abbonamento da comprare. Resta descritto in /famiglia#piano. */}
 
-      <section aria-labelledby="pagamenti-titolo" className="section">
+      <section aria-labelledby="pagamenti-titolo" className="section-tight">
         <div className="container-rc grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[0.7fr_1.3fr] lg:gap-14">
           <div>
             <p className="eyebrow">Pagamenti</p>
             <h2 id="pagamenti-titolo" className="display-lg mt-3">
               Senza sorprese.
             </h2>
-            <p className="lead mt-4">
+            {/* Su telefono basta il titolo: le stesse cose le dicono le domande qui sotto. */}
+            <p className="lead mt-4 max-sm:hidden">
               Vedi sempre prezzo e tempi prima di pagare.
               {medici ? " Con un medico, paghi solo dopo la sua conferma." : ""}
             </p>
