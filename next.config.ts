@@ -116,7 +116,12 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
-    return [{ source: "/(.*)", headers: SECURITY_HEADERS }];
+    // 2/12/2026: /vai porta alla farmacia della selezione senza dire da quale pagina arrivi (src/app/vai/[prodotto]/route.ts).
+    const NO_REFERRER = SECURITY_HEADERS.map((h) => (h.key === "Referrer-Policy" ? { ...h, value: "no-referrer" } : h));
+    return [
+      { source: "/((?!vai/).*)", headers: SECURITY_HEADERS },
+      { source: "/vai/:prodotto", headers: NO_REFERRER },
+    ];
   },
   turbopack: {
     rules: {

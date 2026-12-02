@@ -47,6 +47,11 @@ export function provePagine(pages: readonly string[]) {
       hrefs.forEach((h) => seen.add(h || "/"));
     }
     for (const href of seen) {
+      // 2/12/2026: /vai/{prodotto} porta fuori, alla farmacia della selezione: basta il rimando, senza seguirlo.
+      if (href.startsWith("/vai/")) {
+        expect((await request.get(href, { maxRedirects: 0 })).status(), href).toBe(302);
+        continue;
+      }
       const res = await request.get(href);
       expect(res.status(), href).toBe(200);
     }

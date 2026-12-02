@@ -2,7 +2,8 @@ import Link from "next/link";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { Jar } from "@/components/wow/jar";
 import { INTEGRATORI_COLORS, getIntegratore } from "@/content/integratori";
-import { linkNegozio, prodottiScaffale } from "@/content/scaffale";
+import { destinazione, inSelezione, prodottiScaffale } from "@/content/scaffale";
+import { AVVISO_AFFILIAZIONE, farmacistaSelezione, firmaSelezione } from "@/content/affiliazione";
 import "./scaffale.css";
 
 /**
@@ -17,8 +18,11 @@ export function ScaffaleStrip({ scheda, titolo, limit, id = "scaffale", criteri 
   const all = prodottiScaffale(scheda);
   const list = limit ? all.slice(0, limit) : all;
   if (!list.length) return null;
-  const esempi = list.some((p) => p.esempio);
-  const etichetta = esempi ? "Esempi, nessun accordo" : "Pubblicità";
+  // 2/12/2026: la selezione Cura Privata in una farmacia online partner. Un prodotto è «vero» solo con la farmacia
+  // configurata e la sua pagina sul dominio della farmacia (src/content/affiliazione.ts); gli altri restano esempi.
+  const esempi = list.some((p) => !inSelezione(p));
+  const affiliati = list.some((p) => inSelezione(p));
+  const etichetta = esempi ? "Esempi, nessun accordo" : "Link di affiliazione";
   return (
     <aside className="scf" id={id} aria-labelledby={`${id}-t`} data-testid="scaffale">
       <div className="scf-head">
@@ -27,23 +31,25 @@ export function ScaffaleStrip({ scheda, titolo, limit, id = "scaffale", criteri 
           <span className="scf-adv">{etichetta}</span>
         </p>
         <h2 id={`${id}-t`} className="scf-t">
-          {titolo ?? (esempi ? "Dopo aver capito: alcuni prodotti in commercio" : "Dopo aver capito: i prodotti dei negozi partner")}
+          {titolo ?? (esempi ? "Dopo aver capito: la selezione Cura Privata, per ora di esempio" : "Dopo aver capito: la selezione Cura Privata")}
         </h2>
         <p className="scf-d">
           Separati dalle spiegazioni. Prima di cominciare un integratore chiedi al medico o al farmacista, soprattutto se prendi farmaci.
-          {esempi ? " Questi sono esempi: non abbiamo ancora accordi con le aziende né con i negozi." : ""}
+          {esempi ? " Questi sono esempi: non abbiamo ancora accordi con le aziende né con le farmacie." : ""}
         </p>
+        <p className="scf-d" data-testid="scaffale-firma">{firmaSelezione(farmacistaSelezione())}</p>
       </div>
       <ul className={`scf-list${list.length > 2 ? " scf-row" : ""}`}>
         {list.map((p) => {
           const i = getIntegratore(p.scheda);
           const [c, d] = INTEGRATORI_COLORS[p.scheda] ?? ["#F6B98E", "#A4471F"];
+          const dest = destinazione(p);
           return (
             <li key={p.id} className="scf-card" data-prodotto={p.id}>
               <div className="scf-top">
                 <Jar c={c} d={d} size={44} />
                 <span className="scf-tags">
-                  {p.esempio ? <span className="scf-ex">Esempio</span> : <span className="scf-adv">Pubblicità</span>}
+                  {inSelezione(p) ? <span className="scf-adv">Affiliazione</span> : <span className="scf-ex">Esempio</span>}
                 </span>
               </div>
               <p className="scf-brand">{p.marca}</p>
@@ -54,25 +60,29 @@ export function ScaffaleStrip({ scheda, titolo, limit, id = "scaffale", criteri 
                   Prima leggi: {i.name} <ArrowRight aria-hidden />
                 </Link>
               ) : null}
-              <p className="scf-shops-h">Prezzo e acquisto nel negozio:</p>
-              <ul className="scf-shops">
-                {p.negozi.map((n) => (
-                  <li key={n.nome}>
-                    <a href={linkNegozio(n)} target="_blank" rel="sponsored nofollow noopener noreferrer" className="scf-shop">
-                      {n.nome} <ExternalLink aria-hidden />
-                      <span className="sr-only"> (si apre in un&apos;altra scheda)</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
+              {dest ? (
+                <>
+                  <p className="scf-shops-h">Prezzo e acquisto nella farmacia:</p>
+                  <ul className="scf-shops">
+                    <li>
+                      {/* Passa da /vai: conta il clic (solo il totale del giorno) e apre la farmacia senza dire da quale pagina arrivi. */}
+                      <a href={`/vai/${p.id}`} target="_blank" rel="sponsored nofollow noopener noreferrer" className="scf-shop" data-affiliato={dest.affiliato ? "1" : "0"}>
+                        {dest.negozio} <ExternalLink aria-hidden />
+                        <span className="sr-only"> (si apre in un&apos;altra scheda)</span>
+                      </a>
+                    </li>
+                  </ul>
+                </>
+              ) : null}
             </li>
           );
         })}
       </ul>
+      {affiliati ? <p className="scf-foot" data-testid="avviso-affiliazione">{AVVISO_AFFILIAZIONE}</p> : null}
       {criteri ? (
       <p className="scf-foot">
         <Link prefetch={false} href="/scaffale">
-          Come scegliamo i prodotti dello Scaffale
+          Come scegliamo i prodotti della selezione
         </Link>
       </p>
       ) : null}

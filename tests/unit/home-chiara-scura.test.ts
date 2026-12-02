@@ -187,7 +187,8 @@ describe("le pagine delle tessere della home", () => {
       }
     }
     const strip = readFileSync("src/components/scaffale/scaffale-strip.tsx", "utf8");
-    expect(strip).toContain("Pubblicità");
+    // 2/12/2026: il modello è l'affiliazione con una farmacia online; l'etichetta lo dice.
+    expect(strip).toContain("Affiliazione");
     expect(strip).toContain('rel="sponsored nofollow noopener noreferrer"');
     expect(JSON.stringify(PRODOTTI_SCAFFALE)).not.toMatch(/€|cura|guarisc|previen|migliora/i);
     // 27/11/2026 (fase 1): le schede degli integratori si aprono dal report: niente prodotti lì.

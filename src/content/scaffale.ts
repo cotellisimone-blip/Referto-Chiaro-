@@ -13,6 +13,8 @@
  * programma di affiliazione (resta `url` come pagina pulita) e si toglie `esempio`. Spegnere tutti gli esempi:
  * SCAFFALE_ESEMPI="false".
  */
+import { farmaciaPartner, linkAffiliato } from "./affiliazione";
+
 export type NegozioScaffale = {
   /** Nome del negozio online, come lo scrive lui. */
   nome: string;
@@ -30,6 +32,11 @@ export type ProdottoScaffale = {
   nome: string;
   formato: string;
   negozi: NegozioScaffale[];
+  /**
+   * 2/12/2026: la pagina del prodotto nella farmacia partner (src/content/affiliazione.ts). Quando c'è, e la farmacia è
+   * configurata, il prodotto entra nella selezione vera e il collegamento passa dal programma di affiliazione.
+   */
+  partnerUrl?: string | null;
   /** true = prodotto messo solo per provare la grafica, senza accordi con l'azienda o con i negozi. */
   esempio: boolean;
 };
@@ -85,6 +92,20 @@ export const PRODOTTI_SCAFFALE: ProdottoScaffale[] = [
   },
 ];
 
+/** Dove porta il collegamento di un prodotto: la farmacia partner con l'affiliazione, oppure il primo negozio dell'esempio. */
+export function destinazione(p: ProdottoScaffale, env: Record<string, string | undefined> = process.env): { url: string; negozio: string; affiliato: boolean } | null {
+  const partner = farmaciaPartner(env);
+  const aff = partner && p.partnerUrl ? linkAffiliato(p.partnerUrl, partner) : null;
+  if (partner && aff) return { url: aff, negozio: partner.nome, affiliato: true };
+  const n = p.negozi[0];
+  return n ? { url: linkNegozio(n), negozio: n.nome, affiliato: false } : null;
+}
+
+/** true se il prodotto è nella selezione vera: farmacia partner configurata e pagina del prodotto sul suo dominio. */
+export function inSelezione(p: ProdottoScaffale, env: Record<string, string | undefined> = process.env): boolean {
+  return destinazione(p, env)?.affiliato === true;
+}
+
 /** Gli esempi si vedono finché SCAFFALE_ESEMPI non è "false" (letto alla build). */
 export function scaffaleEsempiVisibili(): boolean {
   const v = process.env.NEXT_PUBLIC_SCAFFALE_ESEMPI ?? process.env.SCAFFALE_ESEMPI;
@@ -93,11 +114,15 @@ export function scaffaleEsempiVisibili(): boolean {
 
 /** I prodotti da mostrare: tutti, oppure quelli collegati a una scheda. Vuoto se gli esempi sono spenti. */
 export function prodottiScaffale(scheda?: string): ProdottoScaffale[] {
-  const list = PRODOTTI_SCAFFALE.filter((p) => scaffaleEsempiVisibili() || !p.esempio);
+  const list = PRODOTTI_SCAFFALE.filter((p) => inSelezione(p) || scaffaleEsempiVisibili());
   return scheda ? list.filter((p) => p.scheda === scheda) : list;
 }
 
 /** Il collegamento da usare: quello di affiliazione quando c'è, altrimenti la pagina del prodotto. */
 export function linkNegozio(n: NegozioScaffale): string {
   return n.affiliateUrl ?? n.url;
+}
+
+export function getProdottoScaffale(id: string): ProdottoScaffale | null {
+  return PRODOTTI_SCAFFALE.find((p) => p.id === id) ?? null;
 }

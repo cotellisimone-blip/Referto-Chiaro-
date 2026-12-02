@@ -89,3 +89,10 @@ Le 15 proposte approvate da Simone (vedi `docs/cura-privata/CONCORRENTI_PROPOSTE
 - [ ] Referto nella tua lingua: controlli di sicurezza nelle altre lingue e revisione di una persona madrelingua per ognuna, prima di aprire
 - [ ] Laboratori, aziende, farmacie, assicurazioni: oggi solo pagine e liste d'attesa, nessun accordo firmato
 - [ ] Piano Famiglia e pacchetto: prezzi decisi (39 €/anno, 3,90 €/mese, 17,90 € per 3 referti) da confermare con il commercialista (IVA, ricevute)
+
+## Selezione Cura Privata in una farmacia online (2/12/2026)
+Affiliazione con UNA farmacia online (`src/content/affiliazione.ts`, `/vai/{prodotto}`). Finché manca la configurazione, lo Scaffale mostra solo esempi dichiarati.
+- [ ] Contratto con la farmacia (rete di affiliazione, per esempio Awin) e logo ministeriale per la vendita online verificato
+- [ ] `AFFILIATE_FARMACIA_NOME`, `AFFILIATE_FARMACIA_DOMINIO`, `AFFILIATE_FARMACIA_LINK` e, per ogni prodotto, `partnerUrl` in `src/content/scaffale.ts`
+- [ ] Un farmacista rivede e firma la selezione: `FARMACISTA_SELEZIONE="nome|iscrizione all'Ordine|AAAA-MM-GG"`
+- [ ] Avvocato: testo dell'avviso di affiliazione e criteri pubblici della pagina /scaffale

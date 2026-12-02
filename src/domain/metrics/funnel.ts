@@ -36,6 +36,8 @@ export const VETRINA_EVENTS = [
   "avvisami-famiglia",
   // 14/11/2026: con i medici spenti, quante persone toccano «Avvisami» nel blocco «Presto anche con un medico».
   "cta-presto-medico",
+  // 2/12/2026: clic verso la farmacia della selezione Cura Privata (/vai/{prodotto}). Solo il totale del giorno.
+  "scaffale-clic",
 ] as const;
 
 export const PUBLIC_EVENTS = ["visita-home", "cta-capisci", "cta-medico", "cta-parere", "cta-domicilio", ...PDP_EVENTS, ...VETRINA_EVENTS] as const;

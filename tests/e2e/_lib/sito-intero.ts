@@ -10,7 +10,7 @@ const TITLE_MAX = 65;
 const DESCRIPTION_MAX = 160;
 
 /** Aree con accesso, API e file: non fanno parte del sito pubblico. */
-const FUORI = /^\/(api|area-personale|medico|admin|accedi|prova|richiedi|richieste|_next)(\/|$)|\.[a-z0-9]{2,5}$/i;
+const FUORI = /^\/(api|area-personale|medico|admin|accedi|prova|richiedi|richieste|vai|_next)(\/|$)|\.[a-z0-9]{2,5}$/i;
 /** Indirizzi uniti nelle tre sezioni (punto 1): devono rimandare, non esistere. */
 export const RIMANDI: Record<string, string> = { "/referti": "/lettura-referti", "/servizi/prevenzione": "/prevenzione", "/con-un-medico": "/medici" };
 /** Finché i medici sono «In arrivo» il sito ne parla al futuro (punto 3): queste frasi al presente non devono comparire. */

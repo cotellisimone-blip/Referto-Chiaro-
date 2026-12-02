@@ -120,10 +120,12 @@ export function IntegratoreArticle({ slug }: { slug: string }) {
           </aside>
         </div>
         {/* 27/11/2026 (fase 1): niente prodotti qui. Questa scheda si apre anche dal report, accanto ai propri valori:
-            i prodotti restano nello Scaffale, a parte (src/components/scaffale/scaffale-strip.tsx). */}
+            i prodotti restano nello Scaffale, a parte (src/components/scaffale/scaffale-strip.tsx).
+            2/12/2026 (affiliazione con una farmacia online): in fondo, un solo collegamento alla selezione, mai un prodotto. */}
         <div className="tm-wrap">
-          <p className="ds-p mt-8">
-            I prodotti in commercio non sono in questa pagina: stanno nello <Link href="/scaffale">Scaffale</Link>, separati dalle spiegazioni.
+          <p className="ds-p mt-8" data-testid="scheda-selezione">
+            Dove comprarlo? Non in questa pagina: i prodotti stanno nella <Link href="/scaffale">selezione Cura Privata</Link>, in una farmacia
+            online, separati dalle spiegazioni. Prima chiedi al medico o al farmacista, soprattutto se prendi farmaci.
           </p>
         </div>
       </section>

@@ -177,7 +177,7 @@ test.describe("home chiara e scura", () => {
       ["/prevenzione/alimentazione", /Mangiare bene,\s*senza mode\./],
       ["/prevenzione/screening", /Gli screening gratuiti,\s*per chi e quando\./],
       ["/vicino-a-te", /Il servizio pubblico,\s*vicino a te\./],
-      ["/scaffale", /Lo Scaffale:\s*pubblicità, e lo diciamo\./],
+      ["/scaffale", /La selezione Cura Privata:\s*in una farmacia, e lo diciamo\./],
     ] as const) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 }), path).toHaveText(h1);

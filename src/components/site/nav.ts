@@ -111,7 +111,7 @@ export const EXTRA_PAGES = [
   // 19/11/2026: le pagine delle tessere della home «chiara e scura».
   { href: "/vicino-a-te", label: "Vicino a te: medico di famiglia, CUP, guardia medica" },
   { href: "/strumenti/preparati-alla-visita", label: "Preparati alla visita" },
-  { href: "/scaffale", label: "Lo Scaffale: i criteri per i partner" },
+  { href: "/scaffale", label: "La selezione Cura Privata: come scegliamo" },
   { href: "/per-le-strutture", label: "Per le strutture" },
   // 2/12/2026 («Battere i concorrenti»): le nuove pagine dei servizi e dei programmi con partner.
   { href: "/referto-nella-tua-lingua", label: "Il referto nella tua lingua" },
