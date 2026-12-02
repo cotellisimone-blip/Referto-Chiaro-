@@ -1,3 +1,4 @@
+import { domandeRefertoCents } from "@/domain/convenienza";
 import { PRESTAZIONI, prestazioneCents, type PrestazioneKind } from "./listino";
 
 /**
@@ -122,6 +123,8 @@ export interface BookingRequest {
   deliveryDays: number | null;
   /** Prezzo registrato alla conferma: non cambia se poi cambia il listino. */
   priceCents: number | null;
+  /** 2/12/2026 (S2): videoconsulto «breve», 15 minuti sulle domande del referto (39 €). Assente = standard. */
+  formato?: "breve" | "standard";
   payment: { status: "nessuno" | "fallito" | "pagato" | "rimborsato"; attempts: number; ref: string | null };
   /** Messaggio del medico (documenti richiesti, esito, motivo di indisponibilità). */
   notice: string | null;
@@ -391,6 +394,13 @@ export interface NewRequestInput {
   specialtyId?: string | null;
   documents?: DemoDocument[];
   start?: string | null;
+  /** Solo per il video: «breve» = 15 minuti sul referto (S2). */
+  formato?: "breve" | "standard";
+}
+
+/** Prezzo di una richiesta: il video «breve» (15 minuti sul referto) ha il suo prezzo, il resto il listino. */
+export function requestPriceCents(r: Pick<BookingRequest, "kind" | "formato">): number {
+  return r.kind === "video" && r.formato === "breve" ? domandeRefertoCents() : prestazioneCents(r.kind);
 }
 
 function pickDoctor(s: PrestazioniState, kind: PrestazioneKind, start: string, opts: { cap?: string }, exceptRequestId: string | null): string | null {
@@ -444,6 +454,7 @@ export function createRequest(
     specialtyId: input.kind === "parere" ? (input.specialtyId ?? null) : null,
     documents: input.documents ?? [],
     requestedStart: input.kind === "parere" ? null : (input.start ?? null),
+    ...(input.kind === "video" && input.formato === "breve" ? { formato: "breve" as const } : {}),
     doctorId,
     proposal: null,
     scheduledStart: null,
@@ -493,7 +504,7 @@ export function confirmRequest(s: PrestazioniState, id: string, now: Date): ({ o
     status: "confermata",
     scheduledStart: r.proposal.start,
     deliveryDays: r.proposal.deliveryDays,
-    priceCents: prestazioneCents(r.kind),
+    priceCents: requestPriceCents(r),
     payment: { status: "pagato", attempts: r.payment.attempts + 1, ref: `SIM-${r.code}` },
     proposal: null,
     notice: null,

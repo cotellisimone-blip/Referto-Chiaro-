@@ -81,13 +81,17 @@ const FAQ = [
   },
   {
     q: "Lo spazio personale è gratis?",
-    a: "Nella proposta sì: il tuo archivio, i tuoi numeri nel tempo e i tuoi promemoria restano gratuiti. Il piano Famiglia serve quando segui anche altre persone.",
+    a: "Sì: il tuo archivio, i tuoi numeri nel tempo e i tuoi promemoria restano gratuiti. Il piano Famiglia serve quando segui anche altre persone, o quando fai spiegare molti referti.",
+  },
+  {
+    q: "Il piano si rinnova da solo?",
+    a: "No. Paghi una volta, per un anno o per un mese. Prima della scadenza ti avvisiamo e scegli tu se continuare.",
   },
 ];
 
 /**
  * «Famiglia» (13/11/2026): la promessa che fa restare. Referti e visite restano la porta d'ingresso; qui si spiega
- * perché si torna. Pezzi veri di prodotto sui referti inventati di «Lucia (esempio)». Il piano è una PROPOSTA.
+ * perché si torna. Pezzi veri di prodotto sui referti inventati di «Lucia (esempio)». Dal 2/12/2026 il piano è attivo.
  */
 export default function FamigliaPage() {
   const prices = publicPricesEnabled();
@@ -257,7 +261,7 @@ export default function FamigliaPage() {
                     {p.per}
                   </span>
                   <span className="mt-1 block text-[1rem] text-muted">
-                    {p.monthly}
+                    {p.monthly}, oppure {p.monthPass} per un solo mese
                     {p.breakEven
                       ? `. Conviene già dal ${p.breakEven}° referto spiegato in un anno.`
                       : ""}
@@ -274,21 +278,36 @@ export default function FamigliaPage() {
                   </li>
                 ))}
               </ul>
-              <div className="mt-7 grid gap-5 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start">
-                <Link
-                  href="/accedi?next=/area-personale/famiglia"
-                  className="btn btn-primary btn-lg"
-                >
-                  Provala nella demo{" "}
-                  <ArrowRight aria-hidden className="btn-arrow h-5 w-5" />
-                </Link>
-                <div className="min-w-0">
-                  <p className="text-[1rem] font-bold text-ink">
-                    Avvisami quando parte
-                  </p>
-                  <WaitlistForm interest="famiglia" compact />
+              {p.proposal ? (
+                <div className="mt-7 grid gap-5 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start">
+                  <Link
+                    href="/accedi?next=/area-personale/famiglia"
+                    className="btn btn-primary btn-lg"
+                  >
+                    Provala nella demo{" "}
+                    <ArrowRight aria-hidden className="btn-arrow h-5 w-5" />
+                  </Link>
+                  <div className="min-w-0">
+                    <p className="text-[1rem] font-bold text-ink">
+                      Avvisami quando parte
+                    </p>
+                    <WaitlistForm interest="famiglia" compact />
+                  </div>
                 </div>
-              </div>
+              ) : (
+                // 2/12/2026 (P2, sì di Simone): il piano è attivo. Un anno o un mese, senza rinnovo automatico.
+                <div className="mt-7" data-testid="piano-famiglia-attivo">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <Link href="/accedi?next=/area-personale/acquisti" className="btn btn-primary btn-lg btn-wrap" data-testid="famiglia-attiva-anno">
+                      Attiva un anno · {p.amount} <ArrowRight aria-hidden className="btn-arrow h-5 w-5" />
+                    </Link>
+                    <Link href="/accedi?next=/area-personale/acquisti" className="btn btn-secondary btn-lg btn-wrap">
+                      Prova un mese · {p.monthPass}
+                    </Link>
+                  </div>
+                  <p className="mt-3 text-[1rem] text-muted">Si paga una volta: nessun rinnovo automatico. In questa versione dimostrativa nessun pagamento è reale.</p>
+                </div>
+              )}
             </div>
           </div>
         </div>

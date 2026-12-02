@@ -215,7 +215,7 @@ CREATE TABLE IF NOT EXISTS waitlist (
 );
 -- Cura Privata (8/11/2026): liste d'attesa per i servizi in preparazione. Idempotente sui database esistenti.
 ALTER TABLE waitlist DROP CONSTRAINT IF EXISTS waitlist_interest_check;
-ALTER TABLE waitlist ADD CONSTRAINT waitlist_interest_check CHECK (interest IN ('completo', 'secondo-parere', 'strutture', 'archivio', 'visite', 'prevenzione', 'domicilio', 'famiglia'));
+ALTER TABLE waitlist ADD CONSTRAINT waitlist_interest_check CHECK (interest IN ('completo', 'secondo-parere', 'strutture', 'archivio', 'visite', 'prevenzione', 'domicilio', 'famiglia', 'lingue', 'esami', 'aziende', 'farmacie', 'partner'));
 
 -- Medici: profilo collegato a un utente con ruolo 'physician'. Verifica a carico dell'admin.
 CREATE TABLE IF NOT EXISTS physicians (
@@ -343,7 +343,7 @@ INSERT INTO schema_migrations(version) VALUES (4) ON CONFLICT DO NOTHING;
 -- ---------------------------------------------------------------------------
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS ref_id uuid;
 ALTER TABLE orders DROP CONSTRAINT IF EXISTS orders_service_check;
-ALTER TABLE orders ADD CONSTRAINT orders_service_check CHECK (service IN ('essenziale', 'completo', 'secondo-parere', 'videoconsulto'));
+ALTER TABLE orders ADD CONSTRAINT orders_service_check CHECK (service IN ('essenziale', 'completo', 'secondo-parere', 'videoconsulto', 'pacchetto3', 'famiglia-anno', 'famiglia-mese'));
 CREATE INDEX IF NOT EXISTS orders_ref_idx ON orders(ref_id);
 ALTER TABLE cases ADD COLUMN IF NOT EXISTS awaiting_payment boolean NOT NULL DEFAULT false;
 ALTER TABLE consents DROP CONSTRAINT IF EXISTS consents_kind_check;
@@ -421,7 +421,7 @@ ALTER TABLE funnel_source_daily ENABLE ROW LEVEL SECURITY;
 -- Ciclo 4 (12/11/2026): «Avvisami nella mia zona». Interesse per la visita a domicilio e CAP facoltativo
 -- (solo 5 cifre: è una zona, non un indirizzo), per capire dove c'è domanda.
 ALTER TABLE waitlist DROP CONSTRAINT IF EXISTS waitlist_interest_check;
-ALTER TABLE waitlist ADD CONSTRAINT waitlist_interest_check CHECK (interest IN ('completo', 'secondo-parere', 'strutture', 'archivio', 'visite', 'prevenzione', 'domicilio', 'famiglia'));
+ALTER TABLE waitlist ADD CONSTRAINT waitlist_interest_check CHECK (interest IN ('completo', 'secondo-parere', 'strutture', 'archivio', 'visite', 'prevenzione', 'domicilio', 'famiglia', 'lingue', 'esami', 'aziende', 'farmacie', 'partner'));
 ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS cap text CHECK (cap IS NULL OR cap ~ '^[0-9]{5}$');
 ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS source text CHECK (source IS NULL OR source IN ('diretto', 'google', 'facebook', 'instagram', 'tiktok', 'whatsapp', 'email', 'medico', 'altro'));
 INSERT INTO schema_migrations(version) VALUES (8) ON CONFLICT DO NOTHING;
@@ -474,7 +474,7 @@ CREATE POLICY reminders_owner ON reminders USING (user_id = NULLIF(current_setti
 ALTER TABLE consents DROP CONSTRAINT IF EXISTS consents_kind_check;
 ALTER TABLE consents ADD CONSTRAINT consents_kind_check CHECK (kind IN ('terms', 'privacy', 'health-data', 'marketing', 'subject-declaration', 'second-opinion', 'video-consult', 'family-delegation'));
 ALTER TABLE waitlist DROP CONSTRAINT IF EXISTS waitlist_interest_check;
-ALTER TABLE waitlist ADD CONSTRAINT waitlist_interest_check CHECK (interest IN ('completo', 'secondo-parere', 'strutture', 'archivio', 'visite', 'prevenzione', 'domicilio', 'famiglia'));
+ALTER TABLE waitlist ADD CONSTRAINT waitlist_interest_check CHECK (interest IN ('completo', 'secondo-parere', 'strutture', 'archivio', 'visite', 'prevenzione', 'domicilio', 'famiglia', 'lingue', 'esami', 'aziende', 'farmacie', 'partner'));
 INSERT INTO schema_migrations(version) VALUES (9) ON CONFLICT DO NOTHING;
 
 -- 18/11/2026 (terzo giro, punto 3): il nome del referto lo scegliamo noi (tipo e data del prelievo) finché la persona
@@ -512,3 +512,38 @@ INSERT INTO schema_migrations(version) VALUES (11) ON CONFLICT DO NOTHING;
 ALTER TABLE diary_entries DROP CONSTRAINT IF EXISTS diary_entries_diary_check;
 ALTER TABLE diary_entries ADD CONSTRAINT diary_entries_diary_check CHECK (diary IN ('pressione', 'glicemia', 'cefalea', 'sonno', 'peso', 'respiro'));
 INSERT INTO schema_migrations(version) VALUES (12) ON CONFLICT DO NOTHING;
+
+-- ---------------------------------------------------------------------------
+-- Schema v13 (2/12/2026, «Battere i concorrenti con prezzo e servizi», sì di Simone a tutte le 15 proposte):
+--  * ordini per il pacchetto da 3 referti e per il piano Famiglia (anno o un mese, senza rinnovo automatico);
+--  * referto_credits: referti già pagati con il pacchetto, che la persona usa quando vuole (non scadono);
+--  * family_plans: fino a quando il piano Famiglia è attivo, e quanti referti ha già usato nel periodo;
+--  * orders.refund_requested_at: la persona ha chiesto il rimborso del primo referto (garanzia di 14 giorni).
+-- I vincoli ripetuti più sopra (ordini, liste d'attesa) hanno già l'elenco completo: riavviare non fallisce.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS referto_credits (
+  user_id uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  credits integer NOT NULL DEFAULT 0 CHECK (credits >= 0),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+GRANT SELECT ON referto_credits TO app_rls;
+ALTER TABLE referto_credits ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS referto_credits_owner ON referto_credits;
+CREATE POLICY referto_credits_owner ON referto_credits USING (user_id = NULLIF(current_setting('app.user_id', true), '')::uuid);
+
+CREATE TABLE IF NOT EXISTS family_plans (
+  user_id uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  started_at timestamptz NOT NULL DEFAULT now(),
+  active_until timestamptz NOT NULL,
+  referti_used integer NOT NULL DEFAULT 0 CHECK (referti_used >= 0),
+  -- Referti inclusi nel periodo pagato: 24 con l'anno, 2 per ogni mese (src/domain/famiglia/piano.ts).
+  referti_limit integer NOT NULL DEFAULT 0 CHECK (referti_limit >= 0),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+GRANT SELECT ON family_plans TO app_rls;
+ALTER TABLE family_plans ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS family_plans_owner ON family_plans;
+CREATE POLICY family_plans_owner ON family_plans USING (user_id = NULLIF(current_setting('app.user_id', true), '')::uuid);
+
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS refund_requested_at timestamptz;
+INSERT INTO schema_migrations(version) VALUES (13) ON CONFLICT DO NOTHING;

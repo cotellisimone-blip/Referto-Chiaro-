@@ -322,9 +322,11 @@ describe("persone e piano", () => {
     expect(profileIdForDb("io")).toBeNull();
   });
 
-  it("il piano Famiglia è una proposta, con prezzo da variabile d'ambiente", () => {
+  // 2/12/2026 («Battere i concorrenti», P2, sì di Simone): il piano è attivo, anche per un solo mese.
+  it("il piano Famiglia è attivo, con prezzo da variabile d'ambiente e il mese a 3,90 €", () => {
     const p = famigliaPrice({});
-    expect(p.proposal).toBe(true);
+    expect(p.proposal).toBe(false);
+    expect(p.monthPass).toMatch(/^3,90\s?€$/);
     expect(p.amount).toMatch(/^39\s?€$/);
     expect(p.breakEven).toBe(5);
     expect(famigliaPrice({ PRICE_FAMIGLIA_YEAR_CENTS: "4900" }).amount).toMatch(

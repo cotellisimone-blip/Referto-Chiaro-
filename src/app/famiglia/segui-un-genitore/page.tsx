@@ -1,6 +1,7 @@
 import { pageTitle } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PIANO_FAMIGLIA_STATO, famigliaPrice } from "@/domain/famiglia/piano";
 import { ArrowRight, Phone } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { PageLd } from "@/components/site/page-ld";
@@ -65,6 +66,7 @@ const LONTANO = [
 ];
 
 export default function Page() {
+  const fam = famigliaPrice();
   return (
     <>
       <PageLd path="/famiglia/segui-un-genitore" meta={metadata} name="Segui la salute di un genitore" />
@@ -97,6 +99,25 @@ export default function Page() {
           </ol>
         </div>
       </section>
+
+      {/* 2/12/2026 (S4, sì di Simone): «Segui un genitore» è dentro il piano Famiglia. */}
+      {PIANO_FAMIGLIA_STATO === "attivo" ? (
+        <section aria-labelledby="genitore-piano" className="section pt-0" data-testid="genitore-piano">
+          <div className="container-rc">
+            <div className="fam-plan max-w-3xl">
+              <h2 id="genitore-piano" className="text-[1.5rem] font-extrabold text-ink">
+                Tutto questo è nel piano Famiglia.
+              </h2>
+              <p className="mt-3 text-[1.125rem] text-ink-soft">
+                {fam.amount} l&apos;anno, oppure {fam.monthPass} per un mese: la scheda del genitore, i suoi referti spiegati, i diari e i promemoria. Il tuo spazio resta gratis.
+              </p>
+              <Link href="/famiglia#piano" className="btn btn-primary btn-lg mt-5">
+                Scopri il piano <ArrowRight aria-hidden className="btn-arrow h-5 w-5" />
+              </Link>
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <section aria-labelledby="lontano-titolo" className="section bg-mist">
         <div className="container-rc">

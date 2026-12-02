@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { clsx } from "clsx";
+import { DOMANDE_REFERTO_MINUTI, GARANZIA_MEDICO, domandeRefertoCents } from "@/domain/convenienza";
+import { formatEuro as formatEuroPlain } from "@/domain/offerta";
 import { ArrowLeft, ArrowRight, BadgeCheck, CalendarCheck2, CalendarX2, Check, CircleSlash, CircleX, Clock3, FilePlus2, FileText, FlaskConical, Home, type LucideIcon, MapPin, Printer, ShieldCheck, Stethoscope, Video, WifiOff } from "lucide-react";
 import {
   DEMO_DOCUMENTS,
@@ -23,6 +25,7 @@ import {
   confirmRequest,
   connectionProblem,
   createRequest,
+  requestPriceCents,
   doctorFreeSlots,
   enterWaitingRoom,
   freeSlots,
@@ -221,6 +224,8 @@ export function PatientStart({ kind }: { kind: PrestazioneKind }) {
   const [docs, setDocs] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [outCap, setOutCap] = useState<string | null>(null);
+  // 2/12/2026 (S2): «Domande sul referto», 15 minuti a 39 €. Si arriva qui anche con ?formato=breve (dal report e da Prezzi).
+  const [formato, setFormato] = useState<"breve" | "standard">(() => (typeof window !== "undefined" && /[?&]formato=breve\b/.test(window.location.search) ? "breve" : "standard"));
   // Al cambio di passo (o a un nuovo errore) riporta in vista l'inizio del passo: su telefono la pagina resterebbe
   // scorsa in basso, con titolo e messaggio fuori schermo.
   const topRef = useRef<HTMLDivElement>(null);
@@ -241,6 +246,7 @@ export function PatientStart({ kind }: { kind: PrestazioneKind }) {
   const chosenSpecialty = specialtyId ?? (openSpecialties.length === 1 ? openSpecialties[0].id : null);
 
   const Icon = ICON[kind];
+  const breve = kind === "video" && formato === "breve";
   const payNote = kind === "parere" ? "Paghi solo se lo specialista accetta il caso." : "Paghi solo quando il medico conferma l'orario.";
   const header = (
     <header>
@@ -250,9 +256,9 @@ export function PatientStart({ kind }: { kind: PrestazioneKind }) {
       <h1 className="area-title mt-1">{info.title}</h1>
       <p className="area-lead">
         <strong className="text-ink">
-          <Price kind={kind} />
+          <Price kind={kind} cents={breve ? domandeRefertoCents() : undefined} />
         </strong>{" "}
-        · {info.durationLabel}. {payNote}
+        · {breve ? `circa ${DOMANDE_REFERTO_MINUTI} minuti in video, sulle domande del referto` : info.durationLabel}. {payNote} {kind !== "parere" ? GARANZIA_MEDICO : ""}
       </p>
     </header>
   );
@@ -294,6 +300,7 @@ export function PatientStart({ kind }: { kind: PrestazioneKind }) {
           specialtyId: kind === "parere" ? chosenSpecialty : null,
           documents: DEMO_DOCUMENTS.filter((d) => docs.includes(d.id)),
           start,
+          formato: kind === "video" ? formato : undefined,
         },
         n,
       ),
@@ -384,6 +391,27 @@ export function PatientStart({ kind }: { kind: PrestazioneKind }) {
 
           {step === "fascia" ? (
             <div className="form-card space-y-6">
+              {kind === "video" ? (
+                <fieldset data-testid="formato-video">
+                  <legend className="area-h3">Quanto tempo ti serve?</legend>
+                  <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+                    <label className="option-row">
+                      <input type="radio" name="formato" checked={formato === "standard"} onChange={() => setFormato("standard")} />
+                      <span>
+                        <b>20–25 minuti</b> · <Price kind="video" />
+                        <span className="block text-base text-ink-soft">Per qualunque dubbio</span>
+                      </span>
+                    </label>
+                    <label className="option-row">
+                      <input type="radio" name="formato" checked={formato === "breve"} onChange={() => setFormato("breve")} data-testid="formato-breve" />
+                      <span>
+                        <b>{DOMANDE_REFERTO_MINUTI} minuti sul referto</b> · {formatEuroPlain(domandeRefertoCents())}
+                        <span className="block text-base text-ink-soft">Solo le domande che ti ha lasciato il referto</span>
+                      </span>
+                    </label>
+                  </div>
+                </fieldset>
+              ) : null}
               {slots.length ? (
                 <SlotPicker big legend={kind === "domicilio" ? "Scegli quando vuoi il medico a casa" : "Scegli quando vuoi parlare con il medico"} slots={slots} value={start} onChange={setStart} now={now} />
               ) : (
@@ -528,7 +556,8 @@ export function PatientStart({ kind }: { kind: PrestazioneKind }) {
                 {kind === "domicilio" ? <Row label="Indirizzo" value={`${street}, ${cap} ${comune}`} /> : null}
                 <Row label="Per" value={self ? `${DEMO_PATIENT.name} (tu)` : `${otherName}${relation ? `, ${relation}` : ""}`} />
                 {docs.length ? <Row label="Documenti" value={DEMO_DOCUMENTS.filter((d) => docs.includes(d.id)).map((d) => d.title).join("; ")} /> : null}
-                <Row label="Prezzo totale" value={<Price kind={kind} />} strong />
+                {kind === "video" ? <Row label="Durata" value={breve ? `circa ${DOMANDE_REFERTO_MINUTI} minuti, sulle domande del referto` : "circa 20–25 minuti"} /> : null}
+                <Row label="Prezzo totale" value={<Price kind={kind} cents={breve ? domandeRefertoCents() : undefined} />} strong />
               </dl>
               <ul className={clsx(TONE[kind], "check-list mt-0 text-[1.0625rem] lg:hidden")}>
                 {info.includes.map((x) => (
@@ -564,7 +593,7 @@ export function PatientStart({ kind }: { kind: PrestazioneKind }) {
             <div className="min-w-0">
               <p className="side-card-title">{info.short}</p>
               <p className="meta">
-                <Price kind={kind} /> · prezzo fisso
+                <Price kind={kind} cents={breve ? domandeRefertoCents() : undefined} /> · prezzo fisso
               </p>
             </div>
           </div>
@@ -699,7 +728,8 @@ export function PatientRequest({ id }: { id: string }) {
                 {r.address ? <Row label="Indirizzo" value={`${r.address.street}, ${r.address.cap} ${r.address.comune}`} /> : null}
                 {r.kind === "parere" ? <Row label="Comprende" value="Esame della documentazione, videoconsulto, sintesi scritta" /> : null}
                 {r.kind === "parere" && r.proposal.deliveryDays ? <Row label="Sintesi scritta" value={`entro ${r.proposal.deliveryDays} giorni lavorativi dal videoconsulto, come concordato con lo specialista`} /> : null}
-                <Row label="Prezzo totale" value={<Price kind={r.kind} />} strong />
+                {r.formato === "breve" ? <Row label="Formato" value={`${DOMANDE_REFERTO_MINUTI} minuti sulle domande del referto`} /> : null}
+                <Row label="Prezzo totale" value={<Price kind={r.kind} cents={requestPriceCents(r)} />} strong />
               </dl>
               <p className="meta mt-5">Proposta valida fino a {formatSlot(r.proposal.expiresAt, now)}. Il pagamento è simulato: nessun addebito reale.</p>
               <p className="mt-2 text-base" data-annullamento>
@@ -713,7 +743,7 @@ export function PatientRequest({ id }: { id: string }) {
                 <button type="button" className="btn btn-primary btn-lg" onClick={() => run((st, n) => confirmRequest(st, r.id, n), "Confermato. Trovi l'appuntamento qui e nell'elenco delle tue prestazioni.")}>
                   <CalendarCheck2 aria-hidden className="h-5 w-5 shrink-0" />
                   <span>
-                    Conferma e paga <Price kind={r.kind} />
+                    Conferma e paga <Price kind={r.kind} cents={requestPriceCents(r)} />
                   </span>
                 </button>
               </div>

@@ -79,3 +79,13 @@ Strumento gratuito, tutto nel browser: nessuna risposta salvata o inviata al ser
 - [ ] Responsabile editoriale dichiarato
 - [ ] Parere su destinazione d'uso / MDR (Regola 11) per questo strumento specifico
 - [ ] Prima di attivare `ENABLE_PUNTO_DI_PARTENZA_SAVE` (salvataggio nell'area personale, oggi non implementato e bloccato dal gate di conformità): consenso dedicato, DPIA aggiornata
+
+## Prezzi e servizi contro i concorrenti (2/12/2026)
+Le 15 proposte approvate da Simone (vedi `docs/cura-privata/CONCORRENTI_PROPOSTE.md`). Prima del lancio:
+- [ ] Avvocato: testo del confronto con i prezzi di mercato (D.Lgs. 145/2007, pubblicità comparativa). Finché manca, `CONFRONTO_PREZZI=false`
+- [ ] Avvocato e commercialista: garanzia «primo referto rimborsato» e «medico entro 24 ore o non paghi» nei Termini, con il recesso
+- [ ] Rimborso vero su Stripe: oggi con Stripe l'ordine riceve `refund_requested_at` e una voce di audit «order-refund-required», il rimborso si fa a mano dalla dashboard
+- [ ] Codici partner: solo dopo un accordo scritto (`PARTNER_CODES="CODICE:farmacia,…"`); i codici di prova valgono solo con `DEMO_MODE` acceso
+- [ ] Referto nella tua lingua: controlli di sicurezza nelle altre lingue e revisione di una persona madrelingua per ognuna, prima di aprire
+- [ ] Laboratori, aziende, farmacie, assicurazioni: oggi solo pagine e liste d'attesa, nessun accordo firmato
+- [ ] Piano Famiglia e pacchetto: prezzi decisi (39 €/anno, 3,90 €/mese, 17,90 € per 3 referti) da confermare con il commercialista (IVA, ricevute)

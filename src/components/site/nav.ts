@@ -62,6 +62,7 @@ const FOOTER_NAV_ALL = {
   Gratis: [
     { href: "/prevenzione/esami-di-base", label: "Esami di base" },
     { href: "/prevenzione/screening", label: "Screening gratuiti" },
+    { href: "/prevenzione/calendario", label: "Calendario della prevenzione" },
     { href: "/prenditi-cura-di-te/sonno", label: "Sonno" },
     { href: "/prevenzione/alimentazione", label: "Alimentazione" },
     { href: "/prevenzione/intestino-e-microbiota", label: "Intestino e microbiota" },
@@ -76,6 +77,8 @@ const FOOTER_NAV_ALL = {
     { href: "/come-funziona", label: "Come funziona" },
     { href: "/cura-privata-o-un-ai-gratuita", label: "Perché non un’AI gratuita?" },
     { href: "/per-i-medici", label: "Per i medici" },
+    { href: "/farmacie-amiche", label: "Farmacie amiche e codici" },
+    { href: "/per-le-aziende", label: "Per le aziende" },
     { href: "/domande-frequenti", label: "Domande frequenti" },
     { href: "/chi-siamo", label: "Chi siamo" },
     { href: "/contatti", label: "Contatti" },
@@ -110,5 +113,9 @@ export const EXTRA_PAGES = [
   { href: "/strumenti/preparati-alla-visita", label: "Preparati alla visita" },
   { href: "/scaffale", label: "Lo Scaffale: i criteri per i partner" },
   { href: "/per-le-strutture", label: "Per le strutture" },
+  // 2/12/2026 («Battere i concorrenti»): le nuove pagine dei servizi e dei programmi con partner.
+  { href: "/referto-nella-tua-lingua", label: "Il referto nella tua lingua" },
+  { href: "/prevenzione/prenota-esami", label: "Prenota gli esami di base" },
+  { href: "/per-i-partner", label: "Per assicurazioni e partner" },
   { href: "/accedi", label: "Area personale" },
 ] as const;

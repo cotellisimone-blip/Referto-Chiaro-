@@ -16,6 +16,7 @@ import { api, formatDate } from "./api";
 import { StatusChip } from "./status-chip";
 import { WORKFLOW_STEPS } from "./new-document";
 import { ConfirmButton } from "@/components/ui/confirm-button";
+import { CapisciVia, PartnerCodeField } from "./capisci-convenienza";
 import { PARERE_HREF, mediciEnabled, secondoParereEnabled } from "@/lib/medici";
 
 /** 14/11/2026: senza medici (src/lib/medici.ts) dopo il report non si propone un medico di Cura Privata. */
@@ -55,10 +56,20 @@ const CAPISCI = coreService("capisci");
 
 interface Quote {
   amount: string;
+  amountCents?: number;
   first: boolean;
   standard: string;
   medico: string | null;
   parere: string | null;
+  /** 2/12/2026: come si paga questo referto (piano Famiglia, pacchetto, codice partner, primo, standard). */
+  via?: "famiglia" | "pacchetto" | "partner" | "primo" | "standard";
+  credits?: number;
+  famiglia?: { activeUntil: string; rimasti: number } | null;
+  partnerLabel?: string | null;
+  partnerError?: "non-valido" | "gia-usato" | null;
+  pacchetto?: { amount: string; each: string; note: string; label: string } | null;
+  garanzia?: string | null;
+  breve?: string | null;
 }
 
 /**
@@ -72,6 +83,10 @@ function NextStep({ documentId, prices }: { documentId: string; prices: Quote | 
       <p className="mt-2 text-[1.0625rem] text-ink-soft">Un medico di medicina generale legge questo referto prima del videoconsulto. Non devi ricaricare nulla.</p>
       <Link href={`/area-personale/appuntamenti?documento=${documentId}`} className="btn btn-secondary mt-4 w-full">
         Parla con un medico{prices?.medico ? ` · ${prices.medico}` : ""}
+      </Link>
+      {/* 2/12/2026 (S2): 15 minuti con un medico solo sulle domande del referto. */}
+      <Link href="/richiedi/videoconsulto?formato=breve" className="btn btn-ghost btn-wrap mt-2 w-full" data-testid="domande-referto">
+        Solo qualche domanda? 15 minuti sul referto{prices?.breve ? ` · ${prices.breve}` : ""}
       </Link>
       <p className="mt-4 text-[1.0625rem] text-ink-soft">
         Hai già una diagnosi o una proposta di cura?{" "}
@@ -103,6 +118,7 @@ export function DocumentWorkflow({ documentId, paidNote = "none" }: { documentId
   const [busy, setBusy] = useState(false);
   const chosenService = "essenziale" as const;
   const [quote, setQuote] = useState<Quote | null>(null);
+  const [codice, setCodice] = useState<string | null>(null);
   const [pdfState, setPdfState] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [view, setView] = useState<"auto" | "verify">("auto");
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -183,7 +199,7 @@ export function DocumentWorkflow({ documentId, paidNote = "none" }: { documentId
     setBusy(true);
     setError(null);
     try {
-      const r = await api<{ id: string; checkoutUrl: string; provider: string }>("/api/v1/area/orders", { method: "POST", body: { service: chosenService, documentId } });
+      const r = await api<{ id: string; checkoutUrl: string; provider: string }>("/api/v1/area/orders", { method: "POST", body: { service: chosenService, documentId, ...(codice && quote?.via === "partner" ? { codice } : {}) } });
       if (r.checkoutUrl.startsWith("/")) router.push(r.checkoutUrl);
       else window.location.assign(r.checkoutUrl);
     } catch (e) {
@@ -383,23 +399,36 @@ export function DocumentWorkflow({ documentId, paidNote = "none" }: { documentId
               <p className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <span className="form-card-title">{CAPISCI.name}</span>
                 <span className="flex items-baseline gap-2">
-                  {quote?.first ? <span className="tone-text text-base font-bold">Primo referto</span> : null}
+                  {quote?.via === "primo" ? <span className="tone-text text-base font-bold">Primo referto</span> : null}
                   <span className="stat-num text-[2.25rem] leading-none text-ink" data-testid="prezzo-capisci">{quote ? quote.amount : "…"}</span>
                 </span>
               </p>
               <button type="button" className="btn btn-primary btn-lg mt-4 w-full max-sm:px-4" onClick={proceedToPayment} disabled={busy || !quote} aria-describedby="nota-pagamento">
                 {busy ? <Loader2 aria-hidden className="h-5 w-5 animate-spin" /> : null}
-                Paga {quote?.amount ?? ""} e ricevi il report <ArrowRight aria-hidden className="btn-arrow h-5 w-5" />
+                {quote && quote.amountCents === 0 ? "Ricevi il report" : `Paga ${quote?.amount ?? ""} e ricevi il report`} <ArrowRight aria-hidden className="btn-arrow h-5 w-5" />
               </button>
               <p id="nota-pagamento" className="mt-3 text-center text-base text-muted">
-                Versione di prova: nessun addebito reale.{quote?.first ? ` Dal secondo referto ${quote.standard}.` : ""}
+                {quote && quote.amountCents === 0 ? "Incluso: non paghi nulla." : "Versione di prova: nessun addebito reale."}
+                {quote?.via === "primo" ? ` Dal secondo referto ${quote.standard}.` : ""}
               </p>
+              {quote ? <CapisciVia quote={quote} /> : null}
+              {quote && (quote.via === "primo" || quote.via === "partner" || quote.partnerError) ? (
+                <PartnerCodeField
+                  applied={quote.via === "partner" ? quote.partnerLabel ?? "un partner" : null}
+                  error={quote.partnerError ?? null}
+                  onApply={async (c) => {
+                    const q = await api<Quote>(`/api/v1/area/orders/preventivo${c ? `?codice=${encodeURIComponent(c)}` : ""}`);
+                    setQuote(q);
+                    setCodice(q.via === "partner" ? c : null);
+                  }}
+                />
+              ) : null}
               {error ? (
                 <p role="alert" className="field-error mt-4">
                   {error}
                 </p>
               ) : null}
-              <p className="mt-5 border-t border-line pt-4 text-[1.0625rem] text-ink-soft">Valori confermati. Dopo il pagamento il report è pronto di norma in pochi minuti.</p>
+              <p className="mt-5 border-t border-line pt-4 text-[1.0625rem] text-ink-soft">{quote && quote.amountCents === 0 ? "Valori confermati. Il report è pronto di norma in pochi minuti." : "Valori confermati. Dopo il pagamento il report è pronto di norma in pochi minuti."}</p>
               <p className="mt-4 font-bold text-ink">Che cosa ricevi</p>
               <ul className="check-list mt-3">
                 {CAPISCI.includes.map((x) => (

@@ -2,7 +2,7 @@ export type ProviderKind = "simulated" | "stripe-test" | "stripe-live";
 
 export interface CheckoutOrder {
   id: string;
-  service: "essenziale" | "completo" | "secondo-parere" | "videoconsulto";
+  service: "essenziale" | "completo" | "secondo-parere" | "videoconsulto" | "pacchetto3" | "famiglia-anno" | "famiglia-mese";
   amountCents: number;
   currency: string;
 }

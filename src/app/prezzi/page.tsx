@@ -36,6 +36,8 @@ import {
   serviceStart,
 } from "@/domain/offerta";
 import { PageLd, capisciServiceLd } from "@/components/site/page-ld";
+import { ConvenienzaPrezzi } from "@/components/offerta/convenienza";
+import { pacchettoDisplay } from "@/domain/convenienza";
 import "@/components/sezioni/tre-momenti.css";
 import "@/components/sezioni/sezioni.css";
 
@@ -56,11 +58,11 @@ const START_LABEL: Record<PrestazioneKind, string> = {
 const PAY_FAQ = [
   [
     "Perché il primo referto costa meno?",
-    `Per farti provare il servizio: il primo referto che fai spiegare costa ${formatEuro(firstRefertoCents())}, una sola volta per persona. Dal secondo, ${formatEuro(priceCents("capisci"))} per referto. Nessun abbonamento.`,
+    `Per farti provare il servizio: il primo referto che fai spiegare costa ${formatEuro(firstRefertoCents())}, una sola volta per persona. Dal secondo, ${formatEuro(priceCents("capisci"))} per referto, oppure ${pacchettoDisplay().each} con il pacchetto da 3. E se il primo non ti convince, entro 14 giorni ti rimborsiamo.`,
   ],
   [
     "Quando pago?",
-    "Solo alla fine del percorso di richiesta, dopo aver visto prezzo e tempi. Con un medico paghi solo dopo che ha confermato. Nessun abbonamento e nessun rinnovo automatico.",
+    "Solo alla fine del percorso di richiesta, dopo aver visto prezzo e tempi. Con un medico paghi solo dopo che ha confermato. Nessun rinnovo automatico, nemmeno per il pacchetto e il piano Famiglia.",
   ],
   [
     "Posso annullare un videoconsulto?",
@@ -126,7 +128,7 @@ export default function PrezziPage() {
             {medici
               ? "Molto è gratis. Paghi solo il referto spiegato e il medico. "
               : "Molto è gratis. Paghi solo il referto spiegato, valore per valore. "}
-            Nessun abbonamento. In questa versione dimostrativa nessun
+            Nessun rinnovo automatico. In questa versione dimostrativa nessun
             pagamento è reale.
           </p>
           <p className="mt-4 text-[1.0625rem]">
@@ -318,6 +320,8 @@ export default function PrezziPage() {
             })}
           </ul>
           <p className="mt-5 px-1 text-[1rem] text-muted">{PRICE_NOTE}</p>
+          {/* 2/12/2026 («Battere i concorrenti», P1–P7, S2): pagare meno, garanzie, confronto con il mercato. */}
+          {prices ? <ConvenienzaPrezzi medici={medici} /> : null}
           {medici ? null : <PrestoMedico className="mt-8" />}
           {upgrade && prices ? (
             <p className="mt-4 rounded-2xl bg-mist px-5 py-4 text-lg text-ink">

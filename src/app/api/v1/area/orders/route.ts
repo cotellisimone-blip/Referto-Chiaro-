@@ -3,9 +3,16 @@ import { readJson, requireUser } from "@/lib/auth/guard";
 import { json } from "@/lib/api";
 import { openCheckout, providerOrResponse } from "@/lib/payments/checkout";
 import { getDocument } from "@/domain/pipeline/repository";
-import { createOrder, listOrders } from "@/domain/orders/repository";
+import { createOrder, listOrders, markOrderPaid } from "@/domain/orders/repository";
 
-const Body = z.object({ service: z.enum(["essenziale", "completo"]), documentId: z.uuid() }).strict();
+const Body = z
+  .object({
+    service: z.enum(["essenziale", "completo"]),
+    documentId: z.uuid(),
+    /** Codice partner (medico, farmacia, azienda): regala il primo referto. Lo verifica il server. */
+    codice: z.string().max(40).optional(),
+  })
+  .strict();
 
 export async function GET() {
   const g = await requireUser();
@@ -31,7 +38,13 @@ export async function POST(req: Request) {
     return json({ error: "invalid-state", message: "Prima conferma i valori del documento." }, { status: 409 });
   }
 
-  const order = await createOrder(g.user.id, { service: parsed.data.service, documentId: doc.id, provider: provider.kind });
+  const order = await createOrder(g.user.id, { service: parsed.data.service, documentId: doc.id, provider: provider.kind, partnerCode: parsed.data.codice ?? null });
+  // 2/12/2026: referto incluso (piano Famiglia, pacchetto) o regalato da un codice partner: niente da pagare, nessun
+  // checkout. L'ordine diventa subito «pagato» (0 €) e si va dritti al report.
+  if (order.amountCents === 0) {
+    await markOrderPaid(order.id, `incluso_${order.id}`);
+    return json({ id: order.id, checkoutUrl: `/area-personale/ordini/${order.id}?esito=ok`, provider: provider.kind, included: true }, { status: 201 });
+  }
   const c = await openCheckout(req, g.user.id, provider, order);
   if ("response" in c) return c.response;
   return json({ id: order.id, checkoutUrl: c.checkoutUrl, provider: provider.kind }, { status: 201 });

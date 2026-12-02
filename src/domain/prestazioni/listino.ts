@@ -75,7 +75,7 @@ export const PRESTAZIONI: Record<PrestazioneKind, PrestazioneInfo> = {
       "Per un quesito clinico circoscritto, accettato dallo specialista",
       "Esame della documentazione pertinente",
       "Un videoconsulto con lo specialista",
-      "Una sintesi scritta a cura dello specialista, nei tempi concordati",
+      "Una sintesi scritta a cura dello specialista, entro 5 giorni lavorativi",
     ],
     durationLabel: "documenti, video e sintesi scritta",
   },

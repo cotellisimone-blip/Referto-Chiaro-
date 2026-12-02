@@ -9,21 +9,28 @@ import { OrdineProvaAvvisami } from "@/components/site/prova-avvisami";
 import { api, ApiError, formatDateTime, formatEuro } from "./api";
 import { StatusChip } from "./status-chip";
 import { SERVICE_NAME } from "./orders-list";
+import { ConfirmButton } from "@/components/ui/confirm-button";
 
 interface Order {
   id: string;
-  service: "essenziale" | "completo" | "secondo-parere" | "videoconsulto";
+  service: "essenziale" | "completo" | "secondo-parere" | "videoconsulto" | "pacchetto3" | "famiglia-anno" | "famiglia-mese";
   documentId: string | null;
   refId: string | null;
   amountCents: number;
   status: "pending" | "paid" | "failed" | "cancelled" | "refunded";
   provider: "simulated" | "stripe-test" | "stripe-live";
   createdAt: string;
+  /** 2/12/2026 (P5): rimborso del primo referto ancora possibile, o già chiesto. */
+  refundable?: boolean;
+  refundRequestedAt?: string | null;
 }
+
+const PRODUCT = new Set(["pacchetto3", "famiglia-anno", "famiglia-mese"]);
 
 function backHref(o: Pick<Order, "service" | "refId" | "documentId">): string {
   if (o.refId && o.service === "secondo-parere") return `/area-personale/secondo-parere/${o.refId}`;
   if (o.refId && o.service === "videoconsulto") return `/area-personale/appuntamenti/${o.refId}`;
+  if (PRODUCT.has(o.service)) return "/area-personale/acquisti";
   return o.documentId ? `/area-personale/documenti/${o.documentId}` : "/area-personale/ordini";
 }
 
@@ -120,6 +127,19 @@ export function OrderCheckout({ orderId }: { orderId: string }) {
     }
   }
 
+  async function refund() {
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await api<{ order: Order }>(`/api/v1/area/orders/${orderId}/rimborso`, { method: "POST" });
+      setOrder(r.order);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Errore imprevisto.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const waiting = polling && order?.status === "pending";
 
   if (notFound) {
@@ -137,13 +157,17 @@ export function OrderCheckout({ orderId }: { orderId: string }) {
   if (!order) return <div className="h-64 animate-pulse rounded-2xl bg-mist" aria-busy="true" />;
 
   const back = backHref(order);
-  const backLabel = order.service === "secondo-parere" ? "Vai alla richiesta" : order.service === "videoconsulto" ? "Vai all'appuntamento" : "Torna al referto";
+  const backLabel = order.service === "secondo-parere" ? "Vai alla richiesta" : order.service === "videoconsulto" ? "Vai all'appuntamento" : PRODUCT.has(order.service) ? "Vai al tuo pacchetto e piano" : "Torna al referto";
   const paidText =
     order.service === "secondo-parere"
       ? "La richiesta è stata inviata al medico: trovi lo stato e il parere nella pagina della richiesta."
       : order.service === "videoconsulto"
         ? "La richiesta è stata inviata al medico: riceverai la conferma di data e collegamento nella pagina dell'appuntamento."
-        : "Stiamo preparando il tuo report: lo trovi nella pagina del referto.";
+        : order.service === "pacchetto3"
+          ? "I tre referti sono tuoi: si usano da soli quando chiedi di spiegare un referto. Non scadono."
+          : order.service === "famiglia-anno" || order.service === "famiglia-mese"
+            ? "Il piano Famiglia è attivo: i referti inclusi si usano da soli quando chiedi di spiegarne uno."
+            : "Stiamo preparando il tuo report: lo trovi nella pagina del referto.";
 
   return (
     <div className="max-w-2xl">
@@ -216,7 +240,25 @@ export function OrderCheckout({ orderId }: { orderId: string }) {
           </Link>
         </section>
       ) : null}
-      {order.status === "paid" ? <OrdineProvaAvvisami orderService={order.service} /> : null}
+      {order.status === "paid" && !PRODUCT.has(order.service) ? <OrdineProvaAvvisami orderService={order.service as "essenziale" | "completo" | "secondo-parere" | "videoconsulto"} /> : null}
+      {order.status === "paid" && order.refundable ? (
+        <section aria-labelledby="rimborso-titolo" className="mt-6 rounded-[var(--radius-lg)] border border-line bg-paper p-5 sm:p-7" data-testid="rimborso-primo">
+          <h2 id="rimborso-titolo" className="area-h2">
+            Non ti ha convinto?
+          </h2>
+          <p className="mt-2 text-[1.0625rem] text-ink-soft">È il tuo primo referto: entro 14 giorni ti restituiamo quanto pagato, senza domande. Il report resta tuo.</p>
+          <div className="mt-4">
+            <ConfirmButton question="Vuoi il rimborso del primo referto?" yes="Sì, rimborsami" onConfirm={() => void refund()} className="btn btn-secondary">
+              Chiedi il rimborso
+            </ConfirmButton>
+          </div>
+        </section>
+      ) : null}
+      {order.refundRequestedAt && order.status === "paid" ? (
+        <p className="mt-6 rounded-2xl bg-mist px-5 py-4 text-[1.0625rem] text-ink" role="status" data-testid="rimborso-chiesto">
+          Rimborso chiesto: lo riceverai sulla carta usata per pagare, di norma entro 5–10 giorni lavorativi.
+        </p>
+      ) : null}
 
       {order.status === "failed" ? (
         <section className="mt-6 rounded-[var(--radius-lg)] border border-danger/30 bg-paper p-5 sm:p-7" role="alert">
@@ -237,7 +279,7 @@ export function OrderCheckout({ orderId }: { orderId: string }) {
 
       {order.status === "cancelled" || order.status === "refunded" ? (
         <section className="mt-6 rounded-[var(--radius-lg)] border border-line bg-paper p-5 text-[1.0625rem] text-ink-soft sm:p-7" role="status">
-          <p>{order.status === "cancelled" ? "Ordine annullato: nessun addebito." : "Ordine rimborsato."}</p>
+          <p>{order.status === "cancelled" ? "Ordine annullato: nessun addebito." : order.refundRequestedAt ? "Ordine rimborsato, come promesso. Il report resta nella tua area personale." : "Ordine rimborsato."}</p>
           <Link href={back} className="btn btn-secondary mt-4">
             {backLabel}
           </Link>

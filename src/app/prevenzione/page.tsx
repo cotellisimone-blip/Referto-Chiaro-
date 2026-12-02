@@ -51,8 +51,8 @@ export default function PrevenzionePage() {
               <Link href="/prevenzione/esami-di-base" className="tm-btn tm-btn-ink" data-track="cta-prevenzione">
                 Gli esami di base
               </Link>
-              <Link href="/prevenzione/screening" className="tm-btn tm-btn-line">
-                Screening per età
+              <Link href="/prevenzione/calendario" className="tm-btn tm-btn-line" data-track="cta-calendario">
+                Il tuo calendario
               </Link>
             </div>
             <p className="tm-fine">
@@ -146,6 +146,9 @@ export default function PrevenzionePage() {
           </div>
           <ul className="ds-cards">
             {[
+              // 2/12/2026 (S5, S3): calendario per età e, presto, gli esami prenotati con la lettura inclusa.
+              { href: "/prevenzione/calendario", icon: BellRing, t: "Calendario della prevenzione", d: "Scrivi la tua età: gli screening gratuiti di adesso e quelli che arriveranno." },
+              { href: "/prevenzione/prenota-esami", icon: ChartLine, t: "Prenota gli esami (presto)", d: "Con laboratori partner, e la prima lettura del referto inclusa." },
               { href: "/famiglia", icon: BellRing, t: "Promemoria dei controlli", d: "Segna quando rifare un esame, per te e per i tuoi cari: te lo ricordiamo noi." },
               { href: "/famiglia", icon: ChartLine, t: "Nel tempo", d: "Lo stesso esame, referto dopo referto, su un grafico." },
               { href: "/famiglia", icon: Users, t: "Per la famiglia", d: "I controlli dei tuoi cari, ognuno al suo posto." },

@@ -7,14 +7,14 @@ import { StatusChip } from "./status-chip";
 
 interface Order {
   id: string;
-  service: "essenziale" | "completo" | "secondo-parere" | "videoconsulto";
+  service: "essenziale" | "completo" | "secondo-parere" | "videoconsulto" | "pacchetto3" | "famiglia-anno" | "famiglia-mese";
   amountCents: number;
   status: string;
   provider: string;
   createdAt: string;
 }
 
-export const SERVICE_NAME: Record<Order["service"], string> = { essenziale: "Capisci il tuo referto", completo: "Capisci più referti", "secondo-parere": "Secondo parere specialistico", videoconsulto: "Videoconsulto con medico generalista" };
+export const SERVICE_NAME: Record<Order["service"], string> = { essenziale: "Capisci il tuo referto", completo: "Capisci più referti", "secondo-parere": "Secondo parere specialistico", videoconsulto: "Videoconsulto con medico generalista", pacchetto3: "Pacchetto da 3 referti", "famiglia-anno": "Piano Famiglia, un anno", "famiglia-mese": "Piano Famiglia, un mese" };
 
 export function OrdersList() {
   const [orders, setOrders] = useState<Order[] | null>(null);

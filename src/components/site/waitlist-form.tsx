@@ -6,12 +6,15 @@ import { CircleCheck, Loader2 } from "lucide-react";
 import { api } from "@/components/area/api";
 import { currentSource, track } from "@/components/site/track";
 
-type Interest = "completo" | "secondo-parere" | "strutture" | "archivio" | "visite" | "prevenzione" | "domicilio" | "famiglia";
+type Interest = "completo" | "secondo-parere" | "strutture" | "archivio" | "visite" | "prevenzione" | "domicilio" | "famiglia" | "lingue" | "esami" | "aziende" | "farmacie" | "partner";
 type State = { kind: "idle" } | { kind: "sending" } | { kind: "done"; already: boolean } | { kind: "error"; message: string };
 
 const AVVISAMI_EVENT: Partial<Record<Interest, string>> = { completo: "avvisami-capisci", visite: "avvisami-medico", "secondo-parere": "avvisami-parere", domicilio: "avvisami-domicilio", famiglia: "avvisami-famiglia" };
 
 const INPUT = "field-input";
+/** 2/12/2026: anche aziende, farmacie e partner lasciano il nome dell'organizzazione e una nota (mai dati di salute). */
+const B2B = new Set<Interest>(["strutture", "aziende", "farmacie", "partner"]);
+const ORG_LABEL: Partial<Record<Interest, string>> = { strutture: "Nome della struttura (facoltativo)", aziende: "Nome dell'azienda (facoltativo)", farmacie: "Nome della farmacia (facoltativo)", partner: "Nome della società (facoltativo)" };
 
 /**
  * Lista d'attesa. In questa versione dimostrativa non viene inviata alcuna email:
@@ -64,7 +67,7 @@ export function WaitlistForm({ interest, afterTrial = false, compact = false, de
         body: {
           email,
           interest,
-          ...(interest === "strutture" && organization.trim() ? { organization: organization.trim() } : {}),
+          ...(B2B.has(interest) && organization.trim() ? { organization: organization.trim() } : {}),
           ...(note.trim() ? { note: note.trim() } : {}),
           ...(capMode && zona ? { cap: zona } : {}),
           consent: true,
@@ -135,16 +138,16 @@ export function WaitlistForm({ interest, afterTrial = false, compact = false, de
           <p className="field-hint">Solo il CAP, non l&apos;indirizzo: ci dice in quali zone c&apos;è richiesta.</p>
         </div>
       ) : null}
-      {interest === "strutture" ? (
+      {B2B.has(interest) ? (
         <div>
           <label htmlFor={`${uid}-org`} className="field-label">
-            Nome della struttura (facoltativo)
+            {ORG_LABEL[interest]}
           </label>
           <input id={`${uid}-org`} type="text" autoComplete="organization" value={organization} onChange={(e) => setOrganization(e.target.value)} className={INPUT} maxLength={120} />
         </div>
       ) : null}
       {/* La nota libera c'è solo per le strutture: per i servizi sanitari un campo aperto inviterebbe a scrivere dati di salute. */}
-      {interest === "strutture" ? (
+      {B2B.has(interest) ? (
         <div>
           <label htmlFor={`${uid}-note`} className="field-label">
             Nota (facoltativa)

@@ -119,6 +119,8 @@ export const CORE_SERVICES: CoreService[] = [
       "Chiarisce i tuoi dubbi e ti orienta sul prossimo passo",
       "Ti dice se serve una visita in presenza o uno specialista",
       "Un breve riepilogo scritto dopo il colloquio",
+      // 2/12/2026 (P3): garanzia. Si paga già solo dopo la conferma del medico: ora lo diciamo in chiaro.
+      "Se nessun medico conferma entro 24 ore, non paghi nulla",
     ],
     receives: "Un appuntamento confermato, il collegamento video e poi il riepilogo scritto.",
     notFor: ["Urgenze: in quel caso chiama il 112", "Situazioni che richiedono di essere visitati di persona", "Certificati e prescrizioni"],
@@ -145,7 +147,8 @@ export const CORE_SERVICES: CoreService[] = [
     orderService: "secondo-parere",
     envPriceKey: "PRICE_SECONDO_PARERE_CENTS",
     defaultPriceCents: PRICES.SECONDO_PARERE_BASE,
-    timing: "Sintesi nei tempi concordati con lo specialista, indicati prima di confermare",
+    // 2/12/2026 (P4, sì di Simone): tempi scritti, «entro 5 giorni lavorativi» (src/domain/convenienza.ts).
+    timing: "Sintesi scritta entro 5 giorni lavorativi da quando lo specialista accetta",
     who: "Un medico specialista abilitato e identificabile. Mai un'intelligenza artificiale.",
     includes: [
       "Per un quesito clinico circoscritto, accettato dallo specialista",

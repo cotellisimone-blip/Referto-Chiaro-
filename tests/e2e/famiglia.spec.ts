@@ -29,7 +29,7 @@ async function family(ctx: BrowserContext, tag: string) {
   return r.luciaId as string;
 }
 
-test("pagina pubblica: la promessa, pezzi veri di prodotto, il piano come proposta", async ({
+test("pagina pubblica: la promessa, pezzi veri di prodotto, il piano attivo senza rinnovo automatico", async ({
   page,
 }) => {
   await page.goto("/famiglia");
@@ -38,7 +38,9 @@ test("pagina pubblica: la promessa, pezzi veri di prodotto, il piano come propos
   );
   await expect(page.getByTestId("serie").first()).toBeVisible();
   const plan = page.getByTestId("piano-famiglia");
-  await expect(plan).toContainText("Proposta, prezzo da confermare");
+  // 2/12/2026 (sì di Simone alle proposte sui concorrenti): il piano si compra, un anno o un mese, senza rinnovo automatico.
+  await expect(plan).toContainText("nessun rinnovo automatico");
+  await expect(page.getByTestId("piano-famiglia-attivo")).toBeVisible();
   await expect(plan).toContainText("39 €");
   await expectAccessible(page);
   // 22/11/2026 (analisi di chiarezza, punto 25): il piano in proposta non sta più tra i prezzi; lì c'è «gratis / a pagamento».

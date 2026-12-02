@@ -10,6 +10,8 @@ import { EmergencyNumbers } from "@/components/prestazioni/ui";
 import { MediciRete } from "@/components/sezioni/medici";
 import { MiniVisita, REFERTI_HREF, ServiziMedico, StatoDomicilio, PercorsoSezioni } from "@/components/sezioni/parts";
 import { PRESTAZIONI, prestazionePrice } from "@/domain/prestazioni/listino";
+import { formatEuro } from "@/domain/offerta";
+import { DOMANDE_REFERTO_MINUTI, GARANZIA_MEDICO, domandeRefertoCents } from "@/domain/convenienza";
 import { PRICE_NOTE, publicPricesEnabled } from "@/domain/offerta";
 import { domicilioEnabled, mediciEnabled, secondoParereEnabled } from "@/lib/medici";
 import { readFlags } from "@/lib/feature-flags";
@@ -88,7 +90,18 @@ export default function MediciPage() {
                 </a>
               )}
             </div>
-            <p className="tm-fine">{attivo ? (dom ? "Paghi solo dopo che il medico ha confermato l’orario." : "Il prezzo lo vedi prima di confermare.") : "Non è ancora attivo: oggi non si prenota e non si paga nulla."} Per un’emergenza chiama il 112.</p>
+            {/* 2/12/2026 (S2): solo domande sul referto? 15 minuti a 39 €. */}
+            {attivo && prices ? (
+              <p className="tm-fine" data-testid="medici-breve">
+                Hai solo qualche domanda sul referto?{" "}
+                <Link href="/richiedi/videoconsulto?formato=breve" className="link font-semibold">
+                  {DOMANDE_REFERTO_MINUTI} minuti con un medico, {formatEuro(domandeRefertoCents())}
+                </Link>
+                .
+              </p>
+            ) : null}
+            {/* 2/12/2026 (P3): garanzia «medico entro 24 ore o non paghi». */}
+            <p className="tm-fine">{attivo ? `Paghi solo dopo che il medico ha confermato l’orario. ${GARANZIA_MEDICO}` : "Non è ancora attivo: oggi non si prenota e non si paga nulla."} Per un’emergenza chiama il 112.</p>
           </div>
           <div className="ds-ph-art">
             {SHOW_ILLUSTRATIVE_PHOTOS ? (

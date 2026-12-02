@@ -61,7 +61,7 @@ const FAQ_CON_MEDICI: FaqItem[] = [
   {
     topic: "medico",
     q: "Come funziona il secondo parere?",
-    a: "È la prestazione di uno specialista abilitato, non una risposta automatica, su un quesito circoscritto. Lo specialista esamina i documenti, può chiedere integrazioni o non accettare il caso, senza addebito. Se lo accetta ne parlate in video e ricevi una sintesi scritta nei tempi concordati. Oggi si può provare solo nella demo, con dati inventati.",
+    a: "È la prestazione di uno specialista abilitato, non una risposta automatica, su un quesito circoscritto. Lo specialista esamina i documenti, può chiedere integrazioni o non accettare il caso, senza addebito. Se lo accetta ne parlate in video e ricevi una sintesi scritta entro 5 giorni lavorativi. Oggi si può provare solo nella demo, con dati inventati.",
   },
   {
     topic: "medico",
@@ -76,7 +76,7 @@ const FAQ_CON_MEDICI: FaqItem[] = [
   {
     topic: "pagamenti",
     q: "C'è un abbonamento?",
-    a: "No. Paghi solo il servizio che scegli, una volta. Nessun abbonamento e nessun rinnovo automatico.",
+    a: "Non serve. Puoi pagare solo il referto che ti serve. Se fai esami spesso c'è il pacchetto da 3 referti, che costa meno a referto; per la famiglia il piano Famiglia, per un anno o per un mese. I prezzi sono nella pagina Prezzi. Si paga una volta: nessun rinnovo automatico.",
   },
   {
     topic: "pagamenti",

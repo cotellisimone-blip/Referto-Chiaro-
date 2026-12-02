@@ -16,6 +16,7 @@ import {
   Stethoscope,
   Users,
   Video,
+  Package,
 } from "lucide-react";
 import { LogoMark } from "@/components/brand/logo";
 import { api } from "./api";
@@ -85,6 +86,14 @@ const ITEMS_ALL = [
     label: "Dossier",
     short: "Dossier",
     icon: FolderOpen,
+    exact: false,
+  },
+  {
+    // 2/12/2026 (P1, P2): pacchetto da 3 referti e piano Famiglia.
+    href: "/area-personale/acquisti",
+    label: "Pacchetto e piano",
+    short: "Piano",
+    icon: Package,
     exact: false,
   },
   {
