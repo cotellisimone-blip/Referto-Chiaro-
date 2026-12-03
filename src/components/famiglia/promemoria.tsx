@@ -19,6 +19,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { api } from "@/components/area/api";
+import { Riordino } from "./riordino";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { SELF_ID } from "@/domain/famiglia/persone";
 import {
@@ -131,6 +132,8 @@ export function PromemoriaPage() {
           <BellPlus aria-hidden className="h-5 w-5" /> Nuovo promemoria
         </button>
       </div>
+
+      {params.get("riordino") ? <Riordino id={params.get("riordino")!} onCreated={reload} /> : null}
 
       {open && persone ? (
         <NuovoPromemoria

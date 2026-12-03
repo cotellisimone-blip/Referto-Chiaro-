@@ -2,7 +2,8 @@ import "server-only";
 import { SERVICES } from "@/domain/catalog";
 import { capisciPriceCents, firstPromoEnabled, orderAmountCents, serviceForOrder, upgradeEnabled } from "@/domain/offerta";
 import { FIRST_REFERTO, claimFirstReferto, isFirstRefertoEligible } from "./promo";
-import { PACCHETTO_REFERTI, findPartnerCode, pacchettoCents, pacchettoEnabled, partnerPromo, rimborsoAncoraPossibile, rimborsoEnabled } from "@/domain/convenienza";
+import { ANNO_PERSONA_GIORNI, ANNO_PERSONA_REFERTI, PACCHETTO_REFERTI, annoPersonaCents, annoPersonaEnabled, findPartnerCode, pacchettoCents, pacchettoEnabled, partnerPromo, regaloCents, regaloEnabled, rimborsoAncoraPossibile, rimborsoEnabled } from "@/domain/convenienza";
+import { AMICO_PROMO_PREFIX, createGiftIn, findInviterIn, isInviteCode, rewardInviterIn } from "./regali";
 import { FAMIGLIA_SCONTO_VISITA_CENTS, PIANO_FAMIGLIA_STATO, famigliaOffer, type FamigliaDurata } from "@/domain/famiglia/piano";
 import { mediciEnabled } from "@/lib/medici";
 import { orderPaidEmail, publicUrl, sendEmail } from "@/lib/email";
@@ -14,18 +15,22 @@ import type { ProviderKind } from "@/lib/payments/types";
 export type OrderStatus = "pending" | "paid" | "failed" | "cancelled" | "refunded";
 export type OrderService = "essenziale" | "completo" | "secondo-parere" | "videoconsulto" | ProductService;
 /** 2/12/2026: prodotti senza documento (pacchetto da 3 referti, piano Famiglia per un anno o un mese). */
-export type ProductService = "pacchetto3" | "famiglia-anno" | "famiglia-mese";
-export const PRODUCT_SERVICES: readonly ProductService[] = ["pacchetto3", "famiglia-anno", "famiglia-mese"];
+/** 3/12/2026: anche il regalo (tre referti da regalare) e «Il tuo anno» per una persona. */
+export type ProductService = "pacchetto3" | "famiglia-anno" | "famiglia-mese" | "regalo3" | "anno-persona";
+export const PRODUCT_SERVICES: readonly ProductService[] = ["pacchetto3", "famiglia-anno", "famiglia-mese", "regalo3", "anno-persona"];
 
 export const PRODUCT_NAMES: Record<ProductService, string> = {
   pacchetto3: "Pacchetto da 3 referti",
   "famiglia-anno": "Piano Famiglia, un anno",
   "famiglia-mese": "Piano Famiglia, un mese",
+  regalo3: "Regalo: tre referti spiegati",
+  "anno-persona": "Il tuo anno",
 };
 
 /** Promozioni interne registrate su orders.promo (oltre a «primo-referto» e «partner:CODICE»). */
 export const PROMO_PACCHETTO = "pacchetto";
 export const PROMO_FAMIGLIA = "famiglia";
+export const PROMO_ANNO = "anno-persona";
 
 export interface OrderRow {
   id: string;
@@ -75,11 +80,12 @@ function toOrder(r: Record<string, unknown>): OrderRow {
  * Come paga questo cliente «Capisci il tuo referto» adesso. In ordine (2/12/2026, «Battere i concorrenti»):
  *  1. piano Famiglia attivo con referti ancora inclusi → 0 €;
  *  2. un referto del pacchetto da 3 ancora da usare → 0 €;
- *  3. codice partner valido sul primo referto → 0 € (vale come primo referto: una volta per persona);
+ *  1b. (3/12/2026) «Il tuo anno» attivo con referti ancora inclusi → 0 €;
+ *  3. codice partner, o codice «Invita un amico», valido sul primo referto → 0 € (vale come primo referto: una volta per persona);
  *  4. primo referto in promozione → 2,90 €;
  *  5. prezzo standard → 7,90 €.
  */
-export type CapisciVia = "famiglia" | "pacchetto" | "partner" | "primo" | "standard";
+export type CapisciVia = "famiglia" | "anno" | "pacchetto" | "partner" | "amico" | "primo" | "standard";
 export interface CapisciQuote {
   amountCents: number;
   first: boolean;
@@ -95,13 +101,18 @@ export interface CapisciQuote {
 export interface Entitlements {
   credits: number;
   famiglia: { activeUntil: string; rimasti: number; limit: number; used: number } | null;
+  /** 3/12/2026: «Il tuo anno». */
+  anno: { activeUntil: string; rimasti: number; limit: number; used: number } | null;
 }
 
 export async function entitlementsIn(tx: Queryable, userId: string): Promise<Entitlements> {
   const c = await tx.query<{ credits: number }>("SELECT credits FROM referto_credits WHERE user_id = $1", [userId]);
   const f = await tx.query<{ active_until: string; referti_used: number; referti_limit: number }>("SELECT active_until, referti_used, referti_limit FROM family_plans WHERE user_id = $1 AND active_until > now()", [userId]);
   const fam = f.rows[0];
+  const a = await tx.query<{ active_until: string; referti_used: number; referti_limit: number }>("SELECT active_until, referti_used, referti_limit FROM personal_plans WHERE user_id = $1 AND active_until > now()", [userId]);
+  const an = a.rows[0];
   return {
+    anno: an ? { activeUntil: iso(an.active_until)!, used: Number(an.referti_used), limit: Number(an.referti_limit), rimasti: Math.max(0, Number(an.referti_limit) - Number(an.referti_used)) } : null,
     credits: Number(c.rows[0]?.credits ?? 0),
     famiglia: fam ? { activeUntil: iso(fam.active_until)!, used: Number(fam.referti_used), limit: Number(fam.referti_limit), rimasti: Math.max(0, Number(fam.referti_limit) - Number(fam.referti_used)) } : null,
   };
@@ -116,8 +127,17 @@ export async function quoteCapisci(userId: string, opts: { partnerCode?: string 
     const ent = await entitlementsIn(tx, userId);
     const base = { credits: ent.credits, famiglia: ent.famiglia ? { activeUntil: ent.famiglia.activeUntil, rimasti: ent.famiglia.rimasti } : null, partnerLabel: null, partnerError: null } as const;
     if (PIANO_FAMIGLIA_STATO === "attivo" && ent.famiglia && ent.famiglia.rimasti > 0) return { ...base, amountCents: 0, first: false, via: "famiglia", promo: PROMO_FAMIGLIA };
+    if (ent.anno && ent.anno.rimasti > 0) return { ...base, amountCents: 0, first: false, via: "anno", promo: PROMO_ANNO };
     if (ent.credits > 0) return { ...base, amountCents: 0, first: false, via: "pacchetto", promo: PROMO_PACCHETTO };
     const eligible = await isFirstRefertoEligible(tx, userId);
+    // 3/12/2026 («Invita un amico»): il codice di un altro cliente vale come primo referto gratis.
+    if (opts.partnerCode?.trim() && isInviteCode(opts.partnerCode)) {
+      const inviter = await findInviterIn(tx, opts.partnerCode);
+      const ok = inviter && inviter !== userId;
+      if (ok && eligible) return { ...base, amountCents: 0, first: true, via: "amico", promo: `${AMICO_PROMO_PREFIX}${opts.partnerCode.trim().toUpperCase()}`, partnerLabel: "Invito di un amico" };
+      const first = firstPromoEnabled() && eligible;
+      return { ...base, partnerError: !ok ? "non-valido" : "gia-usato", amountCents: capisciPriceCents(first), first, via: first ? "primo" : "standard", promo: first ? FIRST_REFERTO : null };
+    }
     const code = opts.partnerCode?.trim() ? findPartnerCode(opts.partnerCode) : null;
     const partnerError = opts.partnerCode?.trim() ? (!code ? "non-valido" : !eligible ? "gia-usato" : null) : null;
     if (code && eligible) return { ...base, amountCents: 0, first: true, via: "partner", promo: partnerPromo(code), partnerLabel: code.label };
@@ -146,10 +166,14 @@ export async function createOrder(
 /** Prezzo di un prodotto senza documento (pacchetto, piano Famiglia). */
 export function productCents(product: ProductService): number {
   if (product === "pacchetto3") return pacchettoCents();
+  if (product === "regalo3") return regaloCents();
+  if (product === "anno-persona") return annoPersonaCents();
   return famigliaOffer(product === "famiglia-anno" ? "anno" : "mese").cents;
 }
 
 export function productAvailable(product: ProductService): boolean {
+  if (product === "regalo3") return regaloEnabled();
+  if (product === "anno-persona") return annoPersonaEnabled();
   return product === "pacchetto3" ? pacchettoEnabled() : PIANO_FAMIGLIA_STATO === "attivo";
 }
 
@@ -167,7 +191,25 @@ export async function createProductOrder(userId: string, input: { product: Produ
 }
 
 /** Al pagamento di un prodotto: referti del pacchetto aggiunti, oppure piano Famiglia attivato o allungato. */
-async function applyProductIn(tx: Queryable, userId: string, service: OrderService): Promise<void> {
+async function applyProductIn(tx: Queryable, userId: string, service: OrderService, orderId: string): Promise<void> {
+  if (service === "regalo3") {
+    await createGiftIn(tx, userId, orderId, PACCHETTO_REFERTI);
+    return;
+  }
+  if (service === "anno-persona") {
+    // Come il piano Famiglia: scaduto si riparte da oggi; attivo si allunga e si sommano i referti.
+    await tx.query(
+      `INSERT INTO personal_plans(user_id, started_at, active_until, referti_used, referti_limit) VALUES ($1, now(), now() + make_interval(days => $2), 0, $3)
+       ON CONFLICT (user_id) DO UPDATE SET
+         started_at = CASE WHEN personal_plans.active_until > now() THEN personal_plans.started_at ELSE now() END,
+         referti_used = CASE WHEN personal_plans.active_until > now() THEN personal_plans.referti_used ELSE 0 END,
+         referti_limit = CASE WHEN personal_plans.active_until > now() THEN personal_plans.referti_limit + $3 ELSE $3 END,
+         active_until = GREATEST(personal_plans.active_until, now()) + make_interval(days => $2),
+         updated_at = now()`,
+      [userId, ANNO_PERSONA_GIORNI, ANNO_PERSONA_REFERTI],
+    );
+    return;
+  }
   if (service === "pacchetto3") {
     await tx.query(
       "INSERT INTO referto_credits(user_id, credits) VALUES ($1, $2) ON CONFLICT (user_id) DO UPDATE SET credits = referto_credits.credits + $2, updated_at = now()",
@@ -300,7 +342,13 @@ export async function markOrderPaid(orderId: string, providerRef?: string): Prom
     if (promo === FIRST_REFERTO || promo?.startsWith("partner:")) await claimFirstReferto(tx, r.rows[0].user_id, orderId);
     if (promo === PROMO_PACCHETTO) await tx.query("UPDATE referto_credits SET credits = credits - 1, updated_at = now() WHERE user_id = $1 AND credits > 0", [r.rows[0].user_id]);
     if (promo === PROMO_FAMIGLIA) await tx.query("UPDATE family_plans SET referti_used = referti_used + 1, updated_at = now() WHERE user_id = $1", [r.rows[0].user_id]);
-    await applyProductIn(tx, r.rows[0].user_id, r.rows[0].service);
+    if (promo === PROMO_ANNO) await tx.query("UPDATE personal_plans SET referti_used = referti_used + 1, updated_at = now() WHERE user_id = $1", [r.rows[0].user_id]);
+    // «Invita un amico»: vale come primo referto, e chi ha invitato riceve un referto (fino a 5 l'anno).
+    if (promo?.startsWith(AMICO_PROMO_PREFIX)) {
+      await claimFirstReferto(tx, r.rows[0].user_id, orderId);
+      await rewardInviterIn(tx, promo.slice(AMICO_PROMO_PREFIX.length), r.rows[0].user_id, orderId);
+    }
+    await applyProductIn(tx, r.rows[0].user_id, r.rows[0].service, orderId);
     // Stessa transazione: se la richiesta del report fallisce, l'ordine non resta «pagato» senza report.
     if (r.rows[0].document_id && (r.rows[0].service === "essenziale" || r.rows[0].service === "completo")) {
       await createReportIn(tx, r.rows[0].user_id, r.rows[0].document_id, r.rows[0].service);

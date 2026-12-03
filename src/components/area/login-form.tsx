@@ -23,6 +23,8 @@ export function LoginForm({ demoMode, vetrina = false }: { demoMode: boolean; ve
   const linkError = params.get("errore") === "link";
   const [email, setEmail] = useState("");
   const [consents, setConsents] = useState<Record<ConsentKind, boolean>>({ terms: false, privacy: false, "health-data": false, "subject-declaration": false });
+  // 3/12/2026: «Novità via email», facoltativo e separato. Mai spuntato in partenza.
+  const [marketing, setMarketing] = useState(false);
   const toggle = (k: ConsentKind) => (e: React.ChangeEvent<HTMLInputElement>) => setConsents((c) => ({ ...c, [k]: e.target.checked }));
   const [state, setState] = useState<State>({ kind: "idle" });
   const [demoBusy, setDemoBusy] = useState(false);
@@ -42,7 +44,7 @@ export function LoginForm({ demoMode, vetrina = false }: { demoMode: boolean; ve
     try {
       const r = await api<{ ok: true; delivery: "on-screen" | "email" | "unavailable" | "email-failed"; link?: string }>("/api/v1/auth/magic-link", {
         method: "POST",
-        body: { email, consents: CONSENT_KINDS.filter((k) => consents[k]), ...(next !== "/area-personale" ? { next } : {}) },
+        body: { email, consents: CONSENT_KINDS.filter((k) => consents[k]), ...(marketing ? { marketing: true } : {}), ...(next !== "/area-personale" ? { next } : {}) },
       });
       setState({ kind: "sent", link: r.link, delivery: r.delivery });
     } catch (err) {
@@ -189,6 +191,10 @@ export function LoginForm({ demoMode, vetrina = false }: { demoMode: boolean; ve
               <label className="field-check">
                 <input type="checkbox" checked={consents["subject-declaration"]} onChange={toggle("subject-declaration")} />
                 <span>Dichiaro di essere maggiorenne e di caricare solo referti miei o di un familiare che me lo ha chiesto o di cui ho la tutela.</span>
+              </label>
+              <label className="field-check" data-testid="consenso-novita">
+                <input type="checkbox" checked={marketing} onChange={(e) => setMarketing(e.target.checked)} />
+                <span>Facoltativo: voglio ricevere qualche email utile (le domande per il medico, il promemoria del prossimo controllo, il riepilogo dei diari). Mai dati sanitari nelle email; smetti quando vuoi.</span>
               </label>
             </fieldset>
             {state.kind === "error" && !emailErr ? (

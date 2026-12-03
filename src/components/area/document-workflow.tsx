@@ -12,6 +12,8 @@ import { VerificationList, isReadableObs } from "@/components/report/verificatio
 import { ExplanationView } from "@/components/report/explanation-view";
 import { Stepper } from "@/components/report/stepper";
 import { INFORMATIVE_NOTE, coreService } from "@/domain/offerta";
+import { ProssimoControllo } from "./prossimo-controllo";
+import { ANNO_PERSONA_REFERTI, annoPersonaDisplay, annoPersonaEnabled } from "@/domain/convenienza";
 import { api, formatDate } from "./api";
 import { StatusChip } from "./status-chip";
 import { WORKFLOW_STEPS } from "./new-document";
@@ -21,6 +23,8 @@ import { PARERE_HREF, mediciEnabled, secondoParereEnabled } from "@/lib/medici";
 
 /** 14/11/2026: senza medici (src/lib/medici.ts) dopo il report non si propone un medico di Cura Privata. */
 const MEDICI = mediciEnabled();
+/** 3/12/2026: «Il tuo anno» accanto al prossimo controllo (prezzo di base: le variabili server non arrivano qui). */
+const ANNO_LABEL = annoPersonaEnabled() ? `${annoPersonaDisplay().label}, fino a ${ANNO_PERSONA_REFERTI} referti` : null;
 
 interface Doc {
   id: string;
@@ -62,7 +66,7 @@ interface Quote {
   medico: string | null;
   parere: string | null;
   /** 2/12/2026: come si paga questo referto (piano Famiglia, pacchetto, codice partner, primo, standard). */
-  via?: "famiglia" | "pacchetto" | "partner" | "primo" | "standard";
+  via?: "famiglia" | "anno" | "pacchetto" | "partner" | "amico" | "primo" | "standard";
   credits?: number;
   famiglia?: { activeUntil: string; rimasti: number } | null;
   partnerLabel?: string | null;
@@ -517,6 +521,8 @@ export function DocumentWorkflow({ documentId, paidNote = "none" }: { documentId
                   <FolderPlus aria-hidden className="h-5 w-5" /> Metti in un dossier
                 </Link>
               </div>
+              {/* 3/12/2026 (B2, B3): il prossimo controllo, con la data detta dal medico, e il secondo referto. */}
+              <ProssimoControllo titolo={doc.title} anno={ANNO_LABEL} />
               {MEDICI ? <NextStep documentId={documentId} prices={quote} /> : null}
               <div className="space-y-3 xl:sticky xl:top-28">
                 {/* Sotto i 1280 px il documento originale si apre a richiesta (o toccando «Pag., riga» in una voce): la pagina resta corta. */}

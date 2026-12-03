@@ -25,7 +25,7 @@ test.describe("visione scura", () => {
       } catch {}
     });
   });
-  for (const path of ["/", "/lettura-referti", "/prezzi", "/referti/esempio", "/prevenzione/esami-di-base", "/scaffale"]) {
+  for (const path of ["/", "/lettura-referti", "/prezzi", "/referti/esempio", "/prevenzione/esami-di-base", "/market"]) {
     test(`pagina ${path} nella visione scura: accessibilità`, async ({ page }) => {
       await page.goto(path);
       await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");

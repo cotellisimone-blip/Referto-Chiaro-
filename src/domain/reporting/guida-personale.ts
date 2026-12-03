@@ -101,7 +101,8 @@ export function buildGuidaPersonale(explanation: Pick<Explanation, "items">): Gu
       righe.integratori.push({
         titolo: `${diretto.name}: che cosa chiedere`,
         motivo: `${guida.examName} ${dove}: prima si cerca la causa con il medico. La scheda dice che cosa chiedere a lui o al farmacista.`,
-        href: `/integratori/${diretto.slug}`,
+        // 3/12/2026: «?da=referto» spegne i prodotti in fondo alla scheda (src/components/market/solo-fuori-dal-referto.tsx).
+        href: `/integratori/${diretto.slug}?da=referto`,
         fuori,
       });
     }

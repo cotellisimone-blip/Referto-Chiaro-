@@ -9,7 +9,7 @@ import { BadgeCheck, Gift, Loader2, Package, ShieldCheck, Users } from "lucide-r
  * (piano Famiglia, pacchetto da 3, codice partner), la garanzia sul primo referto e il pacchetto per chi ne ha tanti.
  */
 interface ViaQuote {
-  via?: "famiglia" | "pacchetto" | "partner" | "primo" | "standard";
+  via?: "famiglia" | "anno" | "pacchetto" | "partner" | "amico" | "primo" | "standard";
   credits?: number;
   famiglia?: { activeUntil: string; rimasti: number } | null;
   partnerLabel?: string | null;
@@ -24,6 +24,8 @@ export function CapisciVia({ quote }: { quote: ViaQuote }) {
   if (quote.via === "famiglia" && quote.famiglia)
     rows.push({ icon: Users, testid: "via-famiglia", text: `Incluso nel piano Famiglia: dopo questo te ne restano ${Math.max(0, quote.famiglia.rimasti - 1)}. Piano attivo fino al ${dateIt(quote.famiglia.activeUntil)}.` });
   if (quote.via === "pacchetto") rows.push({ icon: Package, testid: "via-pacchetto", text: `Usi un referto del tuo pacchetto: dopo questo te ne restano ${Math.max(0, (quote.credits ?? 1) - 1)}.` });
+  if (quote.via === "anno") rows.push({ icon: Package, testid: "via-anno", text: "Incluso nel tuo anno." });
+  if (quote.via === "amico") rows.push({ icon: Gift, testid: "via-amico", text: "Primo referto gratis, grazie all'invito di un amico." });
   if (quote.via === "partner") rows.push({ icon: Gift, testid: "via-partner", text: `Primo referto regalato da ${quote.partnerLabel ?? "un nostro partner"}.` });
   if (quote.garanzia) rows.push({ icon: ShieldCheck, testid: "garanzia-primo", text: quote.garanzia });
   const showPack = quote.pacchetto && (quote.via === "primo" || quote.via === "standard");
@@ -64,7 +66,7 @@ export function PartnerCodeField({ applied, error, onApply }: { applied: string 
   if (!open)
     return (
       <button type="button" className="link mt-3 inline-flex min-h-11 items-center font-semibold" onClick={() => setOpen(true)} data-testid="codice-apri">
-        Hai un codice di un medico o di una farmacia?
+        Hai un codice di un amico, di un medico o di una farmacia?
       </button>
     );
   return (

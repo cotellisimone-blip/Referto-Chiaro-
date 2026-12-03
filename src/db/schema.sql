@@ -343,7 +343,7 @@ INSERT INTO schema_migrations(version) VALUES (4) ON CONFLICT DO NOTHING;
 -- ---------------------------------------------------------------------------
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS ref_id uuid;
 ALTER TABLE orders DROP CONSTRAINT IF EXISTS orders_service_check;
-ALTER TABLE orders ADD CONSTRAINT orders_service_check CHECK (service IN ('essenziale', 'completo', 'secondo-parere', 'videoconsulto', 'pacchetto3', 'famiglia-anno', 'famiglia-mese'));
+ALTER TABLE orders ADD CONSTRAINT orders_service_check CHECK (service IN ('essenziale', 'completo', 'secondo-parere', 'videoconsulto', 'pacchetto3', 'famiglia-anno', 'famiglia-mese', 'regalo3', 'anno-persona'));
 CREATE INDEX IF NOT EXISTS orders_ref_idx ON orders(ref_id);
 ALTER TABLE cases ADD COLUMN IF NOT EXISTS awaiting_payment boolean NOT NULL DEFAULT false;
 ALTER TABLE consents DROP CONSTRAINT IF EXISTS consents_kind_check;
@@ -547,3 +547,88 @@ CREATE POLICY family_plans_owner ON family_plans USING (user_id = NULLIF(current
 
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS refund_requested_at timestamptz;
 INSERT INTO schema_migrations(version) VALUES (13) ON CONFLICT DO NOTHING;
+
+-- ---------------------------------------------------------------------------
+-- Schema v14 (3/12/2026, Market e clienti che tornano, decisioni di Simone):
+--  * ordini per il regalo (tre referti da regalare) e per «Il tuo anno» (una persona, nessun rinnovo automatico);
+--  * personal_plans: fino a quando «Il tuo anno» è attivo e quanti referti ha già usato;
+--  * gift_codes: il codice del regalo; chi lo usa riceve i referti tra i suoi crediti;
+--  * invite_codes / invite_rewards: «Invita un amico» (il primo referto dell'amico gratis, un referto a chi invita);
+--  * email_log: le email di benvenuto e di riepilogo partono una volta sola, solo con il consenso «marketing»;
+--  * reviews: le recensioni vere, pubblicate solo con il permesso e dopo la nostra lettura.
+-- ---------------------------------------------------------------------------
+ALTER TABLE orders DROP CONSTRAINT IF EXISTS orders_service_check;
+ALTER TABLE orders ADD CONSTRAINT orders_service_check CHECK (service IN ('essenziale', 'completo', 'secondo-parere', 'videoconsulto', 'pacchetto3', 'famiglia-anno', 'famiglia-mese', 'regalo3', 'anno-persona'));
+
+CREATE TABLE IF NOT EXISTS personal_plans (
+  user_id uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  started_at timestamptz NOT NULL DEFAULT now(),
+  active_until timestamptz NOT NULL,
+  referti_used integer NOT NULL DEFAULT 0 CHECK (referti_used >= 0),
+  referti_limit integer NOT NULL DEFAULT 0 CHECK (referti_limit >= 0),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+GRANT SELECT ON personal_plans TO app_rls;
+ALTER TABLE personal_plans ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS personal_plans_owner ON personal_plans;
+CREATE POLICY personal_plans_owner ON personal_plans USING (user_id = NULLIF(current_setting('app.user_id', true), '')::uuid);
+
+CREATE TABLE IF NOT EXISTS gift_codes (
+  code text PRIMARY KEY,
+  order_id uuid NOT NULL UNIQUE REFERENCES orders(id) ON DELETE CASCADE,
+  buyer_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  referti integer NOT NULL CHECK (referti > 0),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  redeemed_by uuid REFERENCES users(id) ON DELETE SET NULL,
+  redeemed_at timestamptz
+);
+GRANT SELECT ON gift_codes TO app_rls;
+ALTER TABLE gift_codes ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS gift_codes_buyer ON gift_codes;
+CREATE POLICY gift_codes_buyer ON gift_codes USING (buyer_id = NULLIF(current_setting('app.user_id', true), '')::uuid);
+
+CREATE TABLE IF NOT EXISTS invite_codes (
+  user_id uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  code text NOT NULL UNIQUE,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+GRANT SELECT ON invite_codes TO app_rls;
+ALTER TABLE invite_codes ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS invite_codes_owner ON invite_codes;
+CREATE POLICY invite_codes_owner ON invite_codes USING (user_id = NULLIF(current_setting('app.user_id', true), '')::uuid);
+
+CREATE TABLE IF NOT EXISTS invite_rewards (
+  order_id uuid PRIMARY KEY REFERENCES orders(id) ON DELETE CASCADE,
+  inviter_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  rewarded boolean NOT NULL DEFAULT false,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+GRANT SELECT ON invite_rewards TO app_rls;
+ALTER TABLE invite_rewards ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS invite_rewards_owner ON invite_rewards;
+CREATE POLICY invite_rewards_owner ON invite_rewards USING (inviter_id = NULLIF(current_setting('app.user_id', true), '')::uuid);
+
+CREATE TABLE IF NOT EXISTS email_log (
+  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind text NOT NULL,
+  ref text NOT NULL DEFAULT '',
+  sent_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, kind, ref)
+);
+ALTER TABLE email_log ENABLE ROW LEVEL SECURITY;
+
+CREATE TABLE IF NOT EXISTS reviews (
+  id uuid PRIMARY KEY,
+  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  stars integer NOT NULL CHECK (stars BETWEEN 1 AND 5),
+  body text NOT NULL CHECK (char_length(body) BETWEEN 10 AND 600),
+  first_name text CHECK (first_name IS NULL OR char_length(first_name) <= 40),
+  publish_ok boolean NOT NULL DEFAULT false,
+  approved_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+GRANT SELECT, INSERT ON reviews TO app_rls;
+ALTER TABLE reviews ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS reviews_owner ON reviews;
+CREATE POLICY reviews_owner ON reviews USING (user_id = NULLIF(current_setting('app.user_id', true), '')::uuid) WITH CHECK (user_id = NULLIF(current_setting('app.user_id', true), '')::uuid);
+INSERT INTO schema_migrations(version) VALUES (14) ON CONFLICT DO NOTHING;

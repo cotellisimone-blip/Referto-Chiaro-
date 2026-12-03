@@ -14,6 +14,7 @@
  * SCAFFALE_ESEMPI="false".
  */
 import { farmaciaPartner, linkAffiliato } from "./affiliazione";
+import { PRODOTTI_MARKET } from "./market";
 
 export type NegozioScaffale = {
   /** Nome del negozio online, come lo scrive lui. */
@@ -26,71 +27,29 @@ export type NegozioScaffale = {
 
 export type ProdottoScaffale = {
   id: string;
-  /** La scheda dei nostri integratori che va letta prima (src/content/integratori.ts). */
-  scheda: string;
+  /** 3/12/2026: la categoria del Market (src/content/market.ts). */
+  categoria: string;
+  /** La scheda dei nostri integratori che va letta prima (src/content/integratori.ts), quando c'è. */
+  scheda?: string;
+  /** 3/12/2026 (Simone): per ogni categoria una «scelta Cura Privata» e due alternative. */
+  ruolo: "scelta" | "alternativa";
   marca: string;
   nome: string;
   formato: string;
+  /** Solo per la scelta: perché l'abbiamo scelta, con fatti del prodotto (forma, confezione), mai effetti su di te. */
+  perche?: string;
   negozi: NegozioScaffale[];
   /**
    * 2/12/2026: la pagina del prodotto nella farmacia partner (src/content/affiliazione.ts). Quando c'è, e la farmacia è
    * configurata, il prodotto entra nella selezione vera e il collegamento passa dal programma di affiliazione.
    */
   partnerUrl?: string | null;
-  /** true = prodotto messo solo per provare la grafica, senza accordi con l'azienda o con i negozi. */
+  /** true = nessun contratto ancora firmato: il collegamento va alla pagina pulita, senza commissione. */
   esempio: boolean;
 };
 
-export const PRODOTTI_SCAFFALE: ProdottoScaffale[] = [
-  {
-    id: "solgar-natural-vita-d3-1000",
-    scheda: "vitamina-d",
-    marca: "Solgar",
-    nome: "Natural Vita D3 1000",
-    formato: "100 perle softgel",
-    negozi: [
-      { nome: "TopFarmacia", url: "https://www.topfarmacia.it/p-solgar-natural-vita-d3-1000-integratore-vitamina-d3-100-perle-softgel", affiliateUrl: null },
-      { nome: "Farmacosmo", url: "https://www.farmacosmo.it/integratori/natural-vita-d3-1000-integratore-ossa-e-articolazioni-100-softgels-190477/", affiliateUrl: null },
-    ],
-    esempio: true,
-  },
-  {
-    id: "lactoflorene-plus-30",
-    scheda: "probiotici",
-    marca: "Lactoflorene",
-    nome: "Lactoflorene Plus",
-    formato: "30 capsule",
-    negozi: [
-      { nome: "TopFarmacia", url: "https://www.topfarmacia.it/fermenti-lattici/473-lactoflorene-plus-integratore-alimentare-di-fermenti-lattici-30-capsule.html", affiliateUrl: null },
-      { nome: "1000Farmacie", url: "https://www.1000farmacie.it/lactoflorene-plus-30-capsule.html", affiliateUrl: null },
-    ],
-    esempio: true,
-  },
-  {
-    id: "enerzona-omega-3-rx-60",
-    scheda: "omega-3",
-    marca: "Enerzona",
-    nome: "Omega 3 RX",
-    formato: "60 capsule",
-    negozi: [
-      { nome: "TopFarmacia", url: "https://www.topfarmacia.it/p-enerzona-omega-3-rx-integratore-60-capsule", affiliateUrl: null },
-      { nome: "Farmacia Igea", url: "https://farmaciaigea.com/enerzona-omega-3rx-60-capsule", affiliateUrl: null },
-    ],
-    esempio: true,
-  },
-  {
-    id: "magnesio-supremo-150",
-    scheda: "magnesio",
-    marca: "Natural Point",
-    nome: "Magnesio Supremo",
-    formato: "polvere, 150 g",
-    negozi: [
-      { nome: "TopFarmacia", url: "https://www.topfarmacia.it/stress/1664-magnesio-supremo-polvere-150-grammi-8055732260002.html", affiliateUrl: null },
-      { nome: "Farmacia Loreto", url: "https://farmacialoreto.it/natural-point-magnesio-supremo-integratore-alimentare-150g", affiliateUrl: null },
-    ],
-    esempio: true,
-  },
-];
+/** 3/12/2026: i prodotti stanno nel Market (src/content/market.ts), una scelta e due alternative per categoria. */
+export const PRODOTTI_SCAFFALE: ProdottoScaffale[] = PRODOTTI_MARKET;
 
 /** Dove porta il collegamento di un prodotto: la farmacia partner con l'affiliazione, oppure il primo negozio dell'esempio. */
 export function destinazione(p: ProdottoScaffale, env: Record<string, string | undefined> = process.env): { url: string; negozio: string; affiliato: boolean } | null {
@@ -121,6 +80,12 @@ export function prodottiScaffale(scheda?: string): ProdottoScaffale[] {
 /** Il collegamento da usare: quello di affiliazione quando c'è, altrimenti la pagina del prodotto. */
 export function linkNegozio(n: NegozioScaffale): string {
   return n.affiliateUrl ?? n.url;
+}
+
+/** I tre prodotti di una categoria: prima la scelta Cura Privata, poi le alternative. */
+export function prodottiDellaCategoria(categoria: string): ProdottoScaffale[] {
+  const list = PRODOTTI_SCAFFALE.filter((p) => p.categoria === categoria && (inSelezione(p) || scaffaleEsempiVisibili()));
+  return [...list.filter((p) => p.ruolo === "scelta"), ...list.filter((p) => p.ruolo !== "scelta")];
 }
 
 export function getProdottoScaffale(id: string): ProdottoScaffale | null {

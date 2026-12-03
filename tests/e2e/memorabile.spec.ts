@@ -125,7 +125,7 @@ test.describe("home chiara e scura", () => {
     await expect(page.locator('main a[href^="/servizi/"], main a[href^="/richiedi/"]')).toHaveCount(0);
     // I mondi da esplorare, vicino a casa e nel tempo, il tuo spazio; lo Scaffale in fondo al passo 5, segnato come
     // pubblicità e, finché non ci sono affiliazioni, come esempio (22/11/2026, sì di Simone).
-    for (const href of ["/integratori", "/prevenzione/intestino-e-microbiota", "/prevenzione/alimentazione", "/prenditi-cura-di-te/sonno", "/vicino-a-te", "/area-personale/nel-tempo", "/scaffale", "/accedi"]) await expect(main.locator(`a[href="${href}"]`).first()).toBeVisible();
+    for (const href of ["/integratori", "/prevenzione/intestino-e-microbiota", "/prevenzione/alimentazione", "/prenditi-cura-di-te/sonno", "/vicino-a-te", "/area-personale/nel-tempo", "/market", "/accedi"]) await expect(main.locator(`a[href="${href}"]`).first()).toBeVisible();
     await expect(main.locator("#scaffale")).toContainText("nessun accordo");
     await expect(main.locator("#scaffale")).toContainText("Esempio");
     await expect(main.locator("#scaffale")).toContainText("non abbiamo ancora accordi");
@@ -177,7 +177,6 @@ test.describe("home chiara e scura", () => {
       ["/prevenzione/alimentazione", /Mangiare bene,\s*senza mode\./],
       ["/prevenzione/screening", /Gli screening gratuiti,\s*per chi e quando\./],
       ["/vicino-a-te", /Il servizio pubblico,\s*vicino a te\./],
-      ["/scaffale", /La selezione Cura Privata:\s*in una farmacia, e lo diciamo\./],
     ] as const) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 }), path).toHaveText(h1);
@@ -189,10 +188,10 @@ test.describe("home chiara e scura", () => {
     await expect(page.locator("#senza-ricetta")).toContainText("In molti laboratori privati");
     await page.getByRole("link", { name: /Emocromo/ }).first().click();
     await expect(page).toHaveURL(/\/guide\/emocromo$/);
-    // Lo Scaffale: prodotti di esempio dichiarati, nessun prezzo
-    await page.goto("/scaffale");
-    await expect(page.locator("main")).not.toContainText("€");
-    await expect(page.locator("main [data-testid=scaffale]")).toContainText("Esempio");
+    // Il Market (3/12/2026): prodotti di esempio dichiarati, nessun prezzo
+    await page.goto("/market");
+    await expect(page.getByTestId("market-sezione-vitamine")).not.toContainText("€");
+    await expect(page.locator("main [data-testid=market]")).toContainText("Esempio");
   });
 });
 

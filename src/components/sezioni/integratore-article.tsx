@@ -4,6 +4,7 @@ import { Jar } from "@/components/wow/jar";
 import { ArrowLeft, ArrowRight, BookOpen, MessageCircleQuestionMark, TriangleAlert } from "lucide-react";
 import { INTEGRATORI, INTEGRATORI_COLORS, INTEGRATORI_GROUPS, INTEGRATORI_PRIMA_DI_TUTTO, getIntegratore } from "@/content/integratori";
 import { getGuide } from "@/content/guides";
+import { ProdottiScheda } from "@/components/market/prodotti-scheda";
 import "@/components/sezioni/tre-momenti.css";
 import "@/components/sezioni/sezioni.css";
 
@@ -119,14 +120,10 @@ export function IntegratoreArticle({ slug }: { slug: string }) {
             </div>
           </aside>
         </div>
-        {/* 27/11/2026 (fase 1): niente prodotti qui. Questa scheda si apre anche dal report, accanto ai propri valori:
-            i prodotti restano nello Scaffale, a parte (src/components/scaffale/scaffale-strip.tsx).
-            2/12/2026 (affiliazione con una farmacia online): in fondo, un solo collegamento alla selezione, mai un prodotto. */}
+        {/* 27/11/2026: questa scheda si apre anche dal report. 3/12/2026 (Simone): in fondo la scelta Cura Privata e due
+            alternative, ma SOLO se non arrivi dal report («?da=referto»): src/components/market/prodotti-scheda.tsx. */}
         <div className="tm-wrap">
-          <p className="ds-p mt-8" data-testid="scheda-selezione">
-            Dove comprarlo? Non in questa pagina: i prodotti stanno nella <Link href="/scaffale">selezione Cura Privata</Link>, in una farmacia
-            online, separati dalle spiegazioni. Prima chiedi al medico o al farmacista, soprattutto se prendi farmaci.
-          </p>
+          <ProdottiScheda scheda={i.slug} nome={i.name} />
         </div>
       </section>
       <section className="ds-sec-light ds-sec-alt ds-sec-tight" aria-labelledby="i-altri">

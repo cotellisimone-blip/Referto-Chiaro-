@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { json } from "@/lib/api";
 import { runPendingJobs, usersWithPendingJobs } from "@/domain/pipeline/worker";
 import { sendDueReminderEmails } from "@/domain/famiglia/reminder-emails";
+import { sendRelazioneEmails } from "@/domain/famiglia/relazione-emails";
 
 /**
  * Cron (Vercel Cron, ogni 5 minuti — vedi vercel.json): riprende i lavori rimasti in coda o interrotti
@@ -22,5 +23,7 @@ export async function GET(req: Request) {
   }
   // Promemoria: un'email tre giorni prima, senza dettagli sanitari.
   const reminders = Date.now() - started < 45_000 ? await sendDueReminderEmails().catch(() => 0) : 0;
-  return json({ ok: true, jobs, reminders });
+  // 3/12/2026: email di relazione, solo con il consenso «Novità via email» e senza dati sanitari.
+  const relazione = Date.now() - started < 45_000 ? await sendRelazioneEmails().catch(() => 0) : 0;
+  return json({ ok: true, jobs, reminders, relazione });
 }

@@ -65,6 +65,8 @@ test.describe("audit GDPR: consensi, revoca, cancellazione", () => {
     await expect(page.getByRole("table")).toContainText("Referti, valori confermati");
     await expect(page.getByText("BOZZA — DA REVISIONARE")).toBeVisible();
     await page.goto("/accedi");
-    await expect(page.getByRole("checkbox")).toHaveCount(4);
+    // 3/12/2026: la quinta casella, facoltativa e spenta, è il consenso alle novità per email (sì di Simone).
+    await expect(page.getByRole("checkbox")).toHaveCount(5);
+    await expect(page.getByTestId("consenso-novita")).not.toBeChecked();
   });
 });

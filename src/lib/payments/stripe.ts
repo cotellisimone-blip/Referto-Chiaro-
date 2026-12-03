@@ -2,7 +2,7 @@ import Stripe from "stripe";
 import { SERVICES } from "@/domain/catalog";
 import { serviceForOrder } from "@/domain/offerta";
 
-const PRODUCT_NAMES: Record<string, string> = { pacchetto3: "Pacchetto da 3 referti", "famiglia-anno": "Piano Famiglia, un anno", "famiglia-mese": "Piano Famiglia, un mese" };
+const PRODUCT_NAMES: Record<string, string> = { pacchetto3: "Pacchetto da 3 referti", "famiglia-anno": "Piano Famiglia, un anno", "famiglia-mese": "Piano Famiglia, un mese", regalo3: "Regalo: 3 referti spiegati", "anno-persona": "Il tuo anno: 6 referti spiegati" };
 import type { PaymentProvider } from "./types";
 
 export function stripeProvider(secretKey: string, kind: "stripe-test" | "stripe-live"): PaymentProvider {

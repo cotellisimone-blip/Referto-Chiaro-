@@ -64,7 +64,7 @@ function verifyPath(token: string, next?: string): string {
   return `/api/v1/auth/verifica?token=${token}${safe !== "/area-personale" ? `&next=${encodeURIComponent(safe)}` : ""}`;
 }
 
-export async function requestMagicLink(args: { email: string; consents: ConsentKind[]; next?: string }): Promise<
+export async function requestMagicLink(args: { email: string; consents: ConsentKind[]; marketing?: boolean; next?: string }): Promise<
   { ok: true; delivery: MagicLinkDelivery; link?: string } | { ok: false; code: "invalid-email" | "signup-closed" | "consent-required" }
 > {
   const email = normalizeEmail(args.email);
@@ -95,6 +95,8 @@ export async function requestMagicLink(args: { email: string; consents: ConsentK
       for (const k of recorded) {
         await tx.query("INSERT INTO consents(id, user_id, kind, version, granted) VALUES (gen_random_uuid(), $1, $2, $3, true)", [userId, k, CONSENT_VERSIONS[k]]);
       }
+      // 3/12/2026 (Simone: «sì consenso»): «Novità via email», facoltativo, separato dagli altri.
+      if (args.marketing === true) await tx.query("INSERT INTO consents(id, user_id, kind, version, granted) VALUES (gen_random_uuid(), $1, 'marketing', 'bozza-2026-11', true)", [userId]);
       isNew = true;
       await audit(tx, { userId, actor: "user", action: "signup" });
     }

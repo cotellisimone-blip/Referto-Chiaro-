@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { Jar } from "@/components/wow/jar";
-import { INTEGRATORI_COLORS, getIntegratore } from "@/content/integratori";
+import { getIntegratore } from "@/content/integratori";
+import { categoriaMarket } from "@/content/market";
 import { destinazione, inSelezione, prodottiScaffale } from "@/content/scaffale";
 import { AVVISO_AFFILIAZIONE, farmacistaSelezione, firmaSelezione } from "@/content/affiliazione";
 import "./scaffale.css";
@@ -15,7 +16,8 @@ import "./scaffale.css";
  * report: mai un prodotto a due tocchi da un valore del referto.
  */
 export function ScaffaleStrip({ scheda, titolo, limit, id = "scaffale", criteri = true }: { scheda?: string; titolo?: string; limit?: number; id?: string; criteri?: boolean }) {
-  const all = prodottiScaffale(scheda);
+  // 3/12/2026: nel Market ci sono tre prodotti per categoria; qui solo le scelte Cura Privata.
+  const all = prodottiScaffale(scheda).filter((p) => p.ruolo === "scelta");
   const list = limit ? all.slice(0, limit) : all;
   if (!list.length) return null;
   // 2/12/2026: la selezione Cura Privata in una farmacia online partner. Un prodotto è «vero» solo con la farmacia
@@ -27,7 +29,7 @@ export function ScaffaleStrip({ scheda, titolo, limit, id = "scaffale", criteri 
     <aside className="scf" id={id} aria-labelledby={`${id}-t`} data-testid="scaffale">
       <div className="scf-head">
         <p className="scf-k">
-          <span>Lo Scaffale</span>
+          <span>Il Market</span>
           <span className="scf-adv">{etichetta}</span>
         </p>
         <h2 id={`${id}-t`} className="scf-t">
@@ -41,8 +43,9 @@ export function ScaffaleStrip({ scheda, titolo, limit, id = "scaffale", criteri 
       </div>
       <ul className={`scf-list${list.length > 2 ? " scf-row" : ""}`}>
         {list.map((p) => {
-          const i = getIntegratore(p.scheda);
-          const [c, d] = INTEGRATORI_COLORS[p.scheda] ?? ["#F6B98E", "#A4471F"];
+          const i = p.scheda ? getIntegratore(p.scheda) : null;
+          const cat = categoriaMarket(p.categoria);
+          const [c, d] = cat?.colori ?? ["#F6B98E", "#A4471F"];
           const dest = destinazione(p);
           return (
             <li key={p.id} className="scf-card" data-prodotto={p.id}>
@@ -55,11 +58,9 @@ export function ScaffaleStrip({ scheda, titolo, limit, id = "scaffale", criteri 
               <p className="scf-brand">{p.marca}</p>
               <h3 className="scf-name">{p.nome}</h3>
               <p className="scf-fmt">{p.formato}</p>
-              {i ? (
-                <Link prefetch={false} href={`/integratori/${p.scheda}`} className="scf-read">
-                  Prima leggi: {i.name} <ArrowRight aria-hidden />
-                </Link>
-              ) : null}
+              <Link prefetch={false} href={i ? `/integratori/${i.slug}` : `/market#${p.categoria}`} className="scf-read">
+                Prima leggi: {i ? i.name : cat?.nome} <ArrowRight aria-hidden />
+              </Link>
               {dest ? (
                 <>
                   <p className="scf-shops-h">Prezzo e acquisto nella farmacia:</p>
@@ -81,8 +82,8 @@ export function ScaffaleStrip({ scheda, titolo, limit, id = "scaffale", criteri 
       {affiliati ? <p className="scf-foot" data-testid="avviso-affiliazione">{AVVISO_AFFILIAZIONE}</p> : null}
       {criteri ? (
       <p className="scf-foot">
-        <Link prefetch={false} href="/scaffale">
-          Come scegliamo i prodotti della selezione
+        <Link prefetch={false} href="/market">
+          Tutto il Market, categoria per categoria
         </Link>
       </p>
       ) : null}

@@ -28,6 +28,8 @@ export const CONSULTA: readonly { href: string; label: string; desc: string; ico
   { href: "/guide", label: "Guide agli esami", desc: "Che cosa misura ogni esame", icon: "book" },
   { href: "/diari", label: "Diari della salute", desc: "Misura bene a casa", icon: "notebook" },
   { href: "/glossario", label: "Glossario", desc: "Le parole dei referti", icon: "tools" },
+  // 3/12/2026 (Simone): il Market, diviso per sezioni.
+  { href: "/market", label: "Il Market", desc: "Integratori scelti, spiegati", icon: "pill" },
 ];
 /** In fondo al menu del telefono: le pagine di servizio. */
 export const MENU_FOOT: readonly { href: string; label: string }[] = [
@@ -56,6 +58,8 @@ const FOOTER_NAV_ALL = {
     { href: "/lettura-referti", label: "3 · Capisci il referto" },
     { href: "/medici", label: "4 · Un medico" },
     { href: "/prenditi-cura-di-te", label: "5 · Prenditi cura di te" },
+    { href: "/market", label: "Il Market" },
+    { href: "/regala", label: "Regala referti spiegati" },
     { href: "/famiglia", label: "Famiglia e salute nel tempo" },
     { href: "/prezzi", label: "Prezzi" },
   ],
@@ -111,7 +115,7 @@ export const EXTRA_PAGES = [
   // 19/11/2026: le pagine delle tessere della home «chiara e scura».
   { href: "/vicino-a-te", label: "Vicino a te: medico di famiglia, CUP, guardia medica" },
   { href: "/strumenti/preparati-alla-visita", label: "Preparati alla visita" },
-  { href: "/scaffale", label: "La selezione Cura Privata: come scegliamo" },
+  { href: "/market", label: "Il Market: integratori e probiotici scelti" },
   { href: "/per-le-strutture", label: "Per le strutture" },
   // 2/12/2026 («Battere i concorrenti»): le nuove pagine dei servizi e dei programmi con partner.
   { href: "/referto-nella-tua-lingua", label: "Il referto nella tua lingua" },

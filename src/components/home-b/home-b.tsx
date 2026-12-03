@@ -25,7 +25,7 @@ export const HOME_B_LINKS = {
   vicino: "/vicino-a-te",
   // 27/11/2026 (fase 1): la tessera «Nel tempo · Gratis» porta allo spazio personale, non alla pagina con il piano Famiglia.
   neltempo: "/area-personale/nel-tempo",
-  scaffale: "/scaffale",
+  scaffale: "/market",
   spazio: "/accedi",
   sonno: "/prenditi-cura-di-te/sonno",
   curaDiTe: "/prenditi-cura-di-te",
@@ -526,7 +526,7 @@ export function HomeB() {
               <Link href={HOME_B_LINKS.curaDiTe}>Tutto il passo 5</Link>
             </span>
           </p>
-          <ScaffaleStrip limit={3} id="scaffale" titolo="Dopo aver capito: lo Scaffale" />
+          <ScaffaleStrip limit={3} id="scaffale" titolo="Dopo aver capito: il Market" />
         </div>
       </section>
 

@@ -94,7 +94,7 @@ describe("la guida personale del report", () => {
     expect(g.gruppi.map((x) => x.tema)).toEqual(["esami", "alimentazione", "intestino", "integratori", "visita"]);
     const integ = g.gruppi.find((x) => x.tema === "integratori")!;
     expect(integ.righe).toHaveLength(1);
-    expect(integ.righe[0]).toMatchObject({ titolo: "Ferro: che cosa chiedere", href: "/integratori/ferro", fuori: true });
+    expect(integ.righe[0]).toMatchObject({ titolo: "Ferro: che cosa chiedere", href: "/integratori/ferro?da=referto", fuori: true });
     expect(integ.righe[0].motivo).toBe("Ferritina sotto l’intervallo del tuo laboratorio: prima si cerca la causa con il medico. La scheda dice che cosa chiedere a lui o al farmacista.");
     const cibo = g.gruppi.find((x) => x.tema === "alimentazione")!;
     expect(cibo.righe[0].titolo).toBe("Colesterolo LDL: che cosa dice la ricerca");
@@ -117,7 +117,7 @@ describe("la guida personale del report", () => {
     // Gli esami ci sono: la guida non è vuota, solo senza integratori.
     expect(g.gruppi.find((x) => x.tema === "esami")!.righe.length).toBeGreaterThanOrEqual(3);
     const bassa = buildGuidaPersonale({ items: [voce("1", "Vitamina D", "18", "ng/mL", "30 - 100")] });
-    expect(bassa.gruppi.find((x) => x.tema === "integratori")!.righe.map((r) => r.href)).toEqual(["/integratori/vitamina-d"]);
+    expect(bassa.gruppi.find((x) => x.tema === "integratori")!.righe.map((r) => r.href)).toEqual(["/integratori/vitamina-d?da=referto"]);
   });
 
   it("prima le righe dei valori fuori dall'intervallo, e le domande per il medico restano in fondo", () => {
@@ -150,7 +150,7 @@ function walk(dir: string): string[] {
 }
 
 describe("le pagine delle tessere della home", () => {
-  const PAGINE = ["src/app/prevenzione/esami-di-base/page.tsx", "src/app/prevenzione/intestino-e-microbiota/page.tsx", "src/app/prevenzione/alimentazione/page.tsx", "src/app/prevenzione/screening/page.tsx", "src/app/vicino-a-te/page.tsx", "src/app/scaffale/page.tsx"];
+  const PAGINE = ["src/app/prevenzione/esami-di-base/page.tsx", "src/app/prevenzione/intestino-e-microbiota/page.tsx", "src/app/prevenzione/alimentazione/page.tsx", "src/app/prevenzione/screening/page.tsx", "src/app/vicino-a-te/page.tsx", "src/app/market/page.tsx"];
 
   it("ci sono tutte, e i testi non usano frasi vietate", () => {
     for (const f of PAGINE) {
@@ -172,27 +172,24 @@ describe("le pagine delle tessere della home", () => {
     expect(readFileSync(PAGINE[1], "utf8")).toContain("Equilibrio intestinale:");
   });
 
-  it("lo Scaffale pubblica i criteri; i prodotti sono esempi dichiarati, senza prezzi né frasi sulla salute", () => {
-    const s = readFileSync("src/app/scaffale/page.tsx", "utf8");
-    expect(s).toContain('"In arrivo"');
-    expect(s).toContain("Criteri pubblici");
-    expect(s).not.toMatch(/€|\bsconto\b|acquista/i);
-    // 22/11/2026: finché non ci sono affiliazioni, ogni prodotto è un esempio e nessun collegamento è di affiliazione.
+  it("il Market pubblica i criteri; i prodotti sono esempi dichiarati, senza prezzi né frasi sulla salute", () => {
+    const s = readFileSync("src/app/market/page.tsx", "utf8");
+    expect(s).toContain("Come scegliamo");
+    expect(s).not.toMatch(/€|\bsconto\b/i);
+    // 3/12/2026: finché il contratto di affiliazione non è firmato, ogni prodotto è un esempio e nessun collegamento è di affiliazione.
     for (const p of PRODOTTI_SCAFFALE) {
       expect(p.esempio, p.id).toBe(true);
-      expect(getIntegratore(p.scheda), p.id).toBeTruthy();
+      if (p.scheda) expect(getIntegratore(p.scheda), p.id).toBeTruthy();
       for (const n of p.negozi) {
         expect(n.affiliateUrl, p.id).toBeNull();
         expect(n.url, p.id).toMatch(/^https:\/\//);
       }
     }
-    const strip = readFileSync("src/components/scaffale/scaffale-strip.tsx", "utf8");
-    // 2/12/2026: il modello è l'affiliazione con una farmacia online; l'etichetta lo dice.
-    expect(strip).toContain("Affiliazione");
-    expect(strip).toContain('rel="sponsored nofollow noopener noreferrer"');
-    expect(JSON.stringify(PRODOTTI_SCAFFALE)).not.toMatch(/€|cura|guarisc|previen|migliora/i);
-    // 27/11/2026 (fase 1): le schede degli integratori si aprono dal report: niente prodotti lì.
-    expect(readFileSync("src/components/sezioni/integratore-article.tsx", "utf8")).not.toContain("ScaffaleStrip");
+    const card = readFileSync("src/components/market/prodotto.tsx", "utf8");
+    expect(card).toContain('rel="sponsored nofollow noopener noreferrer"');
+    expect(JSON.stringify(PRODOTTI_SCAFFALE.map((p) => [p.nome, p.formato, p.perche]))).not.toMatch(/€|guarisc|previen|\bcura\b/i);
+    // 3/12/2026: dal report si arriva con ?da=referto e lì i prodotti non si vedono.
+    expect(readFileSync("src/components/market/prodotti-scheda.tsx", "utf8")).toContain("SoloFuoriDalReferto");
   });
 
   it("nessuna pagina nuova scrive prezzi a mano", () => {

@@ -68,6 +68,8 @@ const nextConfig: NextConfig = {
       ["/servizi/visite-e-consulti", "/servizi/parla-con-un-medico"],
       ["/videoconsulto", "/servizi/parla-con-un-medico"],
       ["/faq", "/domande-frequenti"],
+      // 3/12/2026: lo Scaffale è diventato il Market.
+      ["/scaffale", "/market"],
       ["/sicurezza", "/sicurezza-e-privacy"],
       ["/privacy", "/privacy-policy"],
       ["/cookie", "/cookie-policy"],

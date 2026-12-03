@@ -90,3 +90,49 @@ export function reminderEmail(to: string, areaUrl: string, whenText: string): Em
     ),
   };
 }
+
+/**
+ * 3/12/2026 (punti B4 e B5, Simone: «sì consenso»): email di relazione, SOLO a chi ha dato il consenso «Novità via
+ * email» e mai con dati sanitari. Ogni email ha il link per smettere di riceverle (Impostazioni).
+ */
+export type EmailRelazione = "serie-7" | "serie-30" | "diari-settimana";
+
+const RELAZIONE: Record<EmailRelazione, { subject: string; title: string; body: string; cta: string; path: string }> = {
+  "serie-7": {
+    subject: "Hai preparato le domande per il medico? — Cura Privata",
+    title: "Le domande per il medico",
+    body: "Una settimana fa hai capito il tuo primo referto. Prima della visita, scrivi le domande che vuoi fare: nel tuo spazio trovi quelle già pronte, da stampare o da mostrare dal telefono.",
+    cta: "Prepara la visita",
+    path: "/strumenti/preparati-alla-visita",
+  },
+  "serie-30": {
+    subject: "Quando rifai gli esami? — Cura Privata",
+    title: "Il prossimo controllo",
+    body: "Se il medico ti ha detto quando ripetere gli esami, segnalo nel tuo spazio: ti avvisiamo tre giorni prima. Al prossimo referto lo mettiamo accanto a quello di oggi, nei tuoi numeri nel tempo.",
+    cta: "Metti il promemoria",
+    path: "/area-personale/promemoria",
+  },
+  "diari-settimana": {
+    subject: "Il riepilogo della tua settimana è pronto — Cura Privata",
+    title: "La tua settimana",
+    body: "Il riepilogo della settimana dei tuoi diari è pronto nel tuo spazio. Per riservatezza non scriviamo qui nessun numero: lo trovi entrando.",
+    cta: "Apri i diari",
+    path: "/area-personale/diari",
+  },
+};
+
+export function relazioneEmail(to: string, kind: EmailRelazione, baseUrl: (p: string) => string): EmailMessage {
+  const t = RELAZIONE[kind];
+  const href = baseUrl(t.path);
+  const stop = baseUrl("/area-personale/impostazioni");
+  return {
+    to,
+    tag: kind,
+    subject: t.subject,
+    text: `${t.body}\n\n${href}\n\nNon vuoi più queste email? Togli il consenso «Novità via email» dalle Impostazioni: ${stop}\n\nCura Privata`,
+    html: layout(
+      t.title,
+      `<p style="margin:0">${esc(t.body)}</p>${button(href, t.cta)}<p style="margin:0;font-size:14px;color:#4F676E">Ricevi questa email perché hai scelto «Novità via email». <a href="${esc(stop)}" style="color:#00756F">Non riceverle più</a>.</p>`,
+    ),
+  };
+}

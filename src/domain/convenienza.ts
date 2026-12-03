@@ -50,6 +50,56 @@ export function pacchettoDisplay(env: Env = process.env) {
   };
 }
 
+// ---------- 3/12/2026 · «Il tuo anno» e il regalo (Simone: «prezzo abbonamento per ora basso») ----------
+
+/**
+ * «Il tuo anno»: un abbonamento per UNA persona, si paga una volta, nessun rinnovo automatico. Fino a 6 referti spiegati
+ * in 12 mesi. Prezzo basso per partire (14,90 €), cambiabile con PRICE_ANNO_PERSONA_CENTS; si spegne con ANNO_PERSONA="false".
+ */
+export const ANNO_PERSONA_DEFAULT_CENTS = 1490;
+export const ANNO_PERSONA_REFERTI = 6;
+export const ANNO_PERSONA_GIORNI = 365;
+
+export function annoPersonaEnabled(env: Env = process.env): boolean {
+  return env.ANNO_PERSONA !== "false";
+}
+
+export function annoPersonaCents(env: Env = process.env): number {
+  return envCents(env, "PRICE_ANNO_PERSONA_CENTS", ANNO_PERSONA_DEFAULT_CENTS);
+}
+
+export function annoPersonaDisplay(env: Env = process.env) {
+  const tot = annoPersonaCents(env);
+  const each = Math.round(tot / ANNO_PERSONA_REFERTI);
+  return {
+    amount: formatEuro(tot),
+    each: formatEuro(each),
+    label: `${formatEuro(tot)} l'anno`,
+    note: `Fino a ${ANNO_PERSONA_REFERTI} referti spiegati in 12 mesi, ${formatEuro(each)} a referto. Si paga una volta: nessun rinnovo automatico.`,
+  };
+}
+
+/**
+ * Il regalo: tre referti spiegati da regalare (B1, Natale). Chi compra riceve un codice da dare a chi vuole; chi lo
+ * usa nel proprio spazio riceve i tre referti, che non scadono. Prezzo uguale al pacchetto.
+ */
+export function regaloEnabled(env: Env = process.env): boolean {
+  return env.REGALO !== "false" && pacchettoEnabled(env);
+}
+
+export function regaloCents(env: Env = process.env): number {
+  return pacchettoCents(env);
+}
+
+/**
+ * «Invita un amico» (B7): chi viene invitato ha il primo referto gratis (vale come primo referto: una volta per
+ * persona); chi invita riceve un referto in regalo quando l'amico lo usa, fino a 5 l'anno.
+ */
+export const INVITI_PREMI_ANNO = 5;
+export function invitiEnabled(env: Env = process.env): boolean {
+  return env.INVITA_UN_AMICO !== "false";
+}
+
 // ---------- P3 · Garanzia sul medico, P4 · tempi del secondo parere ----------
 
 export const GARANZIA_MEDICO_ORE = 24;

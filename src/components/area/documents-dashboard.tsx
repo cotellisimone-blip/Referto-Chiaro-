@@ -155,6 +155,11 @@ export function DocumentsDashboard() {
         daysBetween(todayIso(), r.dueDate) <= 7,
     );
     const visitWho = visit ? personaName(persone, visit.profileId) : "";
+    // 3/12/2026 (B9, «Il tuo prossimo passo»): anche un controllo o un riordino entro una settimana, e il prossimo
+    // controllo da segnare quando il report è pronto da qualche giorno e non c'è ancora un promemoria.
+    const soon = reminders.find((r) => r.kind !== "visita" && !r.doneAt && daysBetween(todayIso(), r.dueDate) >= 0 && daysBetween(todayIso(), r.dueDate) <= 7);
+    const senzaControllo = !reminders.some((r) => r.kind === "controllo" && !r.doneAt);
+    const vecchio = readyDocs.find((d) => daysBetween(d.updatedAt.slice(0, 10), todayIso()) >= 2);
     if (!toCheck[0] && visit)
       next = {
         title: `${whenLabel(visit.dueDate)}: ${visit.title}`,
@@ -182,6 +187,20 @@ export function DocumentsDashboard() {
         text: `«${working[0].title}» è in elaborazione. Questa pagina si aggiorna da sola.`,
         href: `/area-personale/documenti/${working[0].id}`,
         cta: "Segui l'avanzamento",
+      };
+    else if (soon)
+      next = {
+        title: `${whenLabel(soon.dueDate)}: ${soon.title}`,
+        text: "Te lo eri segnato. Quando è fatto, segnalo come fatto: la lista resta in ordine.",
+        href: "/area-personale/promemoria",
+        cta: "Apri i promemoria",
+      };
+    else if (vecchio && senzaControllo)
+      next = {
+        title: "Quando rifai gli esami?",
+        text: `Se il medico ti ha detto quando ripetere gli esami di «${vecchio.title}», segnalo: ti avvisiamo tre giorni prima e al prossimo referto lo mettiamo accanto a questo.`,
+        href: "/area-personale/promemoria?nuovo=controllo",
+        cta: "Segna il prossimo controllo",
       };
     else if (readyDocs.length >= 2 && dossiers.length === 0)
       next = {

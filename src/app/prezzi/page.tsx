@@ -219,11 +219,11 @@ export default function PrezziPage() {
                   </li>
                 )}
                 <li>
-                  <b>Integratori e probiotici</b>: non li vendiamo noi. Dallo{" "}
-                  <Link href="/scaffale" className="link">
-                    Scaffale
+                  <b>Integratori e probiotici</b>: non li vendiamo noi. Dal{" "}
+                  <Link href="/market" className="link">
+                    Market
                   </Link>{" "}
-                  vai al negozio partner e paghi il suo prezzo
+                  vai alla farmacia online e paghi il suo prezzo
                 </li>
               </ul>
             </section>

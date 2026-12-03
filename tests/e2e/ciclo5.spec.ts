@@ -112,7 +112,8 @@ test.describe("ciclo 5 · colpo d'occhio e percorso", () => {
     // precedenti» (circa 180 px in più). Il limite passa da 6 a 6,5 schermate.
     // 19/11/2026: nel report entra la guida personale (decisione di Simone). Su telefono è una scheda chiusa, circa 0,7
     // schermate (aperta erano quasi 2): il limite passa da 6,5 a 7.
-    expect(screens).toBeLessThan(7);
+    // 3/12/2026: sotto il report entra «Quando rifai questo esame?» (tre pulsanti, circa 0,4 schermate): il limite passa da 7 a 7,5.
+    expect(screens).toBeLessThan(7.5);
     const guida = page.getByTestId("guida-personale");
     await expect(guida.getByRole("button", { name: /Apri la guida/ })).toHaveAttribute("aria-expanded", "false");
     await expect(guida.locator(".gp-row").first()).toBeHidden();
