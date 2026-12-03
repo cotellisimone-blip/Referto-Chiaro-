@@ -29,10 +29,12 @@ test("Prezzi: modi per pagare meno, garanzie e confronto senza nomi", async ({ p
   const c = page.getByTestId("convenienza");
   await expect(c.getByRole("heading", { name: "Per pagare ancora meno." })).toBeVisible();
   await expect(c.locator("[data-modo=pacchetto]")).toContainText("17,90");
-  await expect(c.locator("[data-modo=domande]")).toContainText("39");
-  await expect(page.getByTestId("garanzie")).toContainText("entro 24 ore");
-  await expect(page.locator("[data-garanzia=parere]")).toHaveCount(0);
+  // 3/12/2026 (Simone): al lancio niente medico in video; il secondo parere scritto è acceso.
+  await expect(c.locator("[data-modo=domande]")).toHaveCount(0);
+  await expect(page.locator("[data-garanzia=medico]")).toHaveCount(0);
+  await expect(page.locator("[data-garanzia=parere]")).toHaveCount(1);
   await expect(page.getByTestId("confronto-mercato").locator("li")).toHaveCount(2);
+  await expect(c).not.toContainText(/videoconsult/i);
   const axe = await new AxeBuilder({ page }).include("[data-testid=convenienza]").withTags(AXE_TAGS).analyze();
   expect(axe.violations.map((v) => v.id)).toEqual([]);
 });
@@ -89,9 +91,17 @@ test("rimborso del primo referto con un tocco", async ({ browser }) => {
   await ctx.close();
 });
 
-test("15 minuti sul referto: 39 € nel percorso del videoconsulto", async ({ page }) => {
-  await page.goto("/richiedi/videoconsulto?formato=breve");
-  await expect(page.getByText(/39/).first()).toBeVisible({ timeout: 15_000 });
+test("niente videoconsulto al lancio: i suoi indirizzi portano al secondo parere", async ({ request, page }) => {
+  for (const p of ["/servizi/parla-con-un-medico", "/richiedi/videoconsulto", "/area-personale/appuntamenti"]) {
+    const res = await request.get(p, { maxRedirects: 0 });
+    expect(res.status(), p).toBe(307);
+    expect(res.headers()["location"], p).toBe("/servizi/secondo-parere");
+  }
+  for (const p of ["/", "/medici", "/prezzi"]) {
+    await page.goto(p);
+    const actions = (await page.locator("main a, main button").allInnerTexts()).join(" | ");
+    expect(actions, p).not.toMatch(/videoconsulto|in video/i);
+  }
 });
 
 for (const path of ["/referto-nella-tua-lingua", "/prevenzione/calendario", "/prevenzione/prenota-esami", "/per-le-aziende", "/farmacie-amiche", "/per-i-partner"]) {

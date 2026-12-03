@@ -40,7 +40,9 @@ test("gli indirizzi dei servizi con un medico portano alla sezione Medici, «In 
   await expect(page).toHaveURL(/\/medici$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Un medico,\s*quando serve\./);
   const main = page.locator("main");
-  for (const name of ["Videoconsulto", "Secondo parere", "Non è ancora attivo"]) await expect(main).toContainText(name);
+  // 3/12/2026 (Simone): niente medico in video; si annuncia solo il secondo parere scritto.
+  for (const name of ["Secondo parere", "Non è ancora attivo"]) await expect(main).toContainText(name);
+  await expect(main).not.toContainText(/videoconsulto|in video/i);
   // 22/11/2026: la visita a domicilio è spenta (ENABLE_DOMICILIO): la sezione non la annuncia più.
   await expect(main).not.toContainText("Visita a casa");
   await expect(main).not.toContainText("a casa tua");

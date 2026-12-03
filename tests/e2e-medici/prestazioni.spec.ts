@@ -178,7 +178,7 @@ test("videoconsulto: 69 €, sala d'attesa, problema di connessione, riconnessio
   await expect(page.locator("main")).toContainText("Documento dimostrativo");
 });
 
-test("secondo parere: integrazione documenti sulla stessa richiesta, accettazione, video e sintesi; il rifiuto chiude senza addebito", async ({ page }) => {
+test("secondo parere: integrazione documenti sulla stessa richiesta, accettazione e risposta scritta, senza video; il rifiuto chiude senza addebito", async ({ page }) => {
   await fresh(page, "/prova/paziente/secondo-parere");
   await page.getByLabel(/Il tuo quesito/).fill("Mi è stata proposta una procedura: è indicata nel mio caso?");
   await page.getByLabel(/Ecocardiogramma/).check();
@@ -201,7 +201,7 @@ test("secondo parere: integrazione documenti sulla stessa richiesta, accettazion
 
   await gotoReady(page, `/prova/medico/richieste/${id}`);
   await expect(page.locator("main")).toContainText("Holter ECG");
-  await pickFirstSlot(page);
+  // 3/12/2026 (Simone): il parere è solo scritto, nessun orario da scegliere.
   await page.getByRole("button", { name: "Accetta il caso" }).click();
 
   await gotoReady(page, `/prova/paziente/richieste/${id}`);
@@ -211,11 +211,10 @@ test("secondo parere: integrazione documenti sulla stessa richiesta, accettazion
   await expect(offer).toContainText("giorni lavorativi");
   await page.getByRole("button", { name: /Conferma e paga/ }).click();
   await gotoReady(page, `/prova/medico/richieste/${id}`);
-  await page.getByRole("button", { name: "Avvia il videoconsulto" }).click();
-  await page.getByRole("button", { name: "Concludi il videoconsulto" }).click();
-  await page.getByRole("button", { name: "Consegna la sintesi" }).click();
+  await expect(page.getByRole("button", { name: "Avvia il videoconsulto" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Consegna la risposta scritta" }).click();
   await gotoReady(page, `/prova/paziente/richieste/${id}`);
-  await expect(page.getByRole("article", { name: "Sintesi scritta dello specialista" })).toContainText("DOCUMENTO DIMOSTRATIVO");
+  await expect(page.getByRole("article", { name: "Risposta scritta dello specialista" })).toContainText("DOCUMENTO DIMOSTRATIVO");
 
   // Un altro caso, non accettato: si chiude senza addebito.
   await gotoReady(page, "/prova/paziente/secondo-parere");
