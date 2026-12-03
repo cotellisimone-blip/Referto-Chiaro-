@@ -68,16 +68,16 @@ export const PRESTAZIONI: Record<PrestazioneKind, PrestazioneInfo> = {
     kind: "parere",
     title: "Secondo parere specialistico",
     short: "Secondo parere",
-    mode: "Documenti, video e sintesi",
+    mode: "Documenti e risposta scritta",
     href: "/servizi/secondo-parere",
     startHref: "/richiedi/secondo-parere",
     includes: [
       "Per un quesito clinico circoscritto, accettato dallo specialista",
       "Esame della documentazione pertinente",
-      "Un videoconsulto con lo specialista",
-      "Una sintesi scritta a cura dello specialista, entro 5 giorni lavorativi",
+      "Una risposta scritta e firmata dallo specialista, entro 5 giorni lavorativi",
+      "Un'email ti avvisa quando è pronta: la leggi e la scarichi nella tua area protetta",
     ],
-    durationLabel: "documenti, video e sintesi scritta",
+    durationLabel: "documenti e risposta scritta, senza video",
   },
 };
 

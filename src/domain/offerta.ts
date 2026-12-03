@@ -1,4 +1,4 @@
-import { mediciEnabled, secondoParereEnabled } from "@/lib/medici";
+import { mediciEnabled, secondoParereEnabled, videoconsultoEnabled } from "@/lib/medici";
 /**
  * L'offerta di Cura Privata: i tre servizi protagonisti («Capisci. Parla con un medico. Chiedi un secondo parere.»).
  * È l'UNICA fonte per nomi, frasi, tempi e prezzi: home, pagine servizio, /prezzi, selettore, area personale e
@@ -139,7 +139,8 @@ export const CORE_SERVICES: CoreService[] = [
     id: "secondo-parere",
     verb: "Chiedi un secondo parere.",
     name: "Secondo parere specialistico",
-    oneLiner: "Uno specialista esamina la documentazione pertinente, ne parla con te in video e ti consegna una sintesi scritta su un quesito preciso.",
+    // 3/12/2026 (Simone: «solo seconda opinione per mail»): tutto per iscritto, senza video.
+    oneLiner: "Uno specialista esamina la documentazione pertinente e ti risponde per iscritto su un quesito preciso. Ti avvisiamo per email quando la risposta è pronta.",
     forWhom: "Hai già una diagnosi, una proposta di cura o di intervento e vuoi un'altra valutazione.",
     href: "/servizi/secondo-parere",
     startHref: "/richiedi/secondo-parere",
@@ -148,21 +149,21 @@ export const CORE_SERVICES: CoreService[] = [
     envPriceKey: "PRICE_SECONDO_PARERE_CENTS",
     defaultPriceCents: PRICES.SECONDO_PARERE_BASE,
     // 2/12/2026 (P4, sì di Simone): tempi scritti, «entro 5 giorni lavorativi» (src/domain/convenienza.ts).
-    timing: "Sintesi scritta entro 5 giorni lavorativi dal sì dello specialista",
+    timing: "Risposta scritta entro 5 giorni lavorativi dal pagamento",
     who: "Un medico specialista abilitato e identificabile. Mai un'intelligenza artificiale.",
     includes: [
       "Per un quesito clinico circoscritto, accettato dallo specialista",
       "Esame della documentazione pertinente che scegli di condividere",
-      "Un videoconsulto con lo specialista",
-      "Una sintesi scritta a cura dello specialista, nella tua area personale",
+      "Una risposta scritta e firmata dallo specialista, senza appuntamenti né video",
+      "Un'email ti avvisa quando è pronta: la leggi e la scarichi nella tua area protetta",
       "Lo specialista può chiederti altri documenti o dirti che il caso richiede una visita in presenza: in quel caso non paghi",
     ],
-    receives: "Un videoconsulto e una sintesi scritta nella tua area personale, a cura dello specialista.",
+    receives: "Una risposta scritta e firmata dallo specialista, nella tua area protetta. Ti avvisiamo per email.",
     notFor: ["Urgenze: in quel caso chiama il 112", "Casi che richiedono una visita in presenza", "Prescrizioni di farmaci"],
     steps: [
       { title: "Scrivi la tua domanda", text: "Scegli la specialità, scrivi il quesito e indichi i documenti da condividere." },
-      { title: "Paghi solo se lo specialista accetta", text: "Vedi medico, orario, prezzo e tempi della sintesi prima di confermare." },
-      { title: "Video e sintesi scritta", text: "Ne parlate in video, poi la sintesi arriva nella tua area personale." },
+      { title: "Paghi solo se lo specialista accetta", text: "Vedi lo specialista, il prezzo e i tempi della risposta prima di confermare." },
+      { title: "Risposta scritta, avviso per email", text: "Lo specialista ti risponde per iscritto. Ti mandiamo un'email: la risposta la leggi nella tua area protetta." },
     ],
     icon: "stethoscope",
     tone: "parere",
@@ -181,18 +182,18 @@ export const CORE_SERVICES: CoreService[] = [
 export const PAYOFF_LINES: readonly [string, string, string] = ["Conosciti.", "Capisci.", "Prenditi cura di te."];
 export const PAYOFF = PAYOFF_LINES.join(" ");
 /** I tre livelli del percorso, nell'ordine in cui si sale. */
-export const LEVELS: readonly CoreServiceId[] = mediciEnabled() ? ["capisci", "parla-con-un-medico", "secondo-parere"] : ["capisci"];
+export const LEVELS: readonly CoreServiceId[] = mediciEnabled() ? (videoconsultoEnabled() ? ["capisci", "parla-con-un-medico", "secondo-parere"] : ["capisci", "secondo-parere"]) : ["capisci"];
 export const INFORMATIVE_NOTE = "Informativo: non sostituisce la valutazione del medico e non fornisce diagnosi o terapia.";
-export const DESCRIPTOR = mediciEnabled() ? "Referti, secondo parere e videoconsulti con medici abilitati e identificabili." : "Referti spiegati in parole semplici e la salute di tutta la famiglia, nel tempo.";
+export const DESCRIPTOR = mediciEnabled() ? (videoconsultoEnabled() ? "Referti, secondo parere e videoconsulti con medici abilitati e identificabili." : "Referti spiegati in parole semplici e, quando serve, il secondo parere scritto di uno specialista abilitato e identificabile.") : "Referti spiegati in parole semplici e la salute di tutta la famiglia, nel tempo.";
 
 /**
  * Sottotitolo della home (ciclo 1): dice in una riga che cosa ricevi e chi c'è se serve.
  * «medici abilitati e identificabili» resta per scelta del titolare (11/11/2026).
  */
-export const HERO_SUBTITLE = mediciEnabled() ? "Il tuo referto spiegato in parole semplici, valore per valore. E quando serve una persona, medici abilitati e identificabili: in video o a casa tua." : "Il tuo referto spiegato in parole semplici, valore per valore, con le domande da portare al tuo medico.";
+export const HERO_SUBTITLE = mediciEnabled() ? (videoconsultoEnabled() ? "Il tuo referto spiegato in parole semplici, valore per valore. E quando serve una persona, medici abilitati e identificabili: in video o a casa tua." : "Il tuo referto spiegato in parole semplici, valore per valore. E quando serve, il secondo parere scritto di uno specialista abilitato e identificabile.") : "Il tuo referto spiegato in parole semplici, valore per valore, con le domande da portare al tuo medico.";
 
 /** 13/11/2026: sottotitolo della home con la promessa «famiglia e nel tempo»; «medici abilitati e identificabili» resta. */
-export const HERO_PROMISE_SUBTITLE = mediciEnabled() ? "I referti di tutti in un posto solo, spiegati in parole semplici e messi in fila negli anni. E quando serve una persona, medici abilitati e identificabili: in video o a casa." : "I referti di tutti in un posto solo, spiegati in parole semplici e messi in fila negli anni. E prima di ogni visita, le domande giuste per il tuo medico.";
+export const HERO_PROMISE_SUBTITLE = mediciEnabled() ? (videoconsultoEnabled() ? "I referti di tutti in un posto solo, spiegati in parole semplici e messi in fila negli anni. E quando serve una persona, medici abilitati e identificabili: in video o a casa." : "I referti di tutti in un posto solo, spiegati in parole semplici e messi in fila negli anni. E quando serve, il secondo parere scritto di uno specialista abilitato e identificabile.") : "I referti di tutti in un posto solo, spiegati in parole semplici e messi in fila negli anni. E prima di ogni visita, le domande giuste per il tuo medico.";
 
 type Env = Record<string, string | undefined>;
 

@@ -570,7 +570,7 @@ export function PatientStart({ kind }: { kind: PrestazioneKind }) {
                 ))}
               </ul>
               <p className="field-ok text-ink">
-                {kind === "parere" ? "Lo specialista valuta se il caso è adatto. Se lo accetta vedi nome, orario, prezzo e tempi della sintesi prima di confermare; se no, nessun addebito." : "Ora non paghi nulla. Quando il medico risponde vedi nome, orario e prezzo, e confermi tu."}
+                {kind === "parere" ? "Lo specialista valuta se il caso è adatto a una risposta scritta. Se lo accetta vedi nome, prezzo e tempi prima di confermare; se no, nessun addebito." : "Ora non paghi nulla. Quando il medico risponde vedi nome, orario e prezzo, e confermi tu."}
               </p>
               <div className="flex flex-col-reverse gap-3 sm:flex-row">
                 <button type="button" className="btn btn-ghost" onClick={() => setStep("dati")}>
@@ -724,10 +724,10 @@ export function PatientRequest({ id }: { id: string }) {
             <Panel icon={CalendarCheck2} title={r.kind === "parere" ? "Lo specialista ha accettato il caso" : "Il medico ha risposto"} tone="warn">
               <dl className="kv-rows">
                 <Row label={r.kind === "parere" ? "Specialista" : "Medico"} value={doctorLabel} />
-                <Row label={r.kind === "domicilio" ? "Orario della visita" : "Orario del videoconsulto"} value={formatSlot(r.proposal.start, now)} />
+                {r.proposal.start ? <Row label={r.kind === "domicilio" ? "Orario della visita" : "Orario del videoconsulto"} value={formatSlot(r.proposal.start, now)} /> : null}
                 {r.address ? <Row label="Indirizzo" value={`${r.address.street}, ${r.address.cap} ${r.address.comune}`} /> : null}
-                {r.kind === "parere" ? <Row label="Comprende" value="Esame della documentazione, videoconsulto, sintesi scritta" /> : null}
-                {r.kind === "parere" && r.proposal.deliveryDays ? <Row label="Sintesi scritta" value={`entro ${r.proposal.deliveryDays} giorni lavorativi dal videoconsulto, come concordato con lo specialista`} /> : null}
+                {r.kind === "parere" ? <Row label="Comprende" value="Esame della documentazione e risposta scritta firmata dallo specialista" /> : null}
+                {r.kind === "parere" && r.proposal.deliveryDays ? <Row label="Risposta scritta" value={`entro ${r.proposal.deliveryDays} giorni lavorativi dal pagamento. Ti avvisiamo per email quando è pronta.`} /> : null}
                 {r.formato === "breve" ? <Row label="Formato" value={`${DOMANDE_REFERTO_MINUTI} minuti sulle domande del referto`} /> : null}
                 <Row label="Prezzo totale" value={<Price kind={r.kind} cents={requestPriceCents(r)} />} strong />
               </dl>
@@ -738,7 +738,7 @@ export function PatientRequest({ id }: { id: string }) {
               {r.payment.status === "fallito" ? <p className="mt-2 text-base font-semibold text-warn">Tentativo precedente non riuscito. Puoi riprovare: non si crea un secondo appuntamento.</p> : null}
               <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap">
                 <button type="button" className="btn btn-ghost btn-wrap" onClick={() => run((st, n) => rejectProposal(st, r.id, n))}>
-                  {r.kind === "parere" ? "Chiedi un altro orario" : "Non va bene, scegli un'altra fascia"}
+                  {r.kind === "parere" ? "Non ora, chiedi tempi diversi" : "Non va bene, scegli un'altra fascia"}
                 </button>
                 <button type="button" className="btn btn-primary btn-lg" onClick={() => run((st, n) => confirmRequest(st, r.id, n), "Confermato. Trovi l'appuntamento qui e nell'elenco delle tue prestazioni.")}>
                   <CalendarCheck2 aria-hidden className="h-5 w-5 shrink-0" />
@@ -777,7 +777,7 @@ export function PatientRequest({ id }: { id: string }) {
                 <Row label={r.kind === "parere" ? "Specialista" : "Medico"} value={doctorLabel} />
                 <Row label="Quando" value={formatSlot(r.scheduledStart!, now)} />
                 {r.address ? <Row label="Indirizzo" value={`${r.address.street}, ${r.address.cap} ${r.address.comune}`} /> : null}
-                {r.kind === "parere" && r.deliveryDays ? <Row label="Sintesi scritta" value={`entro ${r.deliveryDays} giorni lavorativi dal videoconsulto`} /> : null}
+                {r.kind === "parere" && r.deliveryDays ? <Row label="Risposta scritta" value={`entro ${r.deliveryDays} giorni lavorativi`} /> : null}
                 <Row label="Pagato (simulazione)" value={<Price kind={r.kind} cents={r.priceCents} />} />
               </dl>
               {r.kind !== "domicilio" ? (
@@ -861,9 +861,9 @@ export function PatientRequest({ id }: { id: string }) {
           ) : null}
 
           {r.status === "sintesi" ? (
-            <Panel icon={FileText} title="Videoconsulto concluso">
-              <p>La sintesi scritta arriva qui {r.deliveryDays ? `entro ${r.deliveryDays} giorni lavorativi` : "nei tempi concordati"}.</p>
-              <DemoDoctor id={r.id} label="Fai consegnare la sintesi" run={run} />
+            <Panel icon={FileText} title="Lo specialista sta scrivendo la risposta">
+              <p>La risposta scritta arriva {r.deliveryDays ? `entro ${r.deliveryDays} giorni lavorativi` : "nei tempi concordati"}. Ti mandiamo un&apos;email quando è pronta: la leggi e la scarichi qui, nella tua area protetta.</p>
+              <DemoDoctor id={r.id} label="Fai consegnare la risposta" run={run} />
             </Panel>
           ) : null}
 
@@ -979,7 +979,7 @@ function DemoDoctor({ id, label, run, dark = false }: { id: string; label: strin
 
 const PROGRESS: Record<"visita" | "parere", string[]> = {
   visita: ["Richiesta inviata", "Il medico risponde", "Confermi e paghi", "Visita", "Riepilogo scritto"],
-  parere: ["Richiesta inviata", "Lo specialista valuta", "Confermi e paghi", "Videoconsulto", "Sintesi scritta"],
+  parere: ["Richiesta inviata", "Lo specialista valuta", "Confermi e paghi", "Lo specialista scrive", "Risposta per email"],
 };
 
 /** «Che cosa succede ora»: gli stessi pallini del modulo di richiesta, con il passo in cui sei. */
@@ -998,7 +998,7 @@ function Progress({ r }: { r: BookingRequest }) {
 /** Che cosa resta al paziente: riepilogo o sintesi, prossimo passo con un'azione concreta, ricevuta dimostrativa. */
 function Outcome({ r, doctorLabel, now }: { r: BookingRequest; doctorLabel: string | null; now: Date }) {
   const paths = usePatientPaths();
-  const title = r.kind === "parere" ? "Sintesi scritta dello specialista" : "Riepilogo del medico";
+  const title = r.kind === "parere" ? "Risposta scritta dello specialista" : "Riepilogo del medico";
   const step = r.summary?.nextStep ?? null;
   const action: { href: string; label: string } | null =
     step === "esami" ? { href: "/lettura-referti", label: "Quando hai il referto, rendilo chiaro" } : step === "controllo" ? { href: paths.start(r.kind === "parere" ? "video" : r.kind), label: r.kind === "domicilio" ? "Richiedi un'altra visita" : "Prenota un videoconsulto di controllo" } : step === "specialista" || step === "medico-di-famiglia" ? { href: "/strumenti/preparati-alla-visita", label: "Preparati alla visita in 2 minuti" } : null;

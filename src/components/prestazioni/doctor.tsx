@@ -118,7 +118,7 @@ export function DoctorPortal() {
           {d.role === "specialista" ? (
             <label className="option-row">
               <input type="checkbox" checked={d.acceptsNewOpinions} onChange={(e) => update((st) => setAcceptsNewOpinions(st, d.id, e.target.checked))} />
-              Valuto nuove richieste di secondo parere e propongo un appuntamento
+              Valuto nuove richieste di secondo parere e rispondo per iscritto
             </label>
           ) : null}
           <section aria-labelledby="dagestire-titolo">
@@ -274,10 +274,9 @@ export function DoctorRequestPage({ id }: { id: string }) {
         <>
           {mode === null ? (
             <div className="space-y-5">
-              <p className="text-[1.0625rem] text-ink-soft">Valuta se il quesito è adatto al percorso a distanza. Se lo accetti, proponi orario del videoconsulto e tempi della sintesi.</p>
-              <SlotPicker legend="Orario del videoconsulto" slots={free.slice(0, 10)} value={slot} onChange={setSlot} now={now} />
+              <p className="text-[1.0625rem] text-ink-soft">Valuta se il quesito è adatto a una risposta scritta, senza visita. Se lo accetti, indica entro quando consegni la risposta.</p>
               <label className="field-label">
-                Consegna della sintesi scritta, dal videoconsulto
+                Consegna della risposta scritta, dal pagamento
                 <select value={days} onChange={(e) => setDays(Number(e.target.value))} className="field-input">
                   {[3, 5, 7, 10].map((n) => (
                     <option key={n} value={n}>
@@ -287,7 +286,7 @@ export function DoctorRequestPage({ id }: { id: string }) {
                 </select>
               </label>
               <div className="flex flex-col gap-3">
-                <button type="button" className="btn btn-primary btn-lg" disabled={!slot} onClick={() => run({ type: "accetta", start: slot!, deliveryDays: days }, "Caso accettato. Il paziente vede orario, prezzo e tempi e conferma.")}>
+                <button type="button" className="btn btn-primary btn-lg" onClick={() => run({ type: "accetta", deliveryDays: days }, "Caso accettato. Il paziente vede prezzo e tempi e conferma.")}>
                   Accetta il caso
                 </button>
                 <button type="button" className="btn btn-secondary" onClick={() => setMode("documenti")}>
@@ -358,12 +357,12 @@ export function DoctorRequestPage({ id }: { id: string }) {
       return (
         <>
           <label className="field-label">
-            Sintesi scritta
+            Risposta scritta
             <textarea value={text || SAMPLE_SINTESI} onChange={(e) => setText(e.target.value)} rows={8} className="field-input" />
           </label>
           <NextStepSelect value={nextStep} onChange={setNextStep} />
-          <button type="button" className="btn btn-primary btn-lg mt-5 w-full" onClick={() => run({ type: "consegna-sintesi", text: text || SAMPLE_SINTESI, nextStep }, "Sintesi consegnata: il paziente la trova nella sua area.")}>
-            Consegna la sintesi
+          <button type="button" className="btn btn-primary btn-lg mt-5 w-full" onClick={() => run({ type: "consegna-sintesi", text: text || SAMPLE_SINTESI, nextStep }, "Risposta consegnata: il paziente riceve un'email e la legge nella sua area.")}>
+            Consegna la risposta scritta
           </button>
         </>
       );
@@ -395,7 +394,7 @@ export function DoctorRequestPage({ id }: { id: string }) {
             {r.kind === "parere" ? <Row label="Specialità" value={specialtyName(s, r.specialtyId)} /> : null}
             <Row label={r.kind === "parere" ? "Quesito clinico" : "Motivo"} value={r.reason} />
             {r.requestedStart && r.status === "ricevuta" ? <Row label="Fascia richiesta" value={formatSlot(r.requestedStart, now)} /> : null}
-            {r.proposal ? <Row label="Hai proposto" value={`${formatSlot(r.proposal.start, now)}${r.proposal.deliveryDays ? ` · sintesi entro ${r.proposal.deliveryDays} giorni lavorativi` : ""}`} /> : null}
+            {r.proposal ? <Row label="Hai proposto" value={[r.proposal.start ? formatSlot(r.proposal.start, now) : null, r.proposal.deliveryDays ? `risposta scritta entro ${r.proposal.deliveryDays} giorni lavorativi` : null].filter(Boolean).join(" · ")} /> : null}
             {r.scheduledStart ? <Row label="Appuntamento" value={formatSlot(r.scheduledStart, now)} /> : null}
             {r.address ? <Row label="Dove" value={r.address.street ? `${r.address.street}, ${r.address.cap} ${r.address.comune}${r.address.notes ? ` (${r.address.notes})` : ""}` : `${r.address.comune} ${r.address.cap} · via visibile dopo la conferma`} /> : null}
             <Row label="Telefono" value={r.contact ? r.contact.phone : "visibile dopo la conferma"} />

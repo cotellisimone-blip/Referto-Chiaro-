@@ -2,13 +2,15 @@ import { defineConfig, devices } from "@playwright/test";
 
 /**
  * 27/11/2026 (piano «livello successivo», fase 0): lo stato VERO di lancio, deciso da Simone il 19 e il 22/11.
- * Medici accesi (videoconsulto), secondo parere «In arrivo» e visita a domicilio spenta. Le altre configurazioni provano
+ * Medici accesi (videoconsulto), secondo parere «In arrivo» e visita a domicilio spenta.
+ * 3/12/2026 (Simone: «senza medico in video, faremo solo seconda opinione per mail»): ora al lancio c'è SOLO il secondo
+ * parere, tutto per iscritto; videoconsulto spento (ENABLE_VIDEOCONSULTO), domicilio spento. Le altre configurazioni provano
  * il sito senza medici (playwright.config.ts) o con tutto acceso (playwright.medici.config.ts): questa combinazione
  * non era provata nel browser, ed è quella che va online. Build a parte in .next-lancio.
  * Avvio: `npm run test:e2e:lancio` (compila e poi prova).
  */
 const PORT = 3104;
-const ENV = { ENABLE_MEDICI: "true", ENABLE_SECONDO_PARERE: "false", ENABLE_DOMICILIO: "false", DEMO_MODE: "true", NEXT_DIST_DIR: ".next-lancio" };
+const ENV = { ENABLE_MEDICI: "true", ENABLE_SECONDO_PARERE: "true", ENABLE_DOMICILIO: "false", ENABLE_VIDEOCONSULTO: "false", DEMO_MODE: "true", NEXT_DIST_DIR: ".next-lancio" };
 
 export default defineConfig({
   testDir: "tests/e2e-lancio",
