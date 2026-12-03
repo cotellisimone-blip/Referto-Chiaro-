@@ -816,6 +816,7 @@ html .tm .ds-art-pro{width:86%}
 @media (max-width:820px){.tm .ds-cura-steps{grid-template-columns:minmax(0,1fr);gap:10px}}
 .tm .ds-svcs.ds-svcs-2{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:820px){.tm .ds-svcs.ds-svcs-2{grid-template-columns:minmax(0,1fr)}}
+.tm .ds-svcs.ds-svcs-1{grid-template-columns:minmax(0,1fr);max-width:36rem}
 
 /* 27/11/2026 (fase 2, una sola veste): in tema scuro le aperture chiare, le schede dei medici e le loro scritte passano
    alla luce scura della home (fondo #061a22, carta #0f2a33, menta #7be0d2), invece di restare bianche. */

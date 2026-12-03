@@ -1,4 +1,4 @@
-import { domicilioEnabled, mediciEnabled } from "@/lib/medici";
+import { domicilioEnabled, mediciEnabled, videoconsultoEnabled } from "@/lib/medici";
 
 export interface FaqItem {
   q: string;
@@ -51,17 +51,17 @@ const FAQ_CON_MEDICI: FaqItem[] = [
   {
     topic: "medico",
     q: "Chi sono i medici?",
-    a: "Medici abilitati e identificabili: prima di pagare leggi il nome di chi ti visita o ti risponde. Prima di attivare un medico controlliamo la sua iscrizione all'Albo. Nella versione dimostrativa orari, pagamenti e videoconsulti sono simulati: nessuna chiamata parte davvero.",
+    a: "Medici abilitati e identificabili: prima di pagare leggi il nome di chi ti visita o ti risponde. Prima di attivare un medico controlliamo la sua iscrizione all'Albo. Nella versione dimostrativa richieste, pagamenti e risposte sono simulati: nessun medico reale risponde.",
   },
   {
     topic: "medico",
     q: "Che differenza c'è tra videoconsulto e secondo parere?",
-    a: "Il videoconsulto è un colloquio con un medico di medicina generale: legge prima i documenti che scegli e ti orienta sul prossimo passo. Il secondo parere è di uno specialista, su una domanda precisa: esamina la documentazione, ne parlate in video e ricevi una sintesi scritta.",
+    a: "Il videoconsulto è un colloquio con un medico di medicina generale: legge prima i documenti che scegli e ti orienta sul prossimo passo. Il secondo parere è di uno specialista, su una domanda precisa: esamina la documentazione, e ti risponde per iscritto.",
   },
   {
     topic: "medico",
     q: "Come funziona il secondo parere?",
-    a: "È la prestazione di uno specialista abilitato, non una risposta automatica, su un quesito circoscritto. Lo specialista esamina i documenti, può chiedere integrazioni o non accettare il caso, senza addebito. Se lo accetta ne parlate in video e ricevi una sintesi scritta entro 5 giorni lavorativi. Oggi si può provare solo nella demo, con dati inventati.",
+    a: "È la prestazione di uno specialista abilitato, non una risposta automatica, su un quesito circoscritto. Lo specialista esamina i documenti, può chiedere integrazioni o non accettare il caso, senza addebito. Se lo accetta ricevi un parere scritto e firmato entro 5 giorni lavorativi, nella tua area personale: ti avvisiamo per email, senza dati sanitari nel messaggio. Oggi si può provare solo nella demo, con dati inventati.",
   },
   {
     topic: "medico",
@@ -96,9 +96,12 @@ const SENZA_MEDICI: FaqItem[] = [
   {
     topic: "medico",
     q: "Posso parlare con un medico di Cura Privata?",
-    a: "Non ancora. Stiamo scegliendo i medici con cui lavorare: visita a domicilio, videoconsulto e secondo parere arriveranno dopo, e finché i contratti non sono firmati non li vendiamo. Intanto la spiegazione ti prepara a parlarne con il tuo medico, con le domande già pronte.",
+    a: "Non ancora. Stiamo scegliendo i medici con cui lavorare: il secondo parere scritto arriverà dopo, e finché i contratti non sono firmati non li vendiamo. Intanto la spiegazione ti prepara a parlarne con il tuo medico, con le domande già pronte.",
   },
 ];
 
 // 22/11/2026: con la visita a domicilio spenta, via la sua domanda.
-export const FAQ: FaqItem[] = mediciEnabled() ? FAQ_CON_MEDICI.filter((f) => domicilioEnabled() || f.q !== "Dove arriva la visita a domicilio?") : SENZA_MEDICI;
+// 3/12/2026: con il videoconsulto spento, via la domanda che lo confronta con il secondo parere.
+export const FAQ: FaqItem[] = mediciEnabled()
+  ? FAQ_CON_MEDICI.filter((f) => (domicilioEnabled() || f.q !== "Dove arriva la visita a domicilio?") && (videoconsultoEnabled() || f.q !== "Che differenza c'è tra videoconsulto e secondo parere?"))
+  : SENZA_MEDICI;

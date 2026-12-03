@@ -1,4 +1,4 @@
-import { domicilioEnabled, mediciEnabled } from "@/lib/medici";
+import { domicilioEnabled, mediciEnabled, videoconsultoEnabled } from "@/lib/medici";
 import { PrestoMedico } from "@/components/site/presto-medico";
 import type { Metadata } from "next";
 import { NeedPicker } from "@/components/offerta/need-picker";
@@ -21,7 +21,8 @@ export default function IniziaPage() {
   // 13/11/2026: senza medici restano il referto e lo strumento gratuito; i servizi con un medico solo come «presto».
   const services = medici
     ? [
-        ...pickerServices(),
+        // 3/12/2026: il videoconsulto solo con il suo interruttore acceso.
+        ...pickerServices().filter((s) => s.id !== "parla-con-un-medico" || videoconsultoEnabled()),
         // 22/11/2026: la visita a domicilio solo con il suo interruttore acceso.
         ...(domicilioEnabled() ? [{ id: "domicilio" as const, name: dom.name, href: dom.href, startHref: PRESTAZIONI.domicilio.startHref, startLabel: "Richiedi la visita", price: publicPricesEnabled() ? prestazionePrice("domicilio") : null, timing: dom.timing, need: dom.need }] : []),
       ]

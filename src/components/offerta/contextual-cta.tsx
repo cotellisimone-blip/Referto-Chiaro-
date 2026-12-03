@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, FileText, ListChecks, Stethoscope } from "lucide-react";
 import { coreService, priceDisplay, priceLabel, publicPricesEnabled, type CoreServiceId } from "@/domain/offerta";
 import { CARICA_HREF } from "@/components/site/nav";
-import { mediciEnabled } from "@/lib/medici";
+import { mediciEnabled, videoconsultoEnabled } from "@/lib/medici";
 
 /**
  * CTA contestuale nelle guide e nel glossario: prima la risposta utile, poi UNA proposta pertinente, senza fretta.
@@ -31,7 +31,7 @@ function copy(id: "capisci" | "secondo-parere", prices: boolean): { title: strin
     };
   return {
     title: "Hai già ricevuto una diagnosi o un'indicazione? Puoi chiedere un secondo parere.",
-    text: "Uno specialista esamina i documenti che scegli, ne parla con te in video e ti lascia una sintesi scritta.",
+    text: "Uno specialista esamina i documenti che scegli e ti risponde per iscritto. Ti avvisiamo per email quando è pronto.",
     icon: Stethoscope,
   };
 }
@@ -93,7 +93,7 @@ export function ContextualCta({ category, slug }: { category?: string | null; sl
               {s.name} <ArrowRight aria-hidden className="btn-arrow h-5 w-5" />
             </Link>
           )}
-          {medici ? (
+          {medici && videoconsultoEnabled() ? (
             <Link href={video.href} className="next-card-alt">
               <span>Preferisci parlarne? Un medico di medicina generale{prices ? `, ${priceLabel("parla-con-un-medico")}` : ""}</span>
               <ArrowRight aria-hidden className="h-4 w-4 shrink-0" />

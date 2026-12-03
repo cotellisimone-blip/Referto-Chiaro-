@@ -140,7 +140,7 @@ export function confrontoEnabled(env: Env = process.env): boolean {
 export const CONFRONTO = {
   referto: { mercato: "Le app che leggono le analisi chiedono spesso circa 10 € a referto.", noi: (env: Env = process.env) => `Da noi il primo ${formatEuro(Math.min(priceCents("capisci", env), envCents(env, "PRICE_CAPISCI_FIRST_CENTS", 290)))}, poi ${formatEuro(priceCents("capisci", env))}.` },
   video: { mercato: "Un videoconsulto privato costa di solito tra 50 e 100 €, e il prezzo cambia da medico a medico.", noi: (env: Env = process.env) => `Da noi ${formatEuro(priceCents("parla-con-un-medico", env))}, prezzo fisso.` },
-  parere: { mercato: "Un secondo parere privato costa spesso 150–200 €; nei grandi centri anche 350–500 €.", noi: (env: Env = process.env) => `Da noi ${formatEuro(priceCents("secondo-parere", env))}, con video e sintesi scritta.` },
+  parere: { mercato: "Un secondo parere privato costa spesso 150–200 €; nei grandi centri anche 350–500 €.", noi: (env: Env = process.env) => `Da noi ${formatEuro(priceCents("secondo-parere", env))}, con un parere scritto e firmato.` },
 } as const;
 
 // ---------- P7 · Codici partner ----------

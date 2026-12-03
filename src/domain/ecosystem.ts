@@ -42,7 +42,7 @@ export const ECOSYSTEM: EcosystemService[] = [
   {
     id: "secondo-parere",
     name: "Chiedi un secondo parere",
-    short: "Uno specialista abilitato e identificabile esamina i tuoi documenti, ne parla con te in video e ti consegna una sintesi scritta su un quesito specifico. Mai una risposta automatica.",
+    short: "Uno specialista abilitato e identificabile esamina i tuoi documenti e ti consegna un parere scritto e firmato su un quesito specifico. Mai una risposta automatica.",
     href: "/servizi/secondo-parere",
     status: "demo",
     icon: "stethoscope",

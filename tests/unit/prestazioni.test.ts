@@ -102,8 +102,9 @@ describe("listino delle prestazioni con un medico", () => {
     expect(PRESTAZIONI.domicilio.title).not.toBe(PRESTAZIONI.parere.title);
     expect(PRESTAZIONI.domicilio.title).toMatch(/domicilio/i);
     expect(PRESTAZIONI.parere.title).toMatch(/secondo parere/i);
-    expect(PRESTAZIONI.parere.includes.join(" ")).toMatch(/videoconsulto/i);
-    expect(PRESTAZIONI.parere.includes.join(" ")).toMatch(/sintesi scritta/i);
+    // 3/12/2026: il secondo parere è solo scritto, niente video.
+    expect(PRESTAZIONI.parere.includes.join(" ")).not.toMatch(/video/i);
+    expect(PRESTAZIONI.parere.includes.join(" ")).toMatch(/scritt/i);
   });
 });
 
@@ -316,7 +317,7 @@ describe("videoconsulto con medico generalista", () => {
 });
 
 describe("secondo parere specialistico", () => {
-  it("lo specialista chiede un'integrazione e riprende la stessa richiesta; il caso accettato arriva a video e sintesi", () => {
+  it("lo specialista chiede un'integrazione e riprende la stessa richiesta; il caso accettato arriva al parere scritto, senza video", () => {
     let s = seedState(NOW);
     const c = ok(createRequest(s, parere(), NOW));
     s = c.state;
@@ -327,15 +328,13 @@ describe("secondo parere specialistico", () => {
     expect(getRequest(s, c.id)).toMatchObject({ status: "ricevuta" });
     expect(getRequest(s, c.id)!.documents.map((d) => d.id)).toEqual(["doc-eco", "doc-holter"]);
     expect(s.requests.filter((r) => r.kind === "parere")).toHaveLength(1);
-    // Accettazione: orario, prezzo e tempi della sintesi visibili prima della conferma.
-    expect(doctorAct(s, "md-conti", c.id, { type: "accetta", start: at(2, 15) }, NOW)).toMatchObject({ ok: false, error: "dati-mancanti" });
-    s = ok(doctorAct(s, "md-conti", c.id, { type: "accetta", start: at(2, 15), deliveryDays: 5 }, NOW)).state;
-    expect(getRequest(s, c.id)).toMatchObject({ status: "proposta", proposal: { start: at(2, 15), deliveryDays: 5 }, payment: { status: "nessuno" } });
+    // 3/12/2026 (Simone: «solo seconda opinione per mail»): si accetta con i soli tempi del parere, senza orario né video.
+    expect(doctorAct(s, "md-conti", c.id, { type: "accetta" }, NOW)).toMatchObject({ ok: false, error: "dati-mancanti" });
+    s = ok(doctorAct(s, "md-conti", c.id, { type: "accetta", deliveryDays: 5 }, NOW)).state;
+    expect(getRequest(s, c.id)).toMatchObject({ status: "proposta", proposal: { start: null, deliveryDays: 5 }, payment: { status: "nessuno" } });
     s = ok(confirmRequest(s, c.id, NOW)).state;
-    expect(getRequest(s, c.id)).toMatchObject({ status: "confermata", priceCents: 14900, deliveryDays: 5 });
-    s = ok(doctorAct(s, "md-conti", c.id, { type: "avvia" }, NOW)).state;
-    s = ok(doctorAct(s, "md-conti", c.id, { type: "concludi", note: "" }, NOW)).state;
-    expect(getRequest(s, c.id)!.status).toBe("sintesi");
+    expect(getRequest(s, c.id)).toMatchObject({ status: "sintesi", priceCents: 14900, deliveryDays: 5 });
+    expect(getRequest(s, c.id)!.video?.state ?? "chiusa").not.toBe("in_corso");
     s = ok(doctorAct(s, "md-conti", c.id, { type: "consegna-sintesi", text: "DOCUMENTO DIMOSTRATIVO. Sintesi." }, NOW)).state;
     expect(getRequest(s, c.id)).toMatchObject({ status: "conclusa", summary: { text: "DOCUMENTO DIMOSTRATIVO. Sintesi." } });
   });

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { PERCORSO } from "@/components/site/nav";
-import { mediciEnabled } from "@/lib/medici";
+import { mediciEnabled, secondoParereEnabled, videoconsultoEnabled } from "@/lib/medici";
 import { formatEuro, firstPromoEnabled, firstRefertoCents, priceCents, publicPricesEnabled } from "@/domain/offerta";
 import { prestazionePrice } from "@/domain/prestazioni/listino";
 
@@ -26,7 +26,7 @@ export function DaDoveParto({ passi = false }: { passi?: boolean } = {}) {
     1: "Gratis",
     2: "Gratis",
     3: prices ? (promo ? `Il primo ${formatEuro(firstRefertoCents())}, poi ${formatEuro(priceCents("capisci"))}` : `${formatEuro(priceCents("capisci"))} a referto`) : "A pagamento",
-    4: medici ? (prices ? `In video ${prestazionePrice("video")}` : "A pagamento") : "In arrivo",
+    4: medici ? (prices ? (videoconsultoEnabled() ? `In video ${prestazionePrice("video")}` : secondoParereEnabled() ? `Parere scritto ${prestazionePrice("parere")}` : "In arrivo") : "A pagamento") : "In arrivo",
     5: "Gratis",
   };
   return (

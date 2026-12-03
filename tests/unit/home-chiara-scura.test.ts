@@ -35,8 +35,8 @@ describe("i medici di Cura Privata", () => {
       expect(m.cognome).toBeNull();
       expect(m.ordine).toBeNull();
       expect(m.zona).toBeNull();
-      // 22/11/2026: con la visita a domicilio spenta (valore di base) la zona non serve, mancano i giorni del videoconsulto.
-      expect(datiMancanti(m)).toEqual(["titolo e cognome", "iscrizione all’Ordine", "giorni e orari del videoconsulto"]);
+      // 3/12/2026: con visita a domicilio e videoconsulto spenti (valori di base) non servono né zona né orari.
+      expect(datiMancanti(m)).toEqual(["titolo e cognome", "iscrizione all’Ordine"]);
       expect(nomeMedico(m)).toBe(m.nome);
       expect(inizialiMedico(m)).toBe(m.nome[0]);
     }

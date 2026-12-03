@@ -10,7 +10,7 @@ import { DemoRibbon } from "@/components/site/demo-ribbon";
 import { SiteSearch } from "@/components/search/site-search";
 import { BackToTop } from "@/components/site/back-to-top";
 import { PREFS_INIT_SCRIPT, THEME_COLOR } from "@/lib/prefs-init";
-import { mediciEnabled } from "@/lib/medici";
+import { mediciEnabled, videoconsultoEnabled } from "@/lib/medici";
 import "./globals.css";
 import "@/components/wow/wow.css";
 
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
   // 22/11/2026 (analisi di chiarezza): i cinque passi del percorso, come la prima schermata e il menu.
   title: { default: "Cura Privata — conosciti, capisci il referto, prenditi cura di te", template: "%s · Cura Privata" },
   description: mediciEnabled()
-    ? "Cinque passi per la tua salute: poche domande su di te, gli esami da conoscere, il referto spiegato, un medico in video, e ogni giorno sonno e alimentazione."
+    ? `Cinque passi per la tua salute: poche domande su di te, gli esami da conoscere, il referto spiegato, ${videoconsultoEnabled() ? "un medico in video" : "un secondo parere"}, e ogni giorno sonno e alimentazione.`
     : "Cinque passi per la tua salute: poche domande su di te, gli esami da conoscere, il referto spiegato in parole semplici, e ogni giorno sonno e alimentazione.",
   robots: indexingEnabled() ? { index: true, follow: true } : { index: false, follow: false },
   metadataBase: new URL(SITE_URL),

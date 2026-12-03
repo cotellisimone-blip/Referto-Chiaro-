@@ -3,6 +3,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { audit, withPhysician, withSystem, withUser, type Queryable } from "@/db/client";
 import type { ExtractedDocument } from "@/domain/extraction/schema";
 import { refundForRef } from "@/domain/orders/repository";
+import { opinionReadyEmail, publicUrl, sendEmail } from "@/lib/email";
 
 /**
  * Casi di secondo parere. Finché il gate `medicalSecondOpinion` è chiuso ogni caso è una
@@ -214,7 +215,23 @@ export async function physicianAct(
   });
   // Rifiuto di un caso già pagato: rimborso (fuori dalla transazione del medico, che non vede gli ordini).
   if (res.ok && action.kind === "decline") await refundForRef(caseId, userId);
+  // 3/12/2026 (Simone: «seconda opinione per mail»): parere firmato → avviso per email al paziente, senza alcun dato
+  // sanitario; il parere si legge solo nell'area protetta. Mai per gli account dimostrativi né per i casi simulati.
+  if (res.ok && action.kind === "answer") await notifyOpinionReady(caseId);
   return res;
+}
+
+async function notifyOpinionReady(caseId: string): Promise<void> {
+  const to = await withSystem(async (tx) => {
+    const r = await tx.query<{ email: string; is_demo: boolean; is_simulated: boolean }>(
+      "SELECT u.email, u.is_demo, c.is_simulated FROM cases c JOIN users u ON u.id = c.user_id WHERE c.id = $1",
+      [caseId],
+    );
+    const row = r.rows[0];
+    return row && !row.is_demo && !row.is_simulated ? String(row.email) : null;
+  });
+  // Un errore dell'email non annulla il parere già firmato: il paziente lo trova comunque nella sua area.
+  if (to) await sendEmail(opinionReadyEmail(to, publicUrl(`/area-personale/secondo-parere/${caseId}`))).catch(() => undefined);
 }
 
 // ---------- Admin (solo dopo requireRole admin + 2FA; letture di sistema, registrate) ----------

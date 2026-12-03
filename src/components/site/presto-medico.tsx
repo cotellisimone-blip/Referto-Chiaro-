@@ -1,15 +1,14 @@
 import Link from "next/link";
-import { ArrowRight, Home, Stethoscope, Video } from "lucide-react";
+import { ArrowRight, Stethoscope } from "lucide-react";
 import { CON_UN_MEDICO_HREF } from "@/lib/medici";
 
 /**
  * «Presto anche con un medico» (13/11/2026): l'unico posto in cui, con i medici spenti, il pubblico vede i servizi con un
  * medico. Nessun prezzo, niente da comprare: solo che cosa arriverà e la lista d'attesa (sulla pagina /con-un-medico).
  */
+// 3/12/2026 (Simone): al lancio solo il secondo parere scritto; visita e videoconsulto non si annunciano più.
 export const PRESTO_SERVIZI = [
-  { icon: Home, t: "Visita a domicilio", d: "Un medico generalista a casa tua." },
-  { icon: Video, t: "Videoconsulto", d: "Un medico in video, che ha già letto i tuoi documenti." },
-  { icon: Stethoscope, t: "Secondo parere", d: "Uno specialista esamina i documenti e scrive una sintesi." },
+  { icon: Stethoscope, t: "Secondo parere", d: "Un medico esamina i tuoi documenti e ti risponde per iscritto. Ti avvisiamo per email." },
 ] as const;
 
 export function PrestoMedico({ className = "", headingLevel = 2 }: { className?: string; headingLevel?: 2 | 3 }) {
@@ -25,7 +24,7 @@ export function PrestoMedico({ className = "", headingLevel = 2 }: { className?:
           Presto anche con un medico.
         </H>
         <p className="presto-medico-lead">
-          {PRESTO_SERVIZI.map((s) => s.t).join(", ").replace(/, ([^,]*)$/, " e $1")}: arrivano quando avremo scelto i medici con cui lavorare.
+          Il secondo parere scritto di un medico: arriva quando avremo scelto i medici con cui lavorare.
         </p>
       </div>
       <Link href={CON_UN_MEDICO_HREF} className="btn btn-secondary shrink-0" data-track="cta-presto-medico">

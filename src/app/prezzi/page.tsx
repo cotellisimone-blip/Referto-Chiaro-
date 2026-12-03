@@ -17,7 +17,7 @@ import { OFFER_ICON, OfferPrice } from "@/components/offerta/service-triad";
 import { FaqList } from "@/components/ui/faq-list";
 import { Wave } from "@/components/ui/wave";
 import { publicOfferItems } from "@/domain/prestazioni/offerta-completa";
-import { PARERE_HREF, mediciEnabled, secondoParereEnabled } from "@/lib/medici";
+import { PARERE_HREF, mediciEnabled, secondoParereEnabled, videoconsultoEnabled } from "@/lib/medici";
 import { prestazionePrice } from "@/domain/prestazioni/listino";
 import { PrestoMedico } from "@/components/site/presto-medico";
 import {
@@ -44,7 +44,9 @@ import "@/components/sezioni/sezioni.css";
 export const metadata: Metadata = {
   title: pageTitle("Quanto costa farsi spiegare un referto"),
   description: mediciEnabled()
-    ? "I servizi di Cura Privata a confronto: referto spiegato, videoconsulto e secondo parere. Che cosa includono, tempi e prezzo."
+    ? videoconsultoEnabled()
+      ? "I servizi di Cura Privata a confronto: referto spiegato, videoconsulto e secondo parere. Che cosa includono, tempi e prezzo."
+      : "I servizi di Cura Privata a confronto: referto spiegato e secondo parere scritto. Che cosa includono, tempi e prezzo."
     : "Quanto costa Cura Privata: il primo referto spiegato, i successivi e che cosa è gratis. Che cosa include, tempi e prezzo, prima di pagare.",
   alternates: { canonical: "/prezzi" },
 };
@@ -55,7 +57,7 @@ const START_LABEL: Record<PrestazioneKind, string> = {
   parere: "Richiedi il secondo parere",
 };
 
-const PAY_FAQ = [
+const PAY_FAQ_ALL = [
   [
     "Perché il primo referto costa meno?",
     `Per farti provare il servizio: il primo referto che fai spiegare costa ${formatEuro(firstRefertoCents())}, una sola volta per persona. Dal secondo, ${formatEuro(priceCents("capisci"))} per referto, oppure ${pacchettoDisplay().each} con il pacchetto da 3. E se il primo non ti convince, entro 14 giorni ti rimborsiamo.`,
@@ -81,6 +83,8 @@ const PAY_FAQ = [
     "Con carta, tramite un fornitore di pagamenti certificato: Cura Privata non vede né conserva i dati della carta.",
   ],
 ] as const;
+// 3/12/2026: senza videoconsulto, niente domanda sull'annullarlo.
+const PAY_FAQ = PAY_FAQ_ALL.filter(([q]) => videoconsultoEnabled() || !q.includes("videoconsulto"));
 
 /**
  * Prezzi, grafica «Luce»: i quattro servizi a confronto, righe allineate tra le schede (per chi, prezzo, tempi,
@@ -103,7 +107,9 @@ export default function PrezziPage() {
     { id: "esami", chi: "Non so quali esami fare alla mia età", cosa: "Gli esami per te", prezzo: "gratis", nota: "Gli esami di base e gli screening gratuiti del Servizio sanitario, per età.", href: "/prevenzione/esami-di-base", azione: "Vedi gli esami" },
     { id: "parola", chi: "Voglio sapere che cosa misura un esame", cosa: "Guide e glossario", prezzo: "gratis", nota: `${EXAM_GUIDE_COUNT} esami spiegati e le parole dei referti.`, href: "/guide", azione: "Apri le guide" },
     { id: "referto", chi: "Ho un referto e voglio capire i miei valori", cosa: "Capisci il referto", prezzo: capisciPrezzo, nota: "Ogni valore con la sua riga, le domande per il medico e la guida personale. Paghi dopo aver visto il prezzo.", href: "/lettura-referti", azione: "Carica un referto" },
-    medici
+    medici && !videoconsultoEnabled()
+      ? { id: "medico", chi: "Voglio un altro parere su un referto", cosa: "Un secondo parere scritto", prezzo: secondoParereEnabled() ? (prices ? `${prestazionePrice("parere")}, prezzo fisso` : "prezzo fisso") : "in arrivo", nota: "Un medico legge i tuoi documenti e ti risponde per iscritto. Paghi solo se accetta il caso.", href: "/medici", azione: "Vedi come funziona" }
+      : medici
       ? { id: "medico", chi: "Voglio parlarne con un medico", cosa: "Un medico in video", prezzo: prices ? `${prestazionePrice("video")}, prezzo fisso` : "prezzo fisso", nota: "Paghi solo dopo che il medico ha confermato l’orario. Non per le urgenze.", href: "/medici", azione: "Vedi i medici" }
       : { id: "medico", chi: "Voglio parlarne con un medico", cosa: "Un medico", prezzo: "in arrivo", nota: "Il servizio non è ancora attivo: ti avvisiamo quando parte.", href: "/medici", azione: "Avvisami" },
   ];
@@ -208,7 +214,11 @@ export default function PrezziPage() {
                       ? `${formatEuro(priceCents("capisci"))} a referto, con la guida personale`
                       : "a referto, con la guida personale"}
                 </li>
-                {medici ? (
+                {medici && !videoconsultoEnabled() ? (
+                  <li>
+                    <b>Passo 4 · Un secondo parere scritto</b>: {secondoParereEnabled() ? (prices ? `${prestazionePrice("parere")}, prezzo fisso` : "prezzo fisso") : "in arrivo"}
+                  </li>
+                ) : medici ? (
                   <li>
                     <b>Passo 4 · Un medico in video</b>: {prices ? `${prestazionePrice("video")}, prezzo fisso` : "prezzo fisso"}
                     {secondoParereEnabled() ? "; secondo parere a parte" : "; il secondo parere è in arrivo"}
@@ -325,7 +335,7 @@ export default function PrezziPage() {
           {/* 2/12/2026 («Battere i concorrenti», P1–P7, S2): pagare meno, garanzie, confronto con il mercato. */}
           {prices ? <ConvenienzaPrezzi medici={medici} /> : null}
           {medici ? null : <PrestoMedico className="mt-8" />}
-          {upgrade && prices ? (
+          {upgrade && prices && videoconsultoEnabled() ? (
             <p className="mt-4 rounded-2xl bg-mist px-5 py-4 text-lg text-ink">
               Hai già usato «Capisci il tuo referto»? Per parlarne con un medico
               ti scaliamo quanto pagato per il referto:{" "}

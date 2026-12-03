@@ -19,7 +19,7 @@ import { StatusChip } from "./status-chip";
 import { WORKFLOW_STEPS } from "./new-document";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { CapisciVia, PartnerCodeField } from "./capisci-convenienza";
-import { PARERE_HREF, mediciEnabled, secondoParereEnabled } from "@/lib/medici";
+import { PARERE_HREF, mediciEnabled, secondoParereEnabled, videoconsultoEnabled } from "@/lib/medici";
 
 /** 14/11/2026: senza medici (src/lib/medici.ts) dopo il report non si propone un medico di Cura Privata. */
 const MEDICI = mediciEnabled();
@@ -81,6 +81,23 @@ interface Quote {
  * un secondo parere (Approfondisci). Il documento è già qui: non va ricaricato.
  */
 function NextStep({ documentId, prices }: { documentId: string; prices: Quote | null }) {
+  // 3/12/2026 (Simone): senza video, il passo con un medico è il secondo parere scritto.
+  if (!videoconsultoEnabled())
+    return (
+      <div className="side-card" data-testid="prossimo-passo">
+        <h2 className="side-card-title">Vuoi un altro parere?</h2>
+        <p className="mt-2 text-[1.0625rem] text-ink-soft">Hai già una diagnosi o una proposta di cura? Un medico legge questo referto e ti risponde per iscritto. Ti avvisiamo per email quando è pronto. Non devi ricaricare nulla.</p>
+        {secondoParereEnabled() ? (
+          <Link href={`/area-personale/secondo-parere?documento=${documentId}`} className="btn btn-secondary mt-4 w-full">
+            Chiedi un secondo parere{prices?.parere ? ` · ${prices.parere}` : ""}
+          </Link>
+        ) : (
+          <Link href={PARERE_HREF} className="btn btn-secondary mt-4 w-full">
+            Il secondo parere è in arrivo: avvisami
+          </Link>
+        )}
+      </div>
+    );
   return (
     <div className="side-card" data-testid="prossimo-passo">
       <h2 className="side-card-title">Vuoi parlarne con un medico?</h2>

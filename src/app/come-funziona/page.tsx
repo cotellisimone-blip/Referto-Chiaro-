@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Section } from "@/components/ui/section";
 import { OFFER_ICON } from "@/components/offerta/service-triad";
 import { offerItems, type OfferKey } from "@/domain/prestazioni/offerta-completa";
-import { mediciEnabled } from "@/lib/medici";
+import { mediciEnabled, videoconsultoEnabled } from "@/lib/medici";
 import { PERCORSO } from "@/components/site/nav";
 import { PageLd } from "@/components/site/page-ld";
 
@@ -17,7 +17,9 @@ const MEDICI = mediciEnabled();
 export const metadata: Metadata = {
   title: pageTitle("Come farsi spiegare un referto, passo per passo"),
   description: MEDICI
-    ? "Come funziona Cura Privata: il referto spiegato in automatico e, quando serve, un medico in video o per un secondo parere. Scegli tu fin dove arrivare."
+    ? videoconsultoEnabled()
+      ? "Come funziona Cura Privata: il referto spiegato in automatico e, quando serve, un medico in video o per un secondo parere. Scegli tu fin dove arrivare."
+      : "Come funziona Cura Privata: il referto spiegato in automatico e, quando serve, il secondo parere scritto di un medico. Scegli tu fin dove arrivare."
     : "Come funziona Cura Privata: carichi il referto, controlli i valori letti e leggi la spiegazione in parole semplici, con le domande per il tuo medico.",
   alternates: { canonical: "/come-funziona" },
 };
@@ -27,7 +29,7 @@ const HOW: Record<OfferKey, { you: string; get: string }> = {
   capisci: { you: "Carichi il referto e controlli i valori letti, uno per uno.", get: "Un report chiaro, con ogni valore spiegato e le domande per il medico." },
   domicilio: { you: "Verifichi il CAP, scegli una fascia libera e confermi quando il medico ha accettato.", get: "La visita a casa e un riepilogo scritto, con il prossimo passo." },
   video: { you: "Scegli una fascia e i documenti da condividere.", get: "Un videoconsulto con un medico che li ha già letti, e un riepilogo scritto." },
-  parere: { you: "Scegli i documenti e scrivi la domanda che hai.", get: "Un videoconsulto con lo specialista e una sintesi scritta sul tuo quesito." },
+  parere: { you: "Scegli i documenti e scrivi la domanda che hai.", get: "Un parere scritto e firmato sul tuo quesito, nella tua area. Ti avvisiamo per email." },
 };
 
 type HowCard = { key: string; tone: string; href: string; name: string; Icon: LucideIcon; you: string; get: string; go: string };
@@ -40,7 +42,8 @@ type HowCard = { key: string; tone: string; href: string; name: string; Icon: Lu
 function howCards(): HowCard[] {
   const items = offerItems();
   const capisci = items.find((s) => s.key === "capisci")!;
-  const video = items.find((s) => s.key === "video");
+  const video = videoconsultoEnabled() ? items.find((s) => s.key === "video") : undefined;
+  const parere = items.find((s) => s.key === "parere");
   const p = (n: number) => PERCORSO.find((x) => x.n === n)!;
   return [
     { key: "passo-1", tone: "partenza", href: p(1).href, name: `1 · ${p(1).label}`, Icon: Compass, you: "Rispondi a poche domande, senza registrarti e senza sintomi.", get: "La tua mappa: che cosa sai già, che cosa chiedere al medico. Gratis.", go: "Comincia" },
@@ -48,7 +51,9 @@ function howCards(): HowCard[] {
     { key: "passo-3", tone: capisci.tone, href: capisci.href, name: `3 · ${p(3).label}`, Icon: OFFER_ICON[capisci.icon], ...HOW.capisci, go: "Scopri il servizio" },
     MEDICI && video
       ? { key: "passo-4", tone: video.tone, href: p(4).href, name: `4 · ${p(4).label}`, Icon: OFFER_ICON[video.icon], ...HOW.video, go: "Scopri" }
-      : { key: "passo-4", tone: "medico", href: p(4).href, name: `4 · ${p(4).label}`, Icon: Stethoscope, you: "Lasci l'email, se vuoi.", get: "Un medico in video, con i tuoi referti già letti: in arrivo. Ti avvisiamo quando parte.", go: "Scopri" },
+      : MEDICI && parere
+      ? { key: "passo-4", tone: parere.tone, href: p(4).href, name: `4 · ${p(4).label}`, Icon: OFFER_ICON[parere.icon], ...HOW.parere, go: "Scopri" }
+      : { key: "passo-4", tone: "medico", href: p(4).href, name: `4 · ${p(4).label}`, Icon: Stethoscope, you: "Lasci l'email, se vuoi.", get: "Il secondo parere scritto di un medico: in arrivo. Ti avvisiamo quando parte.", go: "Scopri" },
     { key: "passo-5", tone: "partenza", href: p(5).href, name: `5 · ${p(5).label}`, Icon: Leaf, you: "Scegli un tema: sonno, alimentazione, intestino, integratori.", get: "Percorsi e schede spiegati, con le domande per il medico. Gratis.", go: "Apri" },
   ];
 }

@@ -11,7 +11,7 @@ import { FaqList } from "@/components/ui/faq-list";
 import { FAQ } from "@/content/faq";
 import { puntoDiPartenzaEnabled } from "@/lib/feature-flags";
 import { PRICE_NOTE, publicPricesEnabled } from "@/domain/offerta";
-import { domicilioEnabled, mediciEnabled } from "@/lib/medici";
+import { domicilioEnabled, mediciEnabled, videoconsultoEnabled } from "@/lib/medici";
 import { PrestoMedico } from "@/components/site/presto-medico";
 
 /** 14/11/2026: senza medici (src/lib/medici.ts) la pagina presenta il referto e gli strumenti gratuiti. */
@@ -20,7 +20,9 @@ const MEDICI = mediciEnabled();
 export const metadata: Metadata = {
   title: "I servizi",
   description: MEDICI
-    ? "Capisci il tuo referto, videoconsulto con un medico, secondo parere specialistico: i servizi di Cura Privata e gli strumenti gratuiti."
+    ? videoconsultoEnabled()
+      ? "Capisci il tuo referto, videoconsulto con un medico, secondo parere specialistico: i servizi di Cura Privata e gli strumenti gratuiti."
+      : "Capisci il tuo referto, il secondo parere scritto di un medico: i servizi di Cura Privata e gli strumenti gratuiti."
     : "Capisci il tuo referto, i numeri di tutta la famiglia nel tempo e gli strumenti gratuiti per arrivare preparato alla visita: che cosa offre Cura Privata.",
   alternates: { canonical: "/servizi" },
 };
@@ -60,7 +62,7 @@ export default function ServiziPage() {
             {/* 22/11/2026 (analisi di chiarezza, punto 31): Servizi racconta gli stessi cinque passi del menu e della home. */}
             <p className="lead mt-5 max-w-[38rem]">
               Molto è gratis: conoscerti, gli esami per la tua età, prenderti cura di te e il tuo spazio. Paghi solo il referto spiegato
-              {MEDICI ? " e il medico: " + (domicilioEnabled() ? "a casa, in video o per un secondo parere." : "in video, e presto anche per un secondo parere.") : "."}
+              {MEDICI ? " e il medico: " + (domicilioEnabled() ? "a casa, in video o per un secondo parere." : videoconsultoEnabled() ? "in video, o per un secondo parere." : "un secondo parere, per iscritto.") : "."}
             </p>
             <div className="mt-7 max-w-[44rem]">
               <DaDoveParto passi />

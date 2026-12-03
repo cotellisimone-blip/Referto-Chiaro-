@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     ".next-vetrina-medici/**",
     ".next-lancio/**",
     ".next-dev/**",
+    // Copie di lavoro temporanee degli agenti (git worktree): non fanno parte del sito.
+    ".claude/**",
     "test-results/**",
     "playwright-report/**",
     "out/**",

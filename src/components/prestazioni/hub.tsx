@@ -52,7 +52,7 @@ export function PatientShell({ children, vetrina = false }: { children: React.Re
 }
 
 const ROLES = [
-  { href: "/prova/paziente", icon: UserRound, title: "Paziente o familiare", text: "Mario Demo, Brescia. Chiede una visita a domicilio, un videoconsulto o un secondo parere, conferma e paga (simulato), entra in sala d'attesa." },
+  { href: "/prova/paziente", icon: UserRound, title: "Paziente o familiare", text: "Mario Demo, Brescia. Chiede un secondo parere (e, se accesi, una visita a domicilio o un videoconsulto), conferma e paga (simulato)." },
   { href: "/prova/medico", icon: Stethoscope, title: "Medico", text: "Tre profili dimostrativi verificati e una candidatura da verificare. Accetta, propone orari, chiede documenti, conclude, consegna la sintesi." },
   { href: "/prova/amministrazione", icon: ShieldCheck, title: "Amministrazione", text: "Apre e sospende i servizi, verifica e abilita i medici, gestisce fasce e assegnazioni. Vede la logistica, non i dati clinici." },
 ];

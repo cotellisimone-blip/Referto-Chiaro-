@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Section } from "@/components/ui/section";
 import { absoluteUrl } from "@/lib/seo";
 import { coreService } from "@/domain/offerta";
-import { mediciEnabled } from "@/lib/medici";
+import { mediciEnabled, videoconsultoEnabled } from "@/lib/medici";
 import { PageLd } from "@/components/site/page-ld";
 
 export const metadata: Metadata = {
@@ -64,7 +64,7 @@ export default function PreparatiAllaVisitaPage() {
           items={[
             { href: capisci.href, icon: FileText, tone: "capisci", title: "Hai un referto? Capiscilo prima della visita.", text: "Valori e sigle in parole semplici, con le domande da fare.", go: capisci.name },
             // Senza medici (src/lib/medici.ts) il secondo passo è l'altro strumento gratuito.
-            mediciEnabled()
+            mediciEnabled() && videoconsultoEnabled()
               ? { href: medico.href, icon: Video, tone: "medico", title: "Preferisci parlarne prima con un medico?", text: "Un videoconsulto: il medico legge prima i documenti che scegli.", go: medico.name }
               : { href: "/strumenti/domande-per-il-medico", icon: ListChecks, tone: "partenza", title: "Hai fatto degli esami? Prepara le domande.", text: "Le domande utili per gli esami che hai fatto, da portare in visita.", go: "Domande per il medico" },
           ]}

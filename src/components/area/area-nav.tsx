@@ -21,7 +21,7 @@ import {
 import { LogoMark } from "@/components/brand/logo";
 import { api } from "./api";
 import { isFocusPath } from "./area-shell";
-import { isDoctorPath, mediciEnabled, secondoParereEnabled } from "@/lib/medici";
+import { domicilioEnabled, isDoctorPath, mediciEnabled, secondoParereEnabled, videoconsultoEnabled } from "@/lib/medici";
 import { cancellaDatiSanitariSulDispositivo } from "@/lib/dati-sul-dispositivo";
 
 /** 14/11/2026: senza medici (src/lib/medici.ts) spariscono «Visite e videoconsulti» e «I miei pareri». */
@@ -113,11 +113,14 @@ const ITEMS_ALL = [
 ];
 
 // 27/11/2026 (fase 1): con il secondo parere «In arrivo» la voce «I miei pareri» non c'è (prima portava a pagare).
-export const AREA_ITEMS = (MEDICI ? ITEMS_ALL : ITEMS_ALL.filter((i) => !isDoctorPath(i.href))).filter((i) => secondoParereEnabled() || i.href !== "/area-personale/secondo-parere");
+const VISITE = domicilioEnabled() || videoconsultoEnabled();
+export const AREA_ITEMS = (MEDICI ? ITEMS_ALL : ITEMS_ALL.filter((i) => !isDoctorPath(i.href))).filter((i) => secondoParereEnabled() || i.href !== "/area-personale/secondo-parere")
+  // 3/12/2026: senza video né domicilio non ci sono visite: resta «I miei pareri».
+  .filter((i) => VISITE || i.href !== "/richieste");
 /** Quinta voce della barra in basso su telefono: le richieste al medico oppure, senza medici, i promemoria. */
 const byHref = (h: string) => ITEMS_ALL.find((i) => i.href === h)!;
 // 21/11/2026: le voci si cercano per indirizzo, non per posizione (i diari si sono aggiunti in mezzo).
-const LAST_TAB = MEDICI ? byHref("/richieste") : byHref("/area-personale/promemoria");
+const LAST_TAB = MEDICI && VISITE ? byHref("/richieste") : MEDICI && secondoParereEnabled() ? byHref("/area-personale/secondo-parere") : byHref("/area-personale/promemoria");
 
 /**
  * Navigazione dell'area personale Cura Privata.

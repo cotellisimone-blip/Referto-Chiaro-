@@ -13,7 +13,7 @@ import { PRESTAZIONI, prestazionePrice } from "@/domain/prestazioni/listino";
 import { formatEuro } from "@/domain/offerta";
 import { DOMANDE_REFERTO_MINUTI, GARANZIA_MEDICO, domandeRefertoCents } from "@/domain/convenienza";
 import { PRICE_NOTE, publicPricesEnabled } from "@/domain/offerta";
-import { domicilioEnabled, mediciEnabled, secondoParereEnabled } from "@/lib/medici";
+import { domicilioEnabled, mediciEnabled, secondoParereEnabled, videoconsultoEnabled } from "@/lib/medici";
 import { readFlags } from "@/lib/feature-flags";
 import { nomiMedici } from "@/content/medici";
 import "@/components/sezioni/tre-momenti.css";
@@ -21,8 +21,10 @@ import "@/components/sezioni/sezioni.css";
 import { PageLd } from "@/components/site/page-ld";
 
 export const metadata: Metadata = {
-  title: domicilioEnabled() ? "Medici: in video, a casa o per un secondo parere" : "Un medico, in video o per un secondo parere",
-  description: domicilioEnabled()
+  title: domicilioEnabled() ? "Medici: in video, a casa o per un secondo parere" : videoconsultoEnabled() ? "Un medico, in video o per un secondo parere" : "Un medico, per un secondo parere scritto",
+  description: !domicilioEnabled() && !videoconsultoEnabled() && mediciEnabled()
+    ? "Un medico legge i tuoi referti e ti scrive il suo parere, firmato. Ti avvisiamo per email quando è pronto. Per esigenze non urgenti."
+    : domicilioEnabled()
     ? "Videoconsulto, visita a casa con un medico di medicina generale (si parte da Brescia città) e secondo parere di uno specialista. Per esigenze non urgenti."
     : mediciEnabled()
       ? "Videoconsulto con un medico di medicina generale e secondo parere di uno specialista. Per esigenze non urgenti."
@@ -48,8 +50,13 @@ export default function MediciPage() {
   const prices = publicPricesEnabled();
   // 22/11/2026: la visita a domicilio è spenta (Simone); la pagina presenta il videoconsulto e il secondo parere.
   const dom = domicilioEnabled();
-  const info = dom ? PRESTAZIONI.domicilio : PRESTAZIONI.video;
-  const main = dom ? "domicilio" : "video";
+  // 3/12/2026 (Simone): niente medico in video al lancio; resta il secondo parere scritto.
+  const video = videoconsultoEnabled();
+  const solo = !dom && !video;
+  const info = dom ? PRESTAZIONI.domicilio : video ? PRESTAZIONI.video : PRESTAZIONI.parere;
+  const main = dom ? "domicilio" : video ? "video" : "parere";
+  const ctaLabel = dom ? "Richiedi la visita" : video ? "Prenota il videoconsulto" : "Chiedi il secondo parere";
+  const ctaTrack = dom ? "cta-domicilio" : video ? "cta-video" : "cta-parere";
   const demo = readFlags().demoMode;
   return (
     <div className="tm ds">
@@ -67,7 +74,11 @@ export default function MediciPage() {
               Un medico, <em>quando serve.</em>
             </h1>
             <p className="tm-lead">
-              {dom
+              {solo
+                ? attivo
+                  ? "Hai un referto o una diagnosi su cui vuoi un’altra opinione? Un medico legge i tuoi documenti e ti scrive il suo parere, firmato. Ti avvisiamo per email quando è pronto. Per esigenze non urgenti."
+                  : "Un medico che legge i tuoi documenti e ti scrive il suo parere. Lo stiamo preparando."
+                : dom
                 ? "In video, a casa tua o di un familiare, oppure un secondo parere di uno specialista. Per esigenze non urgenti; la visita a casa parte da Brescia città."
                 : attivo
                   ? `Un medico di medicina generale in video, con i tuoi referti già letti. Oppure il secondo parere di uno specialista${secondoParereEnabled() ? "" : ", in arrivo"}. Per esigenze non urgenti.`
@@ -77,12 +88,12 @@ export default function MediciPage() {
               {attivo && prices ? (
                 <p className="ds-price">
                   <b>{prestazionePrice(main)}</b>
-                  <span>{dom ? "visita a casa, prezzo fisso" : "videoconsulto, 20–25 minuti"}</span>
+                  <span>{dom ? "visita a casa, prezzo fisso" : video ? "videoconsulto, 20–25 minuti" : "parere scritto, prezzo fisso"}</span>
                 </p>
               ) : null}
               {attivo ? (
-                <Link href={info.startHref} className="tm-btn tm-btn-mint" data-track={dom ? "cta-domicilio" : "cta-video"}>
-                  {dom ? "Richiedi la visita" : "Prenota il videoconsulto"} <ArrowRight aria-hidden className="tm-ic" />
+                <Link href={info.startHref} className="tm-btn tm-btn-mint" data-track={ctaTrack}>
+                  {ctaLabel} <ArrowRight aria-hidden className="tm-ic" />
                 </Link>
               ) : (
                 <a href="#avvisami" className="tm-btn tm-btn-mint" data-track="cta-avvisami">
@@ -91,7 +102,7 @@ export default function MediciPage() {
               )}
             </div>
             {/* 2/12/2026 (S2): solo domande sul referto? 15 minuti a 39 €. */}
-            {attivo && prices ? (
+            {attivo && prices && video ? (
               <p className="tm-fine" data-testid="medici-breve">
                 Hai solo qualche domanda sul referto?{" "}
                 <Link href="/richiedi/videoconsulto?formato=breve" className="link font-semibold">
@@ -101,7 +112,7 @@ export default function MediciPage() {
               </p>
             ) : null}
             {/* 2/12/2026 (P3): garanzia «medico entro 24 ore o non paghi». */}
-            <p className="tm-fine">{attivo ? `Paghi solo dopo che il medico ha confermato l’orario. ${GARANZIA_MEDICO}` : "Non è ancora attivo: oggi non si prenota e non si paga nulla."} Per un’emergenza chiama il 112.</p>
+            <p className="tm-fine">{attivo ? (solo ? "Paghi solo dopo che il medico ha accettato il tuo caso e ti ha detto entro quando risponde." : `Paghi solo dopo che il medico ha confermato l’orario. ${GARANZIA_MEDICO}`) : "Non è ancora attivo: oggi non si prenota e non si paga nulla."} Per un’emergenza chiama il 112.</p>
           </div>
           <div className="ds-ph-art">
             {SHOW_ILLUSTRATIVE_PHOTOS ? (
@@ -120,7 +131,7 @@ export default function MediciPage() {
           <div className="tm-wrap">
             <FlaskConical aria-hidden className="tm-ic" />
             <p>
-              <b>Versione dimostrativa.</b> {dom ? "I medici sono veri, ma qui fasce, pagamenti e visite sono simulati: nessuno verrà davvero e nessun addebito parte." : "I medici sono veri, ma qui fasce, pagamenti e videoconsulti sono simulati: nessuna chiamata parte davvero e nessun addebito."}
+              <b>Versione dimostrativa.</b> {solo ? "I medici sono veri, ma qui richieste, pagamenti e pareri sono simulati: nessun parere è reale e nessun addebito parte." : dom ? "I medici sono veri, ma qui fasce, pagamenti e visite sono simulati: nessuno verrà davvero e nessun addebito parte." : "I medici sono veri, ma qui fasce, pagamenti e videoconsulti sono simulati: nessuna chiamata parte davvero e nessun addebito."}
             </p>
           </div>
         </div>
@@ -130,9 +141,13 @@ export default function MediciPage() {
         <div className="tm-wrap">
           <div className="tm-sec-h">
             <div>
-              <p className="tm-kicker">{dom ? "Tre modi" : "Due modi"}</p>
+              <p className="tm-kicker">{dom ? "Tre modi" : video ? "Due modi" : "Il secondo parere"}</p>
               <h2 id="dom-modi">
-                {dom ? (
+                {solo ? (
+                  <>
+                    Un’altra opinione, <em>per iscritto.</em>
+                  </>
+                ) : dom ? (
                   <>
                     A casa, in video <em>o con uno specialista.</em>
                   </>
@@ -144,7 +159,9 @@ export default function MediciPage() {
               </h2>
             </div>
             <p>
-              {!dom
+              {solo
+                ? "Per un dubbio su una diagnosi o su esami già fatti. Carichi i documenti, scrivi la domanda, il medico ti risponde per iscritto nel tuo spazio protetto: ti avvisiamo per email, senza dati sanitari nel messaggio."
+                : !dom
                 ? "Il videoconsulto quando vuoi parlarne con un medico. Il secondo parere per un dubbio su una diagnosi o su esami già fatti."
                 : attivo
                 ? "Il medico a casa quando serve una visita di persona. Il videoconsulto quando basta parlarsi. Il secondo parere per un dubbio su esami già fatti."
@@ -167,7 +184,7 @@ export default function MediciPage() {
             </div>
             <p>
               {attivo
-                ? `${nomiMedici()}: medici di medicina generale a Brescia${dom ? "" : ", in video ovunque tu sia"}. Ognuno ha la sua scheda; cognome e iscrizione all’Ordine compaiono qui appena completati, e li leggi sempre prima di pagare.`
+                ? `${nomiMedici()}: medici di medicina generale a Brescia${dom ? "" : video ? ", in video ovunque tu sia" : ", per iscritto ovunque tu sia"}. Ognuno ha la sua scheda; cognome e iscrizione all’Ordine compaiono qui appena completati, e li leggi sempre prima di pagare.`
                 : "Lavoreremo solo con medici iscritti all’Ordine e verificati, ciascuno con la sua scheda: nome, iscrizione, zona e che cosa fa. Li presenteremo quando avremo i contratti firmati."}
             </p>
           </div>
@@ -314,7 +331,7 @@ export default function MediciPage() {
               <h2 id="dom-avvisami">
                 Avvisami <em>quando parte.</em>
               </h2>
-              <p className="tm-lead">Il servizio non è ancora attivo. Lascia la tua email: ti scriviamo quando si può prenotare il videoconsulto.</p>
+              <p className="tm-lead">Il servizio non è ancora attivo. Lascia la tua email: ti scriviamo quando parte.</p>
             </div>
             <div className="ds-cov">
               {/* 22/11/2026: senza visita a domicilio la zona non serve più: il CAP è facoltativo. */}
@@ -339,8 +356,8 @@ export default function MediciPage() {
           </div>
           {attivo ? (
             <div className="ds-sec-end">
-              <Link href={info.startHref} className="tm-btn tm-btn-ink" data-track={dom ? "cta-domicilio" : "cta-video"}>
-                {dom ? "Richiedi la visita" : "Prenota il videoconsulto"} <ArrowRight aria-hidden className="tm-ic" />
+              <Link href={info.startHref} className="tm-btn tm-btn-ink" data-track={ctaTrack}>
+                {ctaLabel} <ArrowRight aria-hidden className="tm-ic" />
               </Link>
               <Link href="/prova" className="tm-btn tm-btn-line">
                 Prova il percorso completo

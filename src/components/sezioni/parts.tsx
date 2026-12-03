@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CountUp } from "@/components/wow/count-up";
 import { ArrowUp, Check, Home, Stethoscope, Video } from "lucide-react";
 import { PRESTAZIONI, prestazionePrice, type PrestazioneKind } from "@/domain/prestazioni/listino";
-import { domicilioEnabled, secondoParereEnabled } from "@/lib/medici";
+import { domicilioEnabled, prestazioneProposta, secondoParereEnabled, videoconsultoEnabled } from "@/lib/medici";
 import "@/components/sezioni/tre-momenti.css";
 import "@/components/sezioni/sezioni.css";
 
@@ -25,7 +25,8 @@ export function StatoDomicilio({ attivo, dark = false, medici = false }: { attiv
     <span className={`ds-state ds-state-prova${dark ? " ds-on-dark" : ""}`}>
       <i aria-hidden />
       {/* 22/11/2026 (analisi di chiarezza, punto 15): senza domicilio il medico è in video, da ovunque. */}
-      {domicilioEnabled() ? (medici ? "Medici a Brescia" : "A Brescia") : medici ? "Medici in video" : "In video"}
+      {/* 3/12/2026: senza video il medico scrive un secondo parere sui documenti. */}
+      {domicilioEnabled() ? (medici ? "Medici a Brescia" : "A Brescia") : videoconsultoEnabled() ? (medici ? "Medici in video" : "In video") : medici ? "Parere scritto" : "Per iscritto"}
     </span>
   ) : (
     <span className={`ds-state ds-state-arrivo${dark ? " ds-on-dark" : ""}`}>
@@ -101,16 +102,40 @@ export function MiniVisita({ attivo = true }: { attivo?: boolean }) {
         </p>
         <div className="ds-mini-doc">
           <span className="ds-av ds-av-teal">
-            <Video className="tm-ic" />
+            <Stethoscope className="tm-ic" />
           </span>
           <span>
-            <b>Un medico, in video</b>
-            <small>Medico di medicina generale</small>
+            <b>Un secondo parere</b>
+            <small>Un medico abilitato</small>
           </span>
         </div>
         <p className="ds-mini-when">
-          <b>Dal telefono</b>
-          <span>con i referti già letti</span>
+          <b>Per iscritto</b>
+          <span>sui documenti che scegli</span>
+        </p>
+      </div>
+    );
+  // 3/12/2026: senza domicilio né video, l'esempio è un secondo parere scritto.
+  if (!domicilioEnabled() && !videoconsultoEnabled())
+    return (
+      <div className="ds-mini ds-mini-3" aria-hidden>
+        <p className="ds-mini-k">
+          <span className="ds-mini-n">4</span> Secondo parere · esempio
+        </p>
+        <div className="ds-mini-doc">
+          <span className="ds-av ds-av-teal">MG</span>
+          <span>
+            <b>Il medico</b>
+            <small>Legge i tuoi documenti</small>
+          </span>
+        </div>
+        <p className="ds-mini-when">
+          <b>Parere scritto</b>
+          <span>Ti avvisiamo per email</span>
+        </p>
+        <p className="ds-mini-ok">
+          <Check className="tm-ic" />
+          Nel tuo spazio, protetto
         </p>
       </div>
     );
@@ -166,17 +191,19 @@ const SVC_ICON = { domicilio: Home, video: Video, parere: Stethoscope } as const
 const SVC_TEXT: Record<PrestazioneKind, { t: string; d: string }> = {
   domicilio: { t: "Visita a casa", d: "Circa 45 minuti, a casa tua o di un familiare. Riepilogo scritto." },
   video: { t: "Videoconsulto", d: "20–25 minuti in video, con i documenti già letti dal medico." },
-  parere: { t: "Secondo parere", d: "Uno specialista esamina i documenti e scrive una sintesi." },
+  parere: { t: "Secondo parere", d: "Un medico legge i tuoi documenti e ti scrive il suo parere. Ti avvisiamo per email." },
 };
 
 /** I tre servizi con un medico, con prezzo (se i prezzi sono pubblici) e collegamento. */
 export function ServiziMedico({ prices, attivo, dark = false, onSection = false }: { prices: boolean; attivo: boolean; dark?: boolean; onSection?: boolean }) {
+  // 3/12/2026: solo i servizi accesi (senza video né domicilio resta il secondo parere, da solo).
+  const keys = (["domicilio", "video", "parere"] as const).filter((k) => k === "parere" || prestazioneProposta(k));
   return (
-    <ul className={`ds-svcs${dark ? " ds-svcs-dark" : ""}${domicilioEnabled() ? "" : " ds-svcs-2"}`}>
-      {(domicilioEnabled() ? (["domicilio", "video", "parere"] as const) : (["video", "parere"] as const)).map((k) => {
+    <ul className={`ds-svcs${dark ? " ds-svcs-dark" : ""}${keys.length === 3 ? "" : keys.length === 2 ? " ds-svcs-2" : " ds-svcs-1"}`}>
+      {keys.map((k, i) => {
         const I = SVC_ICON[k];
         return (
-          <li key={k} className={k === "domicilio" || (k === "video" && !domicilioEnabled()) ? "ds-svc ds-svc-main" : "ds-svc"}>
+          <li key={k} className={i === 0 ? "ds-svc ds-svc-main" : "ds-svc"}>
             <Link href={!attivo ? `${MEDICI_HREF}#avvisami` : k === "domicilio" ? (onSection ? PRESTAZIONI.domicilio.startHref : MEDICI_HREF) : PRESTAZIONI[k].href} className="ds-svc-a">
               <span className="ds-svc-ic" aria-hidden>
                 <I className="tm-ic" />

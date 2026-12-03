@@ -10,7 +10,7 @@ import { StatusNotify } from "@/components/site/status-notify";
 import { PREREQUISITES, PREREQUISITES_DOMICILIO } from "@/content/stato-progetto";
 import { ECOSYSTEM } from "@/domain/ecosystem";
 import { offerItems, type OfferKey } from "@/domain/prestazioni/offerta-completa";
-import { CON_UN_MEDICO_HREF, domicilioEnabled, mediciEnabled, secondoParereEnabled } from "@/lib/medici";
+import { CON_UN_MEDICO_HREF, domicilioEnabled, mediciEnabled, secondoParereEnabled, videoconsultoEnabled } from "@/lib/medici";
 import { PageLd } from "@/components/site/page-ld";
 
 export const metadata: Metadata = {
@@ -50,7 +50,7 @@ export default function StatoDelProgettoPage() {
   const medici = mediciEnabled();
   // 27/11/2026 (fase 1): un servizio con il suo interruttore spento (domicilio, secondo parere) resta in elenco ma porta
   // alla sezione Medici, non alla sua pagina (che rimanda altrove).
-  const spento = (key: string) => (key === "domicilio" && !domicilioEnabled()) || (key === "parere" && !secondoParereEnabled());
+  const spento = (key: string) => (key === "domicilio" && !domicilioEnabled()) || (key === "video" && !videoconsultoEnabled()) || (key === "parere" && !secondoParereEnabled());
   return (
     <>
       <PageLd path="/stato-del-progetto" meta={metadata} name="Stato del progetto" />

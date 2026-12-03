@@ -43,7 +43,7 @@ describe("il Market", () => {
   });
 
   it("i testi non usano frasi vietate né promesse di cura", () => {
-    const testo = JSON.stringify([SEZIONI_MARKET, CATEGORIE_MARKET.map(({ colori: _c, ...r }) => r), PRODOTTI_MARKET.map((p) => [p.nome, p.perche])]).toLowerCase();
+    const testo = JSON.stringify([SEZIONI_MARKET, CATEGORIE_MARKET.map((c) => ({ ...c, colori: undefined })), PRODOTTI_MARKET.map((p) => [p.nome, p.perche])]).toLowerCase();
     expect(FORBIDDEN_PHRASES.filter((f) => testo.includes(f))).toEqual([]);
     expect(testo).not.toMatch(/guarisc|cura (?:la|il|i|le)\b|depura|detox|miracol|€/);
   });

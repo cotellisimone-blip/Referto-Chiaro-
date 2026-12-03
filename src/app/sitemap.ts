@@ -7,7 +7,7 @@ import { MALATTIE, malattiaHref } from "@/content/malattie";
 import { AUTOVALUTAZIONI, SONNO_PAGINE } from "@/content/sonno";
 import { GLOSSARY_UPDATED, PAGES_UPDATED, absoluteUrl, glossaryIndexable, guideIndexable, indexingEnabled, integratoreIndexable, malattiaIndexable } from "@/lib/seo";
 import { puntoDiPartenzaEnabled } from "@/lib/feature-flags";
-import { DOMICILIO_PATHS, domicilioEnabled, isDoctorPath, mediciEnabled } from "@/lib/medici";
+import { DOMICILIO_PATHS, VIDEO_PATHS, domicilioEnabled, isDoctorPath, mediciEnabled, videoconsultoEnabled } from "@/lib/medici";
 
 const pdpReviewed = () => AREAS.every((a) => a.reviewStatus === "revisionato");
 
@@ -30,7 +30,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       // Senza medici le loro pagine e l'elenco «I servizi» reindirizzano: non vanno proposti ai motori.
       .filter((p) => mediciEnabled() || (!isDoctorPath(p) && p !== "/servizi"))
       // 22/11/2026: con la visita a domicilio spenta il suo indirizzo rimanda alla pagina Medici.
-      .filter((p) => domicilioEnabled() || !(DOMICILIO_PATHS as readonly string[]).includes(p)).map((p) => ({ url: absoluteUrl(p), lastModified: pages, changeFrequency: "weekly" as const, priority: p === "/" ? 1 : 0.7 })),
+      .filter((p) => domicilioEnabled() || !(DOMICILIO_PATHS as readonly string[]).includes(p))
+      .filter((p) => videoconsultoEnabled() || !(VIDEO_PATHS as readonly string[]).includes(p)).map((p) => ({ url: absoluteUrl(p), lastModified: pages, changeFrequency: "weekly" as const, priority: p === "/" ? 1 : 0.7 })),
     ...GUIDES.filter((g) => guideIndexable(g)).map((g) => ({ url: absoluteUrl(`/guide/${g.slug}`), lastModified: new Date(g.lastUpdated), changeFrequency: "monthly" as const, priority: 0.6 })),
     ...INTEGRATORI.filter((i) => integratoreIndexable(i)).map((i) => ({ url: absoluteUrl(`/integratori/${i.slug}`), lastModified: new Date(i.lastUpdated), changeFrequency: "monthly" as const, priority: 0.6 })),
     // 22/11/2026: le pagine per malattia solo quando un medico le ha rivedute.

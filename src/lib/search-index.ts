@@ -6,7 +6,7 @@ import { MALATTIE, malattiaHref } from "@/content/malattie";
 import { AUTOVALUTAZIONI, SONNO_PAGINE } from "@/content/sonno";
 import { MAIN_NAV, FOOTER_NAV, LEGAL_NAV, EXTRA_PAGES } from "@/components/site/nav";
 import { puntoDiPartenzaEnabled } from "@/lib/feature-flags";
-import { DOMICILIO_PATHS, domicilioEnabled, isDoctorPath, mediciEnabled } from "@/lib/medici";
+import { DOMICILIO_PATHS, VIDEO_PATHS, domicilioEnabled, isDoctorPath, mediciEnabled, videoconsultoEnabled } from "@/lib/medici";
 
 /**
  * Indice compatto per la ricerca del sito: guide, schede degli integratori, voci di glossario e pagine.
@@ -22,11 +22,11 @@ const PAGE_CONTEXT: Record<string, string> = {
   "/prevenzione": "Passo 2, gratis: esami di base, screening per età, guide agli esami, promemoria",
   "/prenditi-cura-di-te": "Passo 5, gratis: sonno, alimentazione, intestino e microbiota, integratori e probiotici",
   "/lettura-referti": "Passo 3: il tuo referto spiegato riga per riga, in parole semplici",
-  "/medici": mediciEnabled() ? "Passo 4: videoconsulto e secondo parere" : "Passo 4, in arrivo: videoconsulto e secondo parere. Lista d'attesa",
+  "/medici": mediciEnabled() ? (videoconsultoEnabled() ? "Passo 4: videoconsulto e secondo parere" : "Passo 4: il secondo parere scritto di un medico") : "Passo 4, in arrivo: videoconsulto e secondo parere. Lista d'attesa",
   "/guide": "Che cosa misura un esame e come si legge, con le fonti",
   "/integratori": "Che cosa sono, quale esame li riguarda e che cosa chiedere al medico",
   "/referti/esempio": "Guarda un referto di esempio, inventato",
-  "/servizi/secondo-parere": "Uno specialista esamina i documenti, ne parlate in video, ricevi una sintesi scritta",
+  "/servizi/secondo-parere": "Un medico esamina i documenti e ti risponde per iscritto; ti avvisiamo per email",
   "/servizi/parla-con-un-medico": "Videoconsulto con un medico, con i documenti già letti",
   "/servizi/visita-a-domicilio": "Un medico di medicina generale a casa tua, a Brescia città",
   "/prezzi": "Quanto costa far spiegare un referto e che cosa è gratis",
@@ -146,6 +146,7 @@ export function buildSearchIndex(): SearchItem[] {
     if (href === "/punto-di-partenza" && !puntoDiPartenzaEnabled()) return;
     if (!mediciEnabled() && isDoctorPath(href)) return;
     if (!domicilioEnabled() && (DOMICILIO_PATHS as readonly string[]).includes(href)) return;
+    if (!videoconsultoEnabled() && (VIDEO_PATHS as readonly string[]).includes(href)) return;
     seen.add(href);
     pages.push({ kind: "pagina", title: label, href, context: PAGE_CONTEXT[href] ?? section, aliases: PAGE_ALIASES[href] ?? [] });
   };

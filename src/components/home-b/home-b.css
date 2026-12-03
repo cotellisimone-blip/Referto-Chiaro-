@@ -210,6 +210,9 @@ svg.hb-art{position:absolute;right:-16px;top:-16px;width:88px;height:88px;opacit
 .hb-doc-p h2{font-size:clamp(1.9rem,4.8vw,2.8rem);margin-top:.6rem}
 .hb-doc-p .hb-lead{margin-top:.55rem;color:var(--ts,var(--soft));font-size:1.02rem}
 .hb-doc-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.hb-doc-opts.hb-doc-opts-1{grid-template-columns:minmax(0,1fr)}
+.hb-doc-opts-1 .hb-doc-o figure{aspect-ratio:16/9}
+@media (min-width:700px){.hb-doc-opts-1 .hb-doc-o{flex-direction:row}.hb-doc-opts-1 .hb-doc-o figure{flex:0 0 46%;aspect-ratio:auto;min-height:220px}.hb-doc-opts-1 .hb-doc-o .hb-wi{margin-top:0}.hb-doc-opts-1 .hb-doc-o .hb-btn{width:auto;padding:0 1.4rem}}
 .hb-doc-o{display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:var(--do-bg,#fff);color:var(--do-fg,#10303b);min-width:0}
 .hb-doc-o figure{aspect-ratio:4/3;position:relative;overflow:hidden}
 .hb-doc-o figure img{width:100%;height:100%;object-fit:cover;display:block}

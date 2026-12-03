@@ -40,7 +40,7 @@ import {
   type PrestazioniState,
 } from "@/domain/prestazioni/engine";
 import { PRESTAZIONI, PRESTAZIONI_ORDER, type PrestazioneKind } from "@/domain/prestazioni/listino";
-import { PARERE_HREF, domicilioEnabled, secondoParereEnabled } from "@/lib/medici";
+import { PARERE_HREF, domicilioEnabled, secondoParereEnabled, videoconsultoEnabled } from "@/lib/medici";
 import { act, usePrestazioni } from "./store";
 import { usePatientPaths } from "./paths";
 import { formatEuro } from "@/domain/offerta";
@@ -129,7 +129,7 @@ export function PatientHome() {
         <h1 className="area-title mt-3">Le tue richieste</h1>
         <p className="area-lead">
           {/* 22/11/2026 (analisi di chiarezza, punto 33): senza domicilio non lo promettiamo. */}
-          Qui chiedi {domicilioEnabled() ? "una visita a domicilio, un videoconsulto o un secondo parere" : "un videoconsulto o un secondo parere"} e segui ogni richiesta, dalla risposta del medico al riepilogo scritto.
+          Qui chiedi {domicilioEnabled() ? "una visita a domicilio, un videoconsulto o un secondo parere" : videoconsultoEnabled() ? "un videoconsulto o un secondo parere" : "un secondo parere"} e segui ogni richiesta, dalla risposta del medico {videoconsultoEnabled() || domicilioEnabled() ? "al riepilogo scritto" : "al parere scritto"}.
         </p>
       </header>
       {paths.roles ? <DemoNotice /> : null}
@@ -142,7 +142,7 @@ export function PatientHome() {
       <section aria-labelledby="nuova-titolo">
         <h2 id="nuova-titolo" className="area-h2">Nuova richiesta</h2>
         <div className="mt-5 grid gap-4 lg:grid-cols-3 lg:gap-5">
-          {PRESTAZIONI_ORDER.filter((k) => k !== "domicilio" || domicilioEnabled()).map((k) => (
+          {PRESTAZIONI_ORDER.filter((k) => (k !== "domicilio" || domicilioEnabled()) && (k !== "video" || videoconsultoEnabled())).map((k) => (
             <PrestazioneCard key={k} s={s} kind={k} now={now} startHref={paths.start(k)} />
           ))}
         </div>
@@ -368,7 +368,7 @@ export function PatientStart({ kind }: { kind: PrestazioneKind }) {
                   <input value={cap} onChange={(e) => setCap(e.target.value)} required inputMode="numeric" autoComplete="postal-code" maxLength={6} className="field-input" />
                 </label>
               </div>
-              {error && !coverage ? (
+              {error && !coverage && videoconsultoEnabled() ? (
                 <p className="text-[1.0625rem] text-ink-soft">
                   Intanto puoi parlare con un medico in video:{" "}
                   <Link href={paths.start("video")} className="link font-bold">

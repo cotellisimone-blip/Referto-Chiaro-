@@ -5,7 +5,7 @@ import { ArrowRight, Check } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { PageLd } from "@/components/site/page-ld";
 import { ProssimoPasso } from "@/components/site/prossimo-passo";
-import { mediciEnabled } from "@/lib/medici";
+import { mediciEnabled, videoconsultoEnabled } from "@/lib/medici";
 
 /**
  * 27/11/2026 (fase 6, «livello successivo»; domanda emersa dal cliente simulato «Marco»: «perché pagare, se un'AI
@@ -82,7 +82,9 @@ export default function Page() {
           </ul>
           {medici ? (
             <p className="mt-6 max-w-3xl text-[1.0625rem] text-ink-soft">
-              E se dopo la lettura vuoi parlarne con una persona, c’è un medico in video: legge prima i documenti che scegli, e paghi solo dopo che ha confermato.
+              {videoconsultoEnabled()
+                ? "E se dopo la lettura vuoi parlarne con una persona, c’è un medico in video: legge prima i documenti che scegli, e paghi solo dopo che ha confermato."
+                : "E se dopo la lettura vuoi un’altra opinione, c’è un medico che legge i documenti che scegli e ti risponde per iscritto: paghi solo se accetta il caso."}
             </p>
           ) : null}
         </div>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Home, MapPin, Stethoscope, Video } from "lucide-react";
 import { SERVIZIO_LABEL } from "@/content/medici-prova";
 import { MEDICI, datiMancanti, inizialiMedico, nomeMedico } from "@/content/medici";
-import { domicilioEnabled } from "@/lib/medici";
+import { domicilioEnabled, videoconsultoEnabled } from "@/lib/medici";
 import "@/components/sezioni/tre-momenti.css";
 import "@/components/sezioni/sezioni.css";
 
@@ -39,7 +39,8 @@ export function MediciRete({ book = true }: { book?: boolean }) {
               </div>
             </div>
             <ul className="ds-doc-svc" aria-label="Che cosa fa">
-              {m.servizi.filter((k) => k !== "domicilio" || domicilioEnabled()).map((k) => {
+              {/* 3/12/2026: al lancio ogni medico scrive pareri; visita e video solo con i loro interruttori. */}
+              {[...m.servizi.filter((k) => (k !== "domicilio" || domicilioEnabled()) && (k !== "video" || videoconsultoEnabled())), ...(videoconsultoEnabled() || domicilioEnabled() ? [] : (["parere"] as const))].map((k) => {
                 const I = ICON[k];
                 return (
                   <li key={k}>
@@ -68,11 +69,14 @@ export function MediciRete({ book = true }: { book?: boolean }) {
     </ul>
     {/* 27/11/2026 (fase 4): un pulsante per scheda faceva pensare di scegliere quel medico, ma nella prova risponde un
         profilo dimostrativo. Ora un solo pulsante, con la regola detta chiara. */}
-    {book ? (
+    {/* 3/12/2026: senza video né domicilio non c'è niente da prenotare con un medico: il parere si chiede dalla pagina. */}
+    {book && (videoconsultoEnabled() || domicilioEnabled()) ? (
       <div className="ds-docs-book" data-testid="medici-prenota">
-        <Link href="/richiedi/videoconsulto" className="ds-doc-btn" data-track="medico-video">
-          Prenota un videoconsulto
-        </Link>
+        {videoconsultoEnabled() ? (
+          <Link href="/richiedi/videoconsulto" className="ds-doc-btn" data-track="medico-video">
+            Prenota un videoconsulto
+          </Link>
+        ) : null}
         {domicilioEnabled() ? (
           <Link href="/richiedi/domicilio" className="ds-doc-btn ds-doc-btn-2" data-track="medico-casa">
             Una visita a casa

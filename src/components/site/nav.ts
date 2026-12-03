@@ -1,4 +1,4 @@
-import { isDoctorPath, mediciEnabled } from "@/lib/medici";
+import { isDoctorPath, mediciEnabled, videoconsultoEnabled } from "@/lib/medici";
 
 /**
  * Navigazione Cura Privata: i servizi per primi (ciclo 1), poi prezzi e guide. 12/11/2026: entra la visita a domicilio;
@@ -19,7 +19,7 @@ export const PERCORSO: readonly PassoPercorso[] = [
   { n: 1, href: "/punto-di-partenza", label: "Inizia da te", short: "Inizia", desc: "Poche domande, gratis: la tua mappa", icon: "userCheck" },
   { n: 2, href: "/prevenzione", label: "Gli esami per te", short: "Esami", desc: "Gli esami da conoscere, per la tua età", icon: "heart" },
   { n: 3, href: "/lettura-referti", label: "Capisci il referto", short: "Referti", desc: "Il referto spiegato riga per riga", icon: "file" },
-  { n: 4, href: "/medici", label: "Un medico", short: "Medico", desc: "In video, o un secondo parere", icon: "stethoscope" },
+  { n: 4, href: "/medici", label: "Un medico", short: "Medico", desc: videoconsultoEnabled() ? "In video, o un secondo parere" : "Un secondo parere, per iscritto", icon: "stethoscope" },
   { n: 5, href: "/prenditi-cura-di-te", label: "Prenditi cura di te", short: "Cura di te", desc: "Sonno, alimentazione, intestino, integratori", icon: "leaf", cuore: true },
 ];
 /** Da consultare, gratis: non sono passi, ma ogni passo ci porta. */

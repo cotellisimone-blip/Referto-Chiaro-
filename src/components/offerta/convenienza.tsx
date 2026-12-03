@@ -1,3 +1,4 @@
+import { videoconsultoEnabled } from "@/lib/medici";
 import Link from "next/link";
 import { ArrowRight, Gift, Languages, MessagesSquare, Package, Scale, ShieldCheck, Timer, Users } from "lucide-react";
 import { CONFRONTO, DOMANDE_REFERTO, GARANZIA_MEDICO, GARANZIA_PRIMO_REFERTO, PARERE_TEMPI, confrontoEnabled, domandeRefertoCents, pacchettoDisplay, pacchettoEnabled, rimborsoEnabled } from "@/domain/convenienza";
@@ -17,21 +18,21 @@ export function ConvenienzaPrezzi({ medici }: { medici: boolean }) {
   const fam = PIANO_FAMIGLIA_STATO === "attivo" ? famigliaPrice() : null;
   const modi = [
     pack && { id: "pacchetto", icon: Package, title: `Pacchetto da 3 referti · ${pack.amount}`, text: pack.note, ...(isVetrina() ? { href: "/lettura-referti#avvisami", cta: "Avvisami quando parte" } : { href: "/area-personale/acquisti", cta: "Compra il pacchetto" }) },
-    fam && { id: "famiglia", icon: Users, title: `Piano Famiglia · ${fam.amount} l'anno`, text: `Per te e fino a cinque familiari: referti spiegati inclusi, diari, promemoria${medici ? `, ${fam.discount} in meno su ogni videoconsulto` : ""}. Oppure ${fam.monthPass} per un mese.`, href: "/famiglia#piano", cta: "Scopri il piano" },
-    medici && { id: "domande", icon: MessagesSquare, title: `${DOMANDE_REFERTO.name} · ${formatEuro(domandeRefertoCents())}`, text: DOMANDE_REFERTO.oneLiner, href: "/richiedi/videoconsulto?formato=breve", cta: "Prenota 15 minuti" },
+    fam && { id: "famiglia", icon: Users, title: `Piano Famiglia · ${fam.amount} l'anno`, text: `Per te e fino a cinque familiari: referti spiegati inclusi, diari, promemoria${medici && videoconsultoEnabled() ? `, ${fam.discount} in meno su ogni videoconsulto` : ""}. Oppure ${fam.monthPass} per un mese.`, href: "/famiglia#piano", cta: "Scopri il piano" },
+    medici && videoconsultoEnabled() && { id: "domande", icon: MessagesSquare, title: `${DOMANDE_REFERTO.name} · ${formatEuro(domandeRefertoCents())}`, text: DOMANDE_REFERTO.oneLiner, href: "/richiedi/videoconsulto?formato=breve", cta: "Prenota 15 minuti" },
     { id: "codice", icon: Gift, title: "Primo referto gratis con un codice", text: "Il tuo medico, la tua farmacia o la tua azienda ti hanno dato una cartolina con un codice? Scrivilo al momento di pagare.", href: "/farmacie-amiche", cta: "Come funziona" },
   ].filter(Boolean) as { id: string; icon: typeof Gift; title: string; text: string; href: string; cta: string }[];
 
   const garanzie = [
     rimborsoEnabled() && { id: "rimborso", icon: ShieldCheck, text: GARANZIA_PRIMO_REFERTO },
-    medici && { id: "medico", icon: Timer, text: GARANZIA_MEDICO },
+    medici && videoconsultoEnabled() && { id: "medico", icon: Timer, text: GARANZIA_MEDICO },
     medici && secondoParereEnabled() && { id: "parere", icon: Timer, text: PARERE_TEMPI },
   ].filter(Boolean) as { id: string; icon: typeof Gift; text: string }[];
 
   const confronto = confrontoEnabled()
     ? [
         { id: "referto", ...CONFRONTO.referto, noi: CONFRONTO.referto.noi() },
-        ...(medici ? [{ id: "video", ...CONFRONTO.video, noi: CONFRONTO.video.noi() }] : []),
+        ...(medici && videoconsultoEnabled() ? [{ id: "video", ...CONFRONTO.video, noi: CONFRONTO.video.noi() }] : []),
         ...(medici && secondoParereEnabled() ? [{ id: "parere", ...CONFRONTO.parere, noi: CONFRONTO.parere.noi() }] : []),
       ]
     : [];

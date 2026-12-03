@@ -12,7 +12,7 @@ import { ILLUSTRATIVE_PHOTOS, SHOW_ILLUSTRATIVE_PHOTOS } from "@/content/media";
 import { AREAS, CATEGORY_HINT, NOT_ROUTINE, NOT_ROUTINE_SOURCE, type AreaCategory } from "@/content/punto-di-partenza";
 import { coreService, priceDisplay, publicPricesEnabled } from "@/domain/offerta";
 import { puntoDiPartenzaEnabled } from "@/lib/feature-flags";
-import { mediciEnabled } from "@/lib/medici";
+import { mediciEnabled, videoconsultoEnabled } from "@/lib/medici";
 import { absoluteUrl, indexingEnabled, NOINDEX_DRAFT } from "@/lib/seo";
 import { PageLd } from "@/components/site/page-ld";
 import "@/components/sezioni/tre-momenti.css";
@@ -144,7 +144,7 @@ export default function PuntoDiPartenzaPage() {
               Costruiamo il tuo Punto di Partenza.
             </h2>
           </div>
-          <PuntoDiPartenzaGuide prices={prices} capisciHref={capisci.href} medicoHref={medici ? medico.href : null} />
+          <PuntoDiPartenzaGuide prices={prices} capisciHref={capisci.href} medicoHref={medici && videoconsultoEnabled() ? medico.href : null} />
         </div>
       </section>
 

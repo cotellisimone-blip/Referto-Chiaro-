@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import Link from "next/link";
 import { clsx } from "clsx";
 import { Activity, ArrowRight, BookOpenText, Compass, FileText, HeartPulse, Leaf, Pill, Search, SpellCheck, Stethoscope, X } from "lucide-react";
-import { mediciEnabled } from "@/lib/medici";
+import { mediciEnabled, videoconsultoEnabled } from "@/lib/medici";
 import { searchSite, type SearchItem, type SearchKind } from "@/lib/search-core";
 
 export const SEARCH_OPEN_EVENT = "cp-search-open";
@@ -30,7 +30,7 @@ const NO_RESULT_LINKS = [
   { href: "/punto-di-partenza", label: "1 · Inizia da te: poche domande su di te", Icon: Compass },
   { href: "/prevenzione", label: "2 · Gli esami per te", Icon: HeartPulse },
   { href: "/lettura-referti", label: "3 · Capisci il referto", Icon: FileText },
-  ...(mediciEnabled() ? [{ href: "/medici", label: "4 · Un medico, in video", Icon: Stethoscope }] : []),
+  ...(mediciEnabled() ? [{ href: "/medici", label: videoconsultoEnabled() ? "4 · Un medico, in video" : "4 · Un medico, per un secondo parere", Icon: Stethoscope }] : []),
   { href: "/prenditi-cura-di-te", label: "5 · Prenditi cura di te: sonno, alimentazione", Icon: Leaf },
 ];
 

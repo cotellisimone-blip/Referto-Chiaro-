@@ -60,7 +60,12 @@ export function videoconsultoEnabled(): boolean {
 }
 
 /** Indirizzi del videoconsulto: con il suo interruttore spento portano al secondo parere. */
-export const VIDEO_PATHS = ["/servizi/parla-con-un-medico", "/richiedi/videoconsulto", "/prova/paziente/videoconsulto"] as const;
+export const VIDEO_PATHS = ["/servizi/parla-con-un-medico", "/richiedi/videoconsulto", "/prova/paziente/videoconsulto", "/area-personale/appuntamenti"] as const;
+
+/** Un servizio con un medico è proposto? (domicilio, video e parere hanno ciascuno il suo interruttore.) */
+export function prestazioneProposta(kind: "domicilio" | "video" | "parere"): boolean {
+  return kind === "domicilio" ? domicilioEnabled() : kind === "video" ? videoconsultoEnabled() : secondoParereEnabled();
+}
 
 /** Indirizzi della visita a domicilio: con il suo interruttore spento portano alla pagina Medici. */
 export const DOMICILIO_PATHS = ["/servizi/visita-a-domicilio", "/richiedi/domicilio", "/prova/paziente/domicilio"] as const;

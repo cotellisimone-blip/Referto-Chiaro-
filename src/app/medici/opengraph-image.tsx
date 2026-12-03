@@ -1,5 +1,5 @@
 import { OG_SIZE, ogImage } from "@/lib/og";
-import { mediciEnabled } from "@/lib/medici";
+import { mediciEnabled, videoconsultoEnabled } from "@/lib/medici";
 
 export const alt = "Medici: un medico, quando serve · Cura Privata";
 export const size = OG_SIZE;
@@ -12,7 +12,7 @@ export default function OpenGraphImage() {
     eyebrow: attivo ? "3 · Medici" : "3 · Medici · In arrivo",
     title: "Un medico,",
     accent: "quando serve.",
-    lead: attivo ? "In video, a casa o per un secondo parere. Per esigenze non urgenti." : "In video, a casa o per un secondo parere. Lascia l'email: ti avvisiamo.",
+    lead: attivo ? (videoconsultoEnabled() ? "In video o per un secondo parere. Per esigenze non urgenti." : "Un secondo parere, per iscritto. Per esigenze non urgenti.") : "Un secondo parere, per iscritto. Lascia l'email: ti avvisiamo.",
     color: "#A4471F",
   });
 }

@@ -14,7 +14,7 @@ import { FAQ } from "@/content/faq";
 import { WaitlistForm } from "@/components/site/waitlist-form";
 import { TrackView } from "@/components/site/track";
 import { readFlags } from "@/lib/feature-flags";
-import { mediciEnabled } from "@/lib/medici";
+import { mediciEnabled, videoconsultoEnabled } from "@/lib/medici";
 import "@/components/sezioni/tre-momenti.css";
 import "@/components/sezioni/sezioni.css";
 import { PageLd, capisciServiceLd } from "@/components/site/page-ld";
@@ -281,7 +281,7 @@ export default function LetturaRefertiPage() {
                 <span>4</span> Un medico <StatoDomicilio attivo={attivo} dark />
               </span>
               <span id="lr-ponte" className="ds-bridge-t">
-                Dopo il referto, se serve: un medico in video o per un secondo parere.
+                {videoconsultoEnabled() ? "Dopo il referto, se serve: un medico in video o per un secondo parere." : "Dopo il referto, se serve: il secondo parere scritto di un medico."}
               </span>
             </span>
             <ArrowRight aria-hidden className="tm-ic ds-bridge-go" />

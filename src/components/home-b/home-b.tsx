@@ -4,7 +4,7 @@ import { ILLUSTRATIVE_PHOTOS, SHOW_ILLUSTRATIVE_PHOTOS } from "@/content/media";
 import { Photo } from "@/components/ui/photo";
 import { TrackView } from "@/components/site/track";
 import { WaitlistForm } from "@/components/site/waitlist-form";
-import { PARERE_HREF, domicilioEnabled, mediciEnabled, secondoParereEnabled } from "@/lib/medici";
+import { PARERE_HREF, domicilioEnabled, mediciEnabled, secondoParereEnabled, videoconsultoEnabled } from "@/lib/medici";
 import { PRICE_NOTE, firstPromoEnabled, firstRefertoCents, formatEuro, priceCents, publicPricesEnabled, serviceStart } from "@/domain/offerta";
 import { PRESTAZIONI, prestazionePrice } from "@/domain/prestazioni/listino";
 import { HomeSimboli, Ic } from "./simboli";
@@ -49,6 +49,8 @@ export function HomeB() {
   const titolare = readTitolare();
   const attivo = mediciEnabled();
   const parere = secondoParereEnabled();
+  // 3/12/2026 (Simone): niente medico in video; il passo 4 propone il secondo parere scritto.
+  const video = videoconsultoEnabled();
   const prices = publicPricesEnabled();
   const promo = firstPromoEnabled() && firstRefertoCents() < priceCents("capisci");
   const entry = formatEuro(promo ? firstRefertoCents() : priceCents("capisci"));
@@ -93,7 +95,7 @@ export function HomeB() {
                       ["k-pr", "pr", "1", "Inizia", "3–5 minuti, gratis", "#passo-1"],
                       ["k-es", "es", "2", "Esami", "Quali conoscere", "#passo-2"],
                       ["k-re", "re", "3", "Referti", "In parole semplici", "#passo-3"],
-                      ["k-me", "me", "4", "Medico", "In video", "#medico"],
+                      ["k-me", "me", "4", "Medico", video ? "In video" : "Per iscritto", "#medico"],
                       ["k-gu", "so", "5", "Cura di te", "Sonno, cibo, intestino", "#esplora"],
                     ] as const
                   ).map(([k, ic, n, b, s, href]) => (
@@ -120,7 +122,7 @@ export function HomeB() {
               <b>Gratis:</b> i passi 1, 2 e 5 e il tuo spazio.{" "}
               {prices ? (
                 <>
-                  <b>Paghi solo</b> il referto spiegato ({promo ? `il primo ${entry}, poi ${formatEuro(priceCents("capisci"))}` : entry}){attivo ? ` e il medico (${prestazionePrice("video")})` : ""}.
+                  <b>Paghi solo</b> il referto spiegato ({promo ? `il primo ${entry}, poi ${formatEuro(priceCents("capisci"))}` : entry}){attivo ? (video ? ` e il medico (${prestazionePrice("video")})` : parere ? ` e il secondo parere (${prestazionePrice("parere")})` : "") : ""}.
                 </>
               ) : (
                 <>
@@ -133,10 +135,10 @@ export function HomeB() {
                 <Ic id="me" />
               </span>
               <span>
-                <b>Un medico in video, o un secondo parere</b>
+                <b>{video ? "Un medico in video, o un secondo parere" : "Un secondo parere, per iscritto"}</b>
                 <small>
                   <i className="hb-lamp" />
-                  {attivo ? (prices ? `Da ${prestazionePrice("video")} · scegli giorno e ora` : "Scegli giorno e ora") : "In arrivo · lascia la tua email"}
+                  {!attivo ? "In arrivo · lascia la tua email" : video ? (prices ? `Da ${prestazionePrice("video")} · scegli giorno e ora` : "Scegli giorno e ora") : prices && parere ? `${prestazionePrice("parere")} · ti avvisiamo per email` : "Ti avvisiamo per email"}
                 </small>
               </span>
               <Ic id="go" className="hb-ic hb-go" />
@@ -325,15 +327,28 @@ export function HomeB() {
           <div className="hb-doc-p hb-k-me">
             <div className="hb-doc-head">
               <p className="hb-kicker">
-                <span className="hb-chip hb-doc-state">{attivo ? (domicilioEnabled() ? "Medici a Brescia" : "In video da tutta Italia") : "In arrivo"}</span>
+                <span className="hb-chip hb-doc-state">{attivo ? (domicilioEnabled() ? "Medici a Brescia" : video ? "In video da tutta Italia" : "Per iscritto, da tutta Italia") : "In arrivo"}</span>
                 <span>Passo 4 · Un medico</span>
               </p>
               <h2 id="hb-medico-titolo">
-                Un medico in video. <em>O un secondo parere.</em>
+                {video ? (
+                  <>
+                    Un medico in video. <em>O un secondo parere.</em>
+                  </>
+                ) : (
+                  <>
+                    Un secondo parere. <em>Per iscritto.</em>
+                  </>
+                )}
               </h2>
-              <p className="hb-lead">Quando vuoi parlarne con una persona. Il medico ha già davanti i tuoi esami e la tua guida.</p>
+              <p className="hb-lead">
+                {video
+                  ? "Quando vuoi parlarne con una persona. Il medico ha già davanti i tuoi esami e la tua guida."
+                  : "Quando vuoi un’altra opinione su un referto o una diagnosi. Un medico legge i tuoi documenti e ti risponde per iscritto, nel tuo spazio."}
+              </p>
             </div>
-            <div className="hb-doc-opts">
+            <div className={`hb-doc-opts${video ? "" : " hb-doc-opts-1"}`}>
+              {video ? (
               <div className="hb-doc-o">
                 <figure>
                   {SHOW_ILLUSTRATIVE_PHOTOS ? (
@@ -359,6 +374,7 @@ export function HomeB() {
                   ) : null}
                 </div>
               </div>
+              ) : null}
               <div className="hb-doc-o">
                 <figure>
                   {SHOW_ILLUSTRATIVE_PHOTOS ? (
@@ -394,9 +410,19 @@ export function HomeB() {
             <div className="hb-doc-how">
               <p className="hb-doc-how-h">{attivo ? "Come funziona" : "Come funzionerà"}</p>
               <ol className="hb-doc-steps">
-                <li>Scegli giorno e ora</li>
-                <li>Il medico legge prima i tuoi esami</li>
-                <li>Ricevi un riepilogo scritto</li>
+                {video ? (
+                  <>
+                    <li>Scegli giorno e ora</li>
+                    <li>Il medico legge prima i tuoi esami</li>
+                    <li>Ricevi un riepilogo scritto</li>
+                  </>
+                ) : (
+                  <>
+                    <li>Carichi i documenti e scrivi la domanda</li>
+                    <li>Il medico accetta e ti dice entro quando</li>
+                    <li>Ricevi il parere scritto: ti avvisiamo per email</li>
+                  </>
+                )}
               </ol>
             </div>
             {attivo ? (
