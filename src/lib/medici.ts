@@ -46,6 +46,22 @@ export function domicilioEnabled(): boolean {
   return process.env.ENABLE_DOMICILIO === "true";
 }
 
+/**
+ * 3/12/2026 (Simone: «senza medico in video, faremo solo seconda opinione per mail»): il videoconsulto con il medico
+ * generalista esce dal lancio. Il codice resta tutto, spento: ENABLE_VIDEOCONSULTO="true" (con i medici accesi) lo
+ * riaccende. Spento, i suoi indirizzi portano al secondo parere e nessun menu, prezzo o scelta lo propone.
+ * Come gli altri, è fissato alla build.
+ */
+export function videoconsultoEnabled(): boolean {
+  if (!mediciEnabled()) return false;
+  const built = process.env.NEXT_PUBLIC_ENABLE_VIDEOCONSULTO;
+  if (built === "true" || built === "false") return built === "true";
+  return process.env.ENABLE_VIDEOCONSULTO === "true";
+}
+
+/** Indirizzi del videoconsulto: con il suo interruttore spento portano al secondo parere. */
+export const VIDEO_PATHS = ["/servizi/parla-con-un-medico", "/richiedi/videoconsulto", "/prova/paziente/videoconsulto"] as const;
+
 /** Indirizzi della visita a domicilio: con il suo interruttore spento portano alla pagina Medici. */
 export const DOMICILIO_PATHS = ["/servizi/visita-a-domicilio", "/richiedi/domicilio", "/prova/paziente/domicilio"] as const;
 

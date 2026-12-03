@@ -118,7 +118,8 @@ export interface BookingRequest {
   /** Fascia chiesta dal paziente (domicilio, video). */
   requestedStart: string | null;
   doctorId: string | null;
-  proposal: { start: string; expiresAt: string; deliveryDays: number | null } | null;
+  /** Proposta del medico: una fascia (domicilio, video) o, per il secondo parere scritto, solo i tempi della risposta. */
+  proposal: { start: string | null; expiresAt: string; deliveryDays: number | null } | null;
   scheduledStart: string | null;
   deliveryDays: number | null;
   /** Prezzo registrato alla conferma: non cambia se poi cambia il listino. */
@@ -493,15 +494,16 @@ export function confirmRequest(s: PrestazioniState, id: string, now: Date): ({ o
   if (!d || d.status !== "verificato" || !d.enabled.includes(r.kind) || (r.kind === "domicilio" && r.address && !d.zones.includes(r.address.cap))) {
     return unavailable("medico-non-abilitato", "Il medico non è più disponibile per questa prestazione. Nessun addebito.");
   }
-  if (!isFree(s, r.doctorId, r.kind, r.proposal.start, r.id)) return unavailable("fascia-occupata", "Nel frattempo la fascia è stata occupata. Nessun addebito: scegli un'alternativa.");
+  if (r.proposal.start && !isFree(s, r.doctorId, r.kind, r.proposal.start, r.id)) return unavailable("fascia-occupata", "Nel frattempo la fascia è stata occupata. Nessun addebito: scegli un'alternativa.");
   if (s.demo.failNextPayment) {
     let x: BookingRequest = { ...r, payment: { ...r.payment, status: "fallito", attempts: r.payment.attempts + 1 } };
     x = log(x, now, "sistema", "Pagamento simulato non riuscito. Nessun appuntamento creato: puoi riprovare.");
     return { ok: false, error: "pagamento-fallito", state: { ...replaceRequest(s, x), demo: { ...s.demo, failNextPayment: false } } };
   }
+  // Il secondo parere scritto passa subito alla risposta dello specialista: nessun appuntamento.
   let x: BookingRequest = {
     ...r,
-    status: "confermata",
+    status: r.kind === "parere" ? "sintesi" : "confermata",
     scheduledStart: r.proposal.start,
     deliveryDays: r.proposal.deliveryDays,
     priceCents: requestPriceCents(r),
@@ -510,6 +512,7 @@ export function confirmRequest(s: PrestazioniState, id: string, now: Date): ({ o
     notice: null,
   };
   x = log(x, now, "paziente", `Confermato e pagato (simulazione): ${formatCentsPlain(x.priceCents!)}.`);
+  if (r.kind === "parere") x = log(x, now, "sistema", `Lo specialista prepara la risposta scritta entro ${x.deliveryDays} giorni lavorativi. Ti avvisiamo per email quando è pronta.`);
   return { ok: true, already: false, state: replaceRequest(s, x) };
 }
 
@@ -522,7 +525,7 @@ export function rejectProposal(s: PrestazioniState, id: string, now: Date): Done
   const r = getRequest(s, id);
   if (!r || r.status !== "proposta") return { ok: false, error: "stato-non-valido", state: s };
   let x: BookingRequest = { ...r, status: "indisponibile", proposal: null, doctorId: r.kind === "parere" ? r.doctorId : null, notice: "Hai rifiutato l'orario proposto. Scegli un'altra fascia." };
-  if (r.kind === "parere") x = { ...x, status: "ricevuta", notice: "Hai chiesto un altro orario allo specialista." };
+  if (r.kind === "parere") x = { ...x, status: "ricevuta", notice: "Hai chiesto allo specialista di rivedere i tempi della risposta." };
   x = log(x, now, "paziente", "Proposta rifiutata.");
   return { ok: true, id, state: replaceRequest(s, x) };
 }
@@ -619,17 +622,19 @@ export function doctorAct(s: PrestazioniState, doctorId: string, id: string, act
   switch (action.type) {
     case "accetta": {
       if (r.status !== "ricevuta") return fail("stato-non-valido");
-      const start = action.start ?? r.requestedStart;
-      if (!start) return fail("dati-mancanti");
+      // 3/12/2026 (Simone: «solo seconda opinione per mail»): il secondo parere è tutto per iscritto, senza video.
+      // Lo specialista accetta indicando solo i tempi della risposta; nessuna fascia da occupare.
+      const start = r.kind === "parere" ? null : (action.start ?? r.requestedStart);
+      if (r.kind !== "parere" && !start) return fail("dati-mancanti");
       if (r.kind === "parere" && !(action.deliveryDays && action.deliveryDays > 0 && action.deliveryDays <= 30)) return fail("dati-mancanti");
-      if (!isFree(s, doctorId, r.kind, start, r.id)) return fail("fascia-occupata");
+      if (start && !isFree(s, doctorId, r.kind, start, r.id)) return fail("fascia-occupata");
       x = {
         ...r,
         status: "proposta",
         proposal: { start, expiresAt: isoAt(now.getTime() + PROPOSAL_TTL_MINUTES * MINUTE), deliveryDays: r.kind === "parere" ? action.deliveryDays! : null },
         notice: null,
       };
-      x = log(x, now, "medico", r.kind === "parere" ? "Caso accettato: proposta di videoconsulto e tempi della sintesi." : start === r.requestedStart ? "Fascia accettata: in attesa della conferma." : "Proposto un altro orario.");
+      x = log(x, now, "medico", r.kind === "parere" ? "Caso accettato: tempi della risposta scritta." : start === r.requestedStart ? "Fascia accettata: in attesa della conferma." : "Proposto un altro orario.");
       break;
     }
     case "rifiuta": {
@@ -705,8 +710,9 @@ export function demoDoctorStep(s: PrestazioniState, id: string, now: Date): Done
   if (!r || !r.doctorId) return { ok: false, error: "non-assegnata", state: s };
   const act = (a: DoctorAction) => doctorAct(s, r.doctorId!, id, a, now);
   if (r.status === "ricevuta") {
+    if (r.kind === "parere") return act({ type: "accetta", deliveryDays: 5 });
     const start = r.requestedStart ?? doctorFreeSlots(s, r.doctorId, r.kind, now, r.id)[0];
-    return act({ type: "accetta", start, deliveryDays: r.kind === "parere" ? 5 : undefined });
+    return act({ type: "accetta", start });
   }
   if (r.status === "confermata") return act({ type: "avvia" });
   if (r.status === "in_corso") return act({ type: "concludi", note: r.kind === "parere" ? "" : SAMPLE_RIEPILOGO[r.kind], nextStep: "medico-di-famiglia" });
@@ -814,7 +820,7 @@ export function assignRequest(s: PrestazioniState, id: string, doctorId: string,
 /** Strumento di prova: un'altra prenotazione occupa la fascia proposta (per provare il conflitto alla conferma). */
 export function occupyProposedSlot(s: PrestazioniState, id: string): PrestazioniState {
   const r = getRequest(s, id);
-  if (!r || r.status !== "proposta" || !r.proposal || !r.doctorId) return s;
+  if (!r || r.status !== "proposta" || !r.proposal?.start || !r.doctorId) return s;
   return { ...s, blocks: [...s.blocks, { doctorId: r.doctorId, start: r.proposal.start, kind: r.kind, label: "Prenotazione arrivata nel frattempo (simulata)" }] };
 }
 
@@ -834,7 +840,7 @@ export function sweepExpired(s: PrestazioniState, now: Date): PrestazioniState {
     changed = true;
     const x: BookingRequest =
       r.kind === "parere"
-        ? { ...r, status: "ricevuta", proposal: null, notice: "La proposta è scaduta: lo specialista proporrà un nuovo orario." }
+        ? { ...r, status: "ricevuta", proposal: null, notice: "La proposta è scaduta senza conferma. Nessun addebito: lo specialista te ne invierà una nuova." }
         : { ...r, status: "indisponibile", proposal: null, doctorId: null, notice: "La proposta è scaduta senza conferma. Nessun addebito: scegli un'altra fascia." };
     return log(x, now, "sistema", "Proposta scaduta.");
   });

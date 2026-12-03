@@ -1,4 +1,4 @@
-import { domicilioEnabled, mediciEnabled } from "@/lib/medici";
+import { domicilioEnabled, mediciEnabled, videoconsultoEnabled } from "@/lib/medici";
 import { CORE_SERVICES, type CoreServiceId } from "@/domain/offerta";
 import { PRESTAZIONI, type PrestazioneKind } from "./listino";
 
@@ -40,7 +40,8 @@ const core = (id: CoreServiceId) => CORE_SERVICES.find((s) => s.id === id)!;
 /** 13/11/2026: l'offerta che si vende davvero adesso. Con i medici spenti (src/lib/medici.ts) resta solo il referto. */
 export function publicOfferItems(): OfferItem[] {
   // 22/11/2026: la visita a domicilio ha il suo interruttore, spento (src/lib/medici.ts).
-  return mediciEnabled() ? offerItems().filter((i) => i.key !== "domicilio" || domicilioEnabled()) : offerItems().filter((i) => !i.kind);
+  // 3/12/2026: anche il videoconsulto ha il suo interruttore, spento al lancio.
+  return mediciEnabled() ? offerItems().filter((i) => (i.key !== "domicilio" || domicilioEnabled()) && (i.key !== "video" || videoconsultoEnabled())) : offerItems().filter((i) => !i.kind);
 }
 
 export function offerItems(): OfferItem[] {

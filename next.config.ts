@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { CON_UN_MEDICO_HREF, DOCTOR_PATHS, DOMICILIO_PATHS, PARERE_HREF, PARERE_PATHS } from "./src/lib/medici";
+import { CON_UN_MEDICO_HREF, DOCTOR_PATHS, DOMICILIO_PATHS, PARERE_HREF, PARERE_PATHS, VIDEO_PATHS } from "./src/lib/medici";
 
 /**
  * Intestazioni di sicurezza su tutte le rotte.
@@ -53,6 +53,8 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_ENABLE_SECONDO_PARERE: process.env.ENABLE_MEDICI === "true" && process.env.ENABLE_SECONDO_PARERE === "true" ? "true" : "false",
     // 22/11/2026: la visita a domicilio ha il suo interruttore, spento per decisione di Simone (vedi src/lib/medici.ts).
     NEXT_PUBLIC_ENABLE_DOMICILIO: process.env.ENABLE_MEDICI === "true" && process.env.ENABLE_DOMICILIO === "true" ? "true" : "false",
+    // 3/12/2026: videoconsulto spento al lancio (solo secondo parere per iscritto); ENABLE_VIDEOCONSULTO=true lo riaccende.
+    NEXT_PUBLIC_ENABLE_VIDEOCONSULTO: process.env.ENABLE_MEDICI === "true" && process.env.ENABLE_VIDEOCONSULTO === "true" ? "true" : "false",
     // 22/11/2026: prodotti di esempio dello Scaffale (solo per provare la grafica); SCAFFALE_ESEMPI=false li spegne.
     NEXT_PUBLIC_SCAFFALE_ESEMPI: process.env.SCAFFALE_ESEMPI === "false" ? "false" : "true",
     NEXT_PUBLIC_VETRINA: process.env.SITE_PROFILE?.trim().toLowerCase() === "vetrina" ? "true" : "false",
@@ -98,6 +100,13 @@ const nextConfig: NextConfig = {
         ? DOMICILIO_PATHS.flatMap((p) => [
             { source: p, destination: CON_UN_MEDICO_HREF, permanent: false },
             { source: `${p}/:path*`, destination: CON_UN_MEDICO_HREF, permanent: false },
+          ])
+        : []),
+      // 3/12/2026: videoconsulto spento (interruttore ENABLE_VIDEOCONSULTO): i suoi indirizzi portano al secondo parere.
+      ...(process.env.ENABLE_MEDICI === "true" && process.env.ENABLE_VIDEOCONSULTO !== "true"
+        ? VIDEO_PATHS.flatMap((p) => [
+            { source: p, destination: PARERE_HREF, permanent: false },
+            { source: `${p}/:path*`, destination: PARERE_HREF, permanent: false },
           ])
         : []),
       { source: "/area/:path*", destination: "/area-personale/:path*", permanent: true },
