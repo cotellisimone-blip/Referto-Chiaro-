@@ -65,7 +65,7 @@ export function CategoriaBlocco({ c }: { c: CategoriaMarket }) {
           </Link>
         ) : null}
       </div>
-      <div className="min-w-0">
+      <div className="mk-trio-box">
         <ul className="mk-trio" aria-label={`${c.nome}: la scelta Cura Privata e due alternative`}>
           {prodotti.map((p) => (
             <ProdottoCard key={p.id} p={p} />

@@ -30,14 +30,16 @@ export function ProdottiScheda({ scheda, nome }: { scheda: string; nome: string 
           Se il medico o il farmacista te l&apos;ha indicato, qui trovi dove comprarlo: nella farmacia online, al suo prezzo. Prima di cominciare,
           parlane con loro, soprattutto se prendi farmaci.
         </p>
-        <ul className="mk-trio" aria-label={`${nome}: la scelta Cura Privata e due alternative`}>
-          {prodotti.map((p) => (
-            <ProdottoCard key={p.id} p={p} />
-          ))}
-        </ul>
+        <div className="mk-trio-box">
+          <ul className="mk-trio" aria-label={`${nome}: la scelta Cura Privata e due alternative`}>
+            {prodotti.map((p) => (
+              <ProdottoCard key={p.id} p={p} />
+            ))}
+          </ul>
+        </div>
         <p className="mk-foot">
           <Link href={`/market#${cat.id}`} className="inline-flex min-h-11 items-center gap-1">
-            Tutto su {nome.toLowerCase()} nel Market <ArrowRight aria-hidden className="h-4 w-4" />
+            Tutta la categoria nel Market: {nome} <ArrowRight aria-hidden className="h-4 w-4" />
           </Link>
         </p>
       </aside>
