@@ -464,3 +464,87 @@ export function categorieDellaSezione(s: SezioneMarketId): CategoriaMarket[] {
 export function categoriaDellaScheda(scheda: string): CategoriaMarket | null {
   return CATEGORIE_MARKET.find((c) => c.scheda === scheda) ?? null;
 }
+
+/**
+ * «Da dove parto?» (3/12/2026): i temi da cui si può cominciare a guardare il Market. Un tema NON è un consiglio:
+ * collega solo le categorie che hanno, tra le loro frasi autorizzate dall'Unione europea (`frasiUE`), una frase che
+ * contiene la `chiave` del tema. Nessun collegamento «a intuito»: lo verifica tests/unit/market.test.ts, nei due
+ * versi (ogni categoria collegata ha la frase; ogni categoria con la frase è collegata).
+ */
+export interface ObiettivoMarket {
+  id: string;
+  label: string;
+  /** Le parole, scritte come nella frase autorizzata, che giustificano il collegamento. */
+  chiave: string;
+  categorie: string[];
+  /** Una riga onesta su ciò che il tema NON copre, con la sezione dove guardare. */
+  nota?: { testo: string; sezione: SezioneMarketId; link: string };
+}
+
+export const OBIETTIVI_MARKET: ObiettivoMarket[] = [
+  {
+    id: "intestino",
+    label: "Intestino",
+    chiave: "funzione intestinale",
+    categorie: ["prebiotici"],
+    nota: {
+      testo: "Per probiotici, simbiotici e postbiotici l'Unione europea non ha autorizzato frasi sulla salute: li trovi spiegati, senza promesse, nella sezione sull'intestino.",
+      sezione: "intestino",
+      link: "Vai alle quattro fasi dell'intestino",
+    },
+  },
+  { id: "stanchezza", label: "Stanchezza e affaticamento", chiave: "stanchezza e dell'affaticamento", categorie: ["vitamina-b12", "acido-folico", "vitamina-c", "complesso-b", "ferro", "magnesio", "magnesio-potassio"] },
+  { id: "ossa", label: "Ossa", chiave: "ossa normali", categorie: ["vitamina-d"] },
+  { id: "muscoli", label: "Muscoli", chiave: "funzione muscolare", categorie: ["magnesio", "magnesio-potassio"] },
+  { id: "immunitario", label: "Sistema immunitario", chiave: "sistema immunitario", categorie: ["vitamina-d", "vitamina-c", "zinco"] },
+  { id: "cuore", label: "Cuore", chiave: "funzione cardiaca", categorie: ["omega-3"] },
+  { id: "sonno", label: "Sonno", chiave: "prendere sonno", categorie: ["melatonina"] },
+  { id: "pelle", label: "Pelle, capelli e unghie", chiave: "capelli, unghie e pelle", categorie: ["zinco"] },
+  { id: "gravidanza", label: "Gravidanza", chiave: "gravidanza", categorie: ["acido-folico"] },
+  { id: "globuli-rossi", label: "Globuli rossi", chiave: "globuli rossi", categorie: ["vitamina-b12", "ferro"] },
+];
+
+/** La frase autorizzata (intera, mai accorciata) che collega una categoria a un tema; null se non c'è. */
+export function fraseDelTema(o: ObiettivoMarket, c: CategoriaMarket): string | null {
+  return c.frasiUE.find((f) => f.toLowerCase().includes(o.chiave.toLowerCase())) ?? null;
+}
+
+/** Vero se l'unica riga di `frasiUE` è una nostra nota («valgono le frasi della sostanza…»), non una frase autorizzata. */
+export function soloNotaUE(c: CategoriaMarket): boolean {
+  return c.frasiUE.length === 1 && /etichetta|Valgono|La frase autorizzata|non ha autorizzato/.test(c.frasiUE[0]!);
+}
+
+/** La prima frase autorizzata della categoria, da citare per intero accanto alla scelta; null se non ce n'è una vera. */
+export function primaFraseUE(c: CategoriaMarket): string | null {
+  return c.frasiUE.length === 0 || soloNotaUE(c) ? null : c.frasiUE[0]!;
+}
+
+/** I testi nuovi del Market, qui perché il test delle frasi vietate li legga tutti (tests/unit/market.test.ts). */
+export const TESTI_MARKET = {
+  partoKicker: "Da dove parto?",
+  partoTitolo: "Parti da un tema,",
+  partoEm: "non da un prodotto.",
+  partoLead:
+    "Scegli un tema: ti mostriamo solo le categorie per cui l'Unione europea ha autorizzato una frase su quel tema, citata per intero. Non è un consiglio: se e che cosa prendere lo decidi con il medico o il farmacista.",
+  partoTemi: "I temi",
+  partoUna: "categoria ha una frase autorizzata su questo tema",
+  partoPiu: "categorie hanno una frase autorizzata su questo tema",
+  partoAvviso: "Le frasi valgono per la sostanza, se il prodotto ne contiene abbastanza: lo dice l'etichetta. Non dicono che cosa serve a te.",
+  partoTutto: "Mostra tutto",
+  partoStatoTutto: "Stai guardando tutto il Market.",
+  partoStatoFiltro: "Stai guardando solo le categorie di questo tema:",
+  filtroFine: "Stai guardando solo le categorie di un tema.",
+  filtroFineLink: "Torna ai temi per vedere tutto",
+  sezioneCategorie: "In questa sezione",
+  tornaSu: "Torna su",
+  ueTitolo: "Che cosa dice l'UE",
+  ueCondizione: "Vale per la sostanza, se il prodotto ne contiene abbastanza.",
+  confrontaTitolo: "Confronta i tre prodotti",
+  confrontaNota: "Stessa categoria, tre confezioni diverse. Il prezzo lo mostra la farmacia.",
+  colMarca: "Marca",
+  colProdotto: "Prodotto",
+  colFormato: "Forma e formato",
+  colRuolo: "Ruolo",
+  ruoloScelta: "La scelta Cura Privata",
+  ruoloAlternativa: "Alternativa",
+} as const;

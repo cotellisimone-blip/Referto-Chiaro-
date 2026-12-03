@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { CATEGORIE_MARKET, PRODOTTI_MARKET, SEZIONI_MARKET } from "@/content/market";
+import { CATEGORIE_MARKET, OBIETTIVI_MARKET, PRODOTTI_MARKET, SEZIONI_MARKET, TESTI_MARKET, categoriaMarket, fraseDelTema, primaFraseUE, soloNotaUE } from "@/content/market";
 import { prodottiDellaCategoria } from "@/content/scaffale";
 import { FORBIDDEN_PHRASES } from "@/content/guides/schema";
 
@@ -48,6 +48,50 @@ describe("il Market", () => {
     expect(testo).not.toMatch(/guarisc|cura (?:la|il|i|le)\b|depura|detox|miracol|€/);
   });
 
+  it("«Da dove parto?»: ogni tema collega solo categorie che hanno una frase autorizzata con le parole del tema, e tutte quelle che la hanno", () => {
+    expect(OBIETTIVI_MARKET.length).toBeGreaterThanOrEqual(8);
+    expect(new Set(OBIETTIVI_MARKET.map((o) => o.id)).size).toBe(OBIETTIVI_MARKET.length);
+    for (const o of OBIETTIVI_MARKET) {
+      const chiave = o.chiave.toLowerCase();
+      expect(chiave.length, o.id).toBeGreaterThan(8);
+      expect(o.categorie.length, o.id).toBeGreaterThan(0);
+      expect(new Set(o.categorie).size, o.id).toBe(o.categorie.length);
+      for (const id of o.categorie) {
+        const c = categoriaMarket(id);
+        expect(c, `${o.id} → ${id}`).not.toBeNull();
+        // La frase è una frase autorizzata vera (non una nostra nota) e contiene le parole del tema.
+        expect(soloNotaUE(c!), `${o.id} → ${id}`).toBe(false);
+        expect(c!.frasiUE.some((f) => f.toLowerCase().includes(chiave)), `${o.id} → ${id}`).toBe(true);
+        // Quella che si mostra è la frase intera, presa dai dati: mai accorciata.
+        expect(c!.frasiUE, `${o.id} → ${id}`).toContain(fraseDelTema(o, c!));
+      }
+      // Nell'altro verso: nessuna categoria con quella frase resta fuori dal tema.
+      const conLaFrase = CATEGORIE_MARKET.filter((c) => !soloNotaUE(c) && c.frasiUE.some((f) => f.toLowerCase().includes(chiave))).map((c) => c.id);
+      expect([...o.categorie].sort(), o.id).toEqual([...conLaFrase].sort());
+      if (o.nota) expect(SEZIONI_MARKET.some((s) => s.id === o.nota!.sezione), o.id).toBe(true);
+    }
+  });
+
+  it("«Che cosa dice l'UE» cita la prima frase autorizzata per intero, o niente", () => {
+    for (const c of CATEGORIE_MARKET) {
+      const f = primaFraseUE(c);
+      if (c.frasiUE.length === 0 || soloNotaUE(c)) expect(f, c.id).toBeNull();
+      else expect(f, c.id).toBe(c.frasiUE[0]);
+    }
+    expect(primaFraseUE(categoriaMarket("vitamina-d")!)).toBe("Contribuisce al normale assorbimento e utilizzo del calcio e del fosforo.");
+    expect(primaFraseUE(categoriaMarket("probiotici")!)).toBeNull();
+    expect(primaFraseUE(categoriaMarket("collagene")!)).toBeNull();
+  });
+
+  it("i testi nuovi (temi, confronto, righe dei componenti) non usano frasi vietate né parole da prescrizione", () => {
+    const dati = JSON.stringify([TESTI_MARKET, OBIETTIVI_MARKET.map((o) => [o.label, o.nota])]);
+    const componenti = ["da-dove-parto.tsx", "confronto.tsx", "prodotto.tsx", "categoria.tsx", "prodotti-scheda.tsx"].map((f) => readFileSync(path.join("src/components/market", f), "utf8"));
+    // Il nome del sito contiene «cura»: si toglie prima di cercare la parola.
+    const testo = [dati, ...componenti, readFileSync("src/app/market/page.tsx", "utf8")].join("\n").toLowerCase().replaceAll("cura privata", "");
+    expect(FORBIDDEN_PHRASES.filter((f) => testo.includes(f))).toEqual([]);
+    expect(testo.match(/\b(?:devi|dovresti|cura|curare|guarisc\w*|previen\w*|detox|depura\w*|dose|dosi|miracol\w*)\b|al giorno|€/g) ?? []).toEqual([]);
+  });
+
   it("i prodotti non compaiono mai nel report né nelle pagine dei referti", () => {
     for (const f of [...walk("src/components/report"), "src/components/area/document-workflow.tsx"]) {
       const s = readFileSync(f, "utf8");
@@ -55,5 +99,7 @@ describe("il Market", () => {
     }
     // Dal report la scheda si apre con ?da=referto e lì i prodotti non si vedono.
     expect(readFileSync("src/domain/reporting/guida-personale.ts", "utf8")).toContain("?da=referto");
+    // «Da dove parto?» lavora solo sui temi e sulle categorie: non legge mai un valore del referto.
+    expect(readFileSync("src/components/market/da-dove-parto.tsx", "utf8")).not.toMatch(/domain\/reporting|components\/report|localStorage|sessionStorage|fetch\(/);
   });
 });

@@ -1,18 +1,21 @@
-import { ExternalLink, Star } from "lucide-react";
+import { BadgeCheck, ExternalLink, Star } from "lucide-react";
 import { Jar } from "@/components/wow/jar";
-import { categoriaMarket } from "@/content/market";
+import { TESTI_MARKET, categoriaMarket, primaFraseUE } from "@/content/market";
 import { destinazione, inSelezione, type ProdottoScaffale } from "@/content/scaffale";
 
 /**
  * Un prodotto del Market (3/12/2026). La scelta Cura Privata ha la cornice d'oro e il «perché»; le alternative sono
  * più sobrie. Il collegamento passa sempre da /vai: conta il clic (solo il totale del giorno) e apre la farmacia senza
- * dire da quale pagina arrivi. Niente prezzi scritti da noi: li mostra la farmacia.
+ * dire da quale pagina arrivi. Niente prezzi scritti da noi: li mostra la farmacia. Nella scelta, una riga «Che cosa
+ * dice l'UE» cita per intero la prima frase autorizzata della categoria (se ce n'è una vera).
  */
 export function ProdottoCard({ p }: { p: ProdottoScaffale }) {
   const scelta = p.ruolo === "scelta";
   const cat = categoriaMarket(p.categoria);
   const [c, d] = cat?.colori ?? ["#F6B98E", "#A4471F"];
   const dest = destinazione(p);
+  // La frase autorizzata si cita per intero o non si cita: mai accorciata, mai riscritta.
+  const fraseUE = scelta && cat ? primaFraseUE(cat) : null;
   return (
     <li className={`mk-card${scelta ? " mk-card-scelta" : ""}`} data-prodotto={p.id} data-ruolo={p.ruolo}>
       <div className="mk-card-body">
@@ -38,6 +41,15 @@ export function ProdottoCard({ p }: { p: ProdottoScaffale }) {
           <p className="mk-perche">
             <b>Perché l&apos;abbiamo scelto</b>
             {p.perche}
+          </p>
+        ) : null}
+        {fraseUE ? (
+          <p className="mk-card-ue" data-testid="market-card-ue">
+            <b>
+              <BadgeCheck aria-hidden /> {TESTI_MARKET.ueTitolo}
+            </b>
+            <span className="mk-card-ue-q">«{fraseUE}»</span>
+            <small>{TESTI_MARKET.ueCondizione}</small>
           </p>
         ) : null}
       </div>

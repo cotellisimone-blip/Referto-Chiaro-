@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { categoriaDellaScheda } from "@/content/market";
 import { prodottiDellaCategoria } from "@/content/scaffale";
+import { Confronto } from "./confronto";
 import { ProdottoCard } from "./prodotto";
 import { SoloFuoriDalReferto } from "./solo-fuori-dal-referto";
 import "./market.css";
@@ -36,6 +37,7 @@ export function ProdottiScheda({ scheda, nome }: { scheda: string; nome: string 
               <ProdottoCard key={p.id} p={p} />
             ))}
           </ul>
+          <Confronto nome={nome} prodotti={prodotti} />
         </div>
         <p className="mk-foot">
           <Link href={`/market#${cat.id}`} className="inline-flex min-h-11 items-center gap-1">

@@ -1,22 +1,23 @@
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, BadgeCheck } from "lucide-react";
 import { Jar } from "@/components/wow/jar";
-import type { CategoriaMarket } from "@/content/market";
+import { soloNotaUE, type CategoriaMarket } from "@/content/market";
 import { prodottiDellaCategoria } from "@/content/scaffale";
 import { getIntegratore } from "@/content/integratori";
+import { Confronto } from "./confronto";
 import { ProdottoCard } from "./prodotto";
 
 /**
  * Una categoria del Market (3/12/2026): a sinistra che cos'è, le frasi autorizzate dall'Unione europea, le forme e
- * l'avvertenza che conta; a destra la scelta Cura Privata e le due alternative.
+ * l'avvertenza che conta; a destra la scelta Cura Privata e le due alternative, e sotto il confronto dei tre.
  */
 export function CategoriaBlocco({ c }: { c: CategoriaMarket }) {
   const prodotti = prodottiDellaCategoria(c.id);
   const scheda = c.scheda ? getIntegratore(c.scheda) : null;
   const nessuna = c.frasiUE.length === 0;
-  const soloNota = c.frasiUE.length === 1 && /etichetta|Valgono|La frase autorizzata|non ha autorizzato/.test(c.frasiUE[0]!);
+  const soloNota = soloNotaUE(c);
   return (
-    <article id={c.id} className="mk-cat" aria-labelledby={`${c.id}-t`} data-testid="market-categoria">
+    <article id={c.id} className="mk-cat" aria-labelledby={`${c.id}-t`} data-testid="market-categoria" data-cat={c.id}>
       <div className="mk-info">
         <div className="mk-info-top">
           <Jar c={c.colori[0]} d={c.colori[1]} size={50} />
@@ -72,6 +73,7 @@ export function CategoriaBlocco({ c }: { c: CategoriaMarket }) {
           ))}
         </ul>
         {prodotti.length > 1 ? <p className="mk-scorri">Scorri per vedere le alternative.</p> : null}
+        <Confronto nome={c.nome} prodotti={prodotti} />
       </div>
     </article>
   );

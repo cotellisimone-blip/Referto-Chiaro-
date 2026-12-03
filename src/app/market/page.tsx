@@ -1,10 +1,11 @@
 import { pageTitle } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, CalendarHeart, EyeOff, Gift, Package, ShieldCheck, Sparkles, Store } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, CalendarHeart, Compass, EyeOff, Gift, Package, ShieldCheck, Sparkles, Store } from "lucide-react";
 import { PageLd } from "@/components/site/page-ld";
 import { CategoriaBlocco } from "@/components/market/categoria";
-import { CATEGORIE_MARKET, PRODOTTI_MARKET, SEZIONI_MARKET, categorieDellaSezione } from "@/content/market";
+import { DaDoveParto, type TemaParto } from "@/components/market/da-dove-parto";
+import { CATEGORIE_MARKET, OBIETTIVI_MARKET, PRODOTTI_MARKET, SEZIONI_MARKET, TESTI_MARKET, categoriaMarket, categorieDellaSezione, fraseDelTema } from "@/content/market";
 import { AVVISO_AFFILIAZIONE, farmacistaSelezione, firmaSelezione } from "@/content/affiliazione";
 import { inSelezione } from "@/content/scaffale";
 import { annoPersonaDisplay, annoPersonaEnabled, pacchettoDisplay, pacchettoEnabled, regaloEnabled } from "@/domain/convenienza";
@@ -28,6 +29,18 @@ export const metadata: Metadata = {
 
 const NAV_EXTRA = [{ id: "regali", label: "Regali e pacchetti" }];
 
+/** I temi di «Da dove parto?», con la frase autorizzata (intera) che giustifica ogni collegamento. */
+const TEMI: TemaParto[] = OBIETTIVI_MARKET.map((o) => ({
+  id: o.id,
+  label: o.label,
+  categorie: o.categorie.flatMap((id) => {
+    const c = categoriaMarket(id);
+    const frase = c ? fraseDelTema(o, c) : null;
+    return c && frase ? [{ id: c.id, nome: c.nome, frase, colori: c.colori }] : [];
+  }),
+  nota: o.nota ? { testo: o.nota.testo, href: `#${o.nota.sezione}`, link: o.nota.link } : undefined,
+})).filter((t) => t.categorie.length > 0);
+
 export default function MarketPage() {
   const affiliati = PRODOTTI_MARKET.some((p) => inSelezione(p));
   const pac = pacchettoEnabled() ? pacchettoDisplay() : null;
@@ -37,7 +50,7 @@ export default function MarketPage() {
     <div className="mk" data-testid="market">
       <PageLd path="/market" meta={metadata} name="Il Market" />
 
-      <header className="mk-hero">
+      <header className="mk-hero" id="market-su">
         <div className="mk-wrap">
           <p className="mk-kicker">
             <Store aria-hidden /> Il Market di Cura Privata
@@ -75,6 +88,11 @@ export default function MarketPage() {
 
       <nav className="mk-nav" aria-label="Sezioni del Market">
         <ul>
+          <li>
+            <a href="#parto" className="mk-nav-parto">
+              <Compass aria-hidden className="h-4 w-4" /> {TESTI_MARKET.partoKicker}
+            </a>
+          </li>
           {SEZIONI_MARKET.map((s) => (
             <li key={s.id}>
               <a href={`#${s.id}`}>
@@ -91,6 +109,8 @@ export default function MarketPage() {
           ))}
         </ul>
       </nav>
+
+      <DaDoveParto temi={TEMI} testi={TESTI_MARKET} />
 
       {SEZIONI_MARKET.map((s) => {
         const cats = categorieDellaSezione(s.id);
@@ -109,7 +129,7 @@ export default function MarketPage() {
               {s.id === "intestino" ? (
                 <ol className="mk-fasi" aria-label="Le quattro fasi" data-testid="market-fasi">
                   {cats.map((c) => (
-                    <li key={c.id}>
+                    <li key={c.id} data-cat={c.id}>
                       <a href={`#${c.id}`}>
                         <small>{c.fase}</small>
                         <b>{c.nome}</b>
@@ -117,14 +137,37 @@ export default function MarketPage() {
                     </li>
                   ))}
                 </ol>
-              ) : null}
+              ) : (
+                <nav className="mk-sub" aria-label={`${TESTI_MARKET.sezioneCategorie}: ${s.titolo.replace(/,$/, "")} ${s.em.replace(/\.$/, "")}`} data-testid="market-sub">
+                  <p aria-hidden>{TESTI_MARKET.sezioneCategorie}</p>
+                  <ul>
+                    {cats.map((c) => (
+                      <li key={c.id} data-cat={c.id}>
+                        <a href={`#${c.id}`}>{c.nome}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              )}
               {cats.map((c) => (
                 <CategoriaBlocco key={c.id} c={c} />
               ))}
+              <p className="mk-sez-fine">
+                <a href="#market-su" data-testid="market-torna-su">
+                  <ArrowUp aria-hidden /> {TESTI_MARKET.tornaSu}
+                </a>
+              </p>
             </div>
           </section>
         );
       })}
+
+      <p className="mk-filtro-fine" data-testid="market-filtro-fine">
+        <span>{TESTI_MARKET.filtroFine}</span>{" "}
+        <a href="#parto">
+          {TESTI_MARKET.filtroFineLink} <ArrowUp aria-hidden />
+        </a>
+      </p>
 
       <section id="regali" className="mk-sez" aria-labelledby="regali-h" data-testid="market-regali">
         <div className="mk-wrap">
