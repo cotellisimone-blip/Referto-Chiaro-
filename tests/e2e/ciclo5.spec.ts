@@ -113,7 +113,9 @@ test.describe("ciclo 5 · colpo d'occhio e percorso", () => {
     // 19/11/2026: nel report entra la guida personale (decisione di Simone). Su telefono è una scheda chiusa, circa 0,7
     // schermate (aperta erano quasi 2): il limite passa da 6,5 a 7.
     // 3/12/2026: sotto il report entra «Quando rifai questo esame?» (tre pulsanti, circa 0,4 schermate): il limite passa da 7 a 7,5.
-    expect(screens).toBeLessThan(7.5);
+    // 5/12/2026 (venti punti 13, 14, 16): accanto al report entrano «I prossimi tre passi» (finché non sono fatti),
+    // «Aggiungi alla schermata Home» e «Dicci com'è andata»: circa 0,45 schermate. Il limite passa da 7,5 a 8,1.
+    expect(screens).toBeLessThan(8.1);
     const guida = page.getByTestId("guida-personale");
     await expect(guida.getByRole("button", { name: /Apri la guida/ })).toHaveAttribute("aria-expanded", "false");
     await expect(guida.locator(".gp-row").first()).toBeHidden();
