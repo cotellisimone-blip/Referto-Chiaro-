@@ -95,7 +95,7 @@ export function reminderEmail(to: string, areaUrl: string, whenText: string): Em
  * 3/12/2026 (punti B4 e B5, Simone: «sì consenso»): email di relazione, SOLO a chi ha dato il consenso «Novità via
  * email» e mai con dati sanitari. Ogni email ha il link per smettere di riceverle (Impostazioni).
  */
-export type EmailRelazione = "serie-7" | "serie-30" | "diari-settimana";
+export type EmailRelazione = "serie-7" | "serie-30" | "diari-settimana" | "a-meta" | "recensione" | "stagione";
 
 const RELAZIONE: Record<EmailRelazione, { subject: string; title: string; body: string; cta: string; path: string }> = {
   "serie-7": {
@@ -119,10 +119,39 @@ const RELAZIONE: Record<EmailRelazione, { subject: string; title: string; body: 
     cta: "Apri i diari",
     path: "/area-personale/diari",
   },
+  // 5/12/2026 (punto 11 dei «20 punti»): chi ha controllato i valori ma non ha finito. Nessun dato sanitario.
+  "a-meta": {
+    subject: "Il tuo referto ti aspetta — Cura Privata",
+    title: "Manca solo un passo",
+    body: "Hai già controllato i valori del tuo referto: manca solo l'ultimo passo per ricevere la spiegazione. Il documento resta nel tuo spazio, protetto, finché non decidi tu.",
+    cta: "Riprendi da dove eri",
+    path: "/area-personale",
+  },
+  // 5/12/2026 (punto 16): una recensione vera, tre giorni dopo il primo report.
+  recensione: {
+    subject: "Ti è stato utile? Due righe per chi viene dopo di te — Cura Privata",
+    title: "Com'è andata?",
+    body: "Qualche giorno fa hai ricevuto la spiegazione del tuo referto. Ci dici com'è andata? Bastano un voto e due righe. Pubblichiamo solo il tuo nome di battesimo, e solo se ce lo permetti.",
+    cta: "Lascia la tua opinione",
+    path: "/area-personale/recensione",
+  },
+  // 5/12/2026 (punto 17): il tema del mese (src/content/stagioni.ts); titolo e testo arrivano dal tema.
+  stagione: {
+    subject: "Il tema del mese — Cura Privata",
+    title: "Questo mese",
+    body: "",
+    cta: "Leggi il tema del mese",
+    path: "/#questo-mese",
+  },
 };
 
-export function relazioneEmail(to: string, kind: EmailRelazione, baseUrl: (p: string) => string): EmailMessage {
-  const t = RELAZIONE[kind];
+export function relazioneEmail(
+  to: string,
+  kind: EmailRelazione,
+  baseUrl: (p: string) => string,
+  over: Partial<{ subject: string; title: string; body: string; cta: string; path: string }> = {},
+): EmailMessage {
+  const t = { ...RELAZIONE[kind], ...over };
   const href = baseUrl(t.path);
   const stop = baseUrl("/area-personale/impostazioni");
   return {

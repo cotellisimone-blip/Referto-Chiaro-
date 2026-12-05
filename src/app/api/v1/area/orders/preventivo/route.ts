@@ -3,6 +3,7 @@ import { json } from "@/lib/api";
 import { quoteCapisci } from "@/domain/orders/repository";
 import { formatEuro, priceCents, priceLabel, publicPricesEnabled } from "@/domain/offerta";
 import { mediciEnabled } from "@/lib/medici";
+import { fraseMetodi } from "@/lib/payments/metodi";
 import { domandeRefertoCents, GARANZIA_PRIMO_REFERTO, pacchettoDisplay, pacchettoEnabled, rimborsoEnabled } from "@/domain/convenienza";
 
 /** Prezzo di «Capisci il tuo referto» per l'utente collegato: primo referto in promozione o prezzo standard. */
@@ -20,5 +21,7 @@ export async function GET(req: Request) {
     medico: publicPricesEnabled() && mediciEnabled() ? priceLabel("parla-con-un-medico") : null,
     parere: publicPricesEnabled() && mediciEnabled() ? priceLabel("secondo-parere") : null,
     breve: publicPricesEnabled() && mediciEnabled() ? formatEuro(domandeRefertoCents()) : null,
+    // 5/12/2026 (punto 8): i metodi di pagamento accesi su Stripe, scritti sotto il pulsante.
+    metodi: fraseMetodi(),
   });
 }

@@ -4,7 +4,7 @@ export interface EmailMessage {
   text: string;
   html: string;
   /** Etichetta interna per i log (mai il contenuto). */
-  tag: "magic-link" | "order-paid" | "report-ready" | "opinion-ready" | "reminder" | "serie-7" | "serie-30" | "diari-settimana";
+  tag: "magic-link" | "order-paid" | "report-ready" | "opinion-ready" | "reminder" | "serie-7" | "serie-30" | "diari-settimana" | "a-meta" | "recensione" | "stagione";
 }
 
 export interface EmailProvider {

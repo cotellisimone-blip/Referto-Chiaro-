@@ -16,6 +16,7 @@ const NAV = [
   ["/admin/medici", "Medici"],
   ["/admin/casi", "Casi"],
   ["/admin/ordini", "Ordini"],
+  ["/admin/recensioni", "Recensioni"],
   ["/admin/registro", "Registro"],
   ["/admin/configurazione", "Configurazione"],
 ] as const;
@@ -382,6 +383,44 @@ export function AdminConfig() {
           </dl>
         </>
       ) : null}
+    </Frame>
+  );
+}
+
+/** 5/12/2026 (punto 16): le recensioni si pubblicano solo con il permesso della persona e dopo la lettura dell'admin. */
+export function AdminReviews() {
+  const { data, error, reload } = useLoad<{ recensioni: { id: string; stelle: number; testo: string; nome: string | null; pubblicabile: boolean; approvata: boolean; data: string }[] }>("/api/v1/admin/recensioni");
+  const [msg, setMsg] = useState<string | null>(null);
+  const set = async (id: string, approva: boolean) => {
+    try {
+      await api("/api/v1/admin/recensioni", { method: "POST", body: { id, approva } });
+      setMsg(null);
+      reload();
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Errore imprevisto.");
+    }
+  };
+  return (
+    <Frame title="Recensioni" lead="Vanno in pubblico solo quelle con il permesso della persona e dopo la tua lettura. Controlla che non contengano dati sanitari, nomi di altre persone o promesse di cura." error={error ?? msg}>
+      <Table
+        label="Recensioni"
+        head={["Voto", "Testo", "Nome", "Permesso", "Stato", "Data", "Azioni"]}
+        rows={(data?.recensioni ?? []).map((r) => [
+          `${r.stelle}/5`,
+          r.testo,
+          r.nome ?? "—",
+          r.pubblicabile ? "Sì" : "No",
+          r.approvata ? "Pubblicata" : "Da leggere",
+          formatDateTime(r.data),
+          r.pubblicabile ? (
+            <button key="a" type="button" className="btn btn-secondary btn-sm" onClick={() => set(r.id, !r.approvata)}>
+              {r.approvata ? "Togli dal sito" : "Pubblica"}
+            </button>
+          ) : (
+            "—"
+          ),
+        ])}
+      />
     </Frame>
   );
 }

@@ -13,6 +13,8 @@ import { ExplanationView } from "@/components/report/explanation-view";
 import { Stepper } from "@/components/report/stepper";
 import { INFORMATIVE_NOTE, coreService } from "@/domain/offerta";
 import { ProssimoControllo } from "./prossimo-controllo";
+import { AnteprimaGratis } from "./anteprima-gratis";
+import type { Anteprima } from "@/domain/reporting/anteprima";
 import { ANNO_PERSONA_REFERTI, annoPersonaDisplay, annoPersonaEnabled } from "@/domain/convenienza";
 import { api, formatDate } from "./api";
 import { StatusChip } from "./status-chip";
@@ -74,6 +76,7 @@ interface Quote {
   pacchetto?: { amount: string; each: string; note: string; label: string } | null;
   garanzia?: string | null;
   breve?: string | null;
+  metodi?: string | null;
 }
 
 /**
@@ -182,6 +185,13 @@ export function DocumentWorkflow({ documentId, paidNote = "none" }: { documentId
 
   // Prezzo personale di «Capisci» (primo referto o standard), calcolato dal server.
   const docStatus = doc?.status;
+  // 5/12/2026 (punto 7): l'anteprima gratuita dei valori confermati, prima di pagare.
+  const [anteprima, setAnteprima] = useState<Anteprima | null>(null);
+  const verifiedAt = doc?.verification?.verifiedAt;
+  useEffect(() => {
+    if (docStatus !== "verified" || !verifiedAt) return;
+    api<Anteprima>(`/api/v1/area/documents/${documentId}/anteprima`).then(setAnteprima).catch(() => setAnteprima(null));
+  }, [docStatus, verifiedAt, documentId]);
   useEffect(() => {
     if (!docStatus || !["verified", "ready"].includes(docStatus) || quote) return;
     api<Quote>("/api/v1/area/orders/preventivo").then(setQuote).catch(() => setQuote(null));
@@ -414,6 +424,7 @@ export function DocumentWorkflow({ documentId, paidNote = "none" }: { documentId
           <h1 id="step-titolo" ref={headingRef} tabIndex={-1} className="area-title max-w-2xl outline-none">
             Rendi chiaro il tuo referto.
           </h1>
+          {anteprima && anteprima.voci.length ? <AnteprimaGratis anteprima={anteprima} /> : null}
           <div className="mt-5 grid gap-6 sm:mt-8 lg:grid-cols-[minmax(0,42rem)_minmax(0,1fr)] lg:items-start lg:gap-10">
             {/* Prezzo e comando per primi: su telefono stanno nella prima schermata. Il dettaglio di che cosa si riceve viene dopo. */}
             <div className="form-card form-card-accent" data-testid="capisci-offerta">
@@ -432,6 +443,11 @@ export function DocumentWorkflow({ documentId, paidNote = "none" }: { documentId
                 {quote && quote.amountCents === 0 ? "Incluso: non paghi nulla." : "Versione di prova: nessun addebito reale."}
                 {quote?.via === "primo" ? ` Dal secondo referto ${quote.standard}.` : ""}
               </p>
+              {quote?.metodi && quote.amountCents !== 0 ? (
+                <p className="mt-1 text-center text-base text-muted" data-testid="metodi-pagamento">
+                  {quote.metodi}
+                </p>
+              ) : null}
               {quote ? <CapisciVia quote={quote} /> : null}
               {quote && (quote.via === "primo" || quote.via === "partner" || quote.partnerError) ? (
                 <PartnerCodeField

@@ -20,18 +20,8 @@ import { PercorsoSezioni } from "@/components/sezioni/parts";
 import "@/components/sezioni/tre-momenti.css";
 import "@/components/sezioni/sezioni.css";
 
-/** Prima frase di un paragrafo, per il riquadro «In breve» (stesso testo già validato, nessuna parola nuova). */
-
-export function firstSentence(p: string) {
-  const m = p.match(/^(.+?[.!?])(\s|$)/);
-  const first = m ? m[1] : p;
-  if (first.length <= 130) return first;
-  // Frase lunga: ci si ferma alla prima pausa forte (due punti o punto e virgola), senza aggiungere parole.
-  const cut = first.search(/[:;]/);
-  if (cut > 30 && cut <= 130) return `${first.slice(0, cut)}.`;
-  // Mai una frase tagliata a metà: piuttosto la frase intera. Le righe lunghe hanno un testo dedicato in in-breve.ts.
-  return first;
-}
+export { firstSentence } from "@/lib/prima-frase";
+import { firstSentence } from "@/lib/prima-frase";
 
 /** Modello di pagina di una guida: stesse sezioni per tutte, così la lettura è prevedibile. */
 export function GuideArticle({ guide }: { guide: Guide }) {
