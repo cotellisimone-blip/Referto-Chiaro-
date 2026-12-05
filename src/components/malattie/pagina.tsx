@@ -1,3 +1,4 @@
+import type React from "react";
 import Link from "next/link";
 import { IndiceAgganciato } from "@/components/malattie/indice-agganciato";
 import { HomeSimboli, Ic } from "@/components/home-b/simboli";
@@ -25,7 +26,7 @@ export const dataIt = (iso: string) => {
 
 const termine = (slug: string) => GLOSSARY.find((e) => e.slug === slug)?.term ?? slug;
 
-export function MalattiaPagina({ m }: { m: Malattia }) {
+export function MalattiaPagina({ m, extra }: { m: Malattia; extra?: React.ReactNode }) {
   const diario = m.diario ? getDiario(m.diario.slug) : null;
   const esamiTool = m.esami.length ? `/strumenti/domande-per-il-medico?esami=${m.esami.map((e) => e.guida).join(",")}` : "/strumenti/domande-per-il-medico";
   const indice = [
@@ -150,6 +151,8 @@ export function MalattiaPagina({ m }: { m: Malattia }) {
           </div>
         </div>
       </section>
+
+      {extra}
 
       {m.inNumeri ? (
         <section className="ht-sec ml-sec" id="in-numeri" aria-labelledby="in-numeri-t">

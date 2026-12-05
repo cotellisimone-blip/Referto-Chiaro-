@@ -10,7 +10,7 @@ import "./temi.css";
  * tessera), nelle due luci. Sono informazioni generali: niente consigli su misura, niente dosi, niente diagnosi.
  * I testi sulla salute sono bozze da far rivedere al medico, e lo dicono.
  */
-export type TemaTono = "es" | "mi" | "al" | "sc" | "vi" | "sh" | "in" | "gu";
+export type TemaTono = "es" | "mi" | "al" | "sc" | "vi" | "sh" | "in" | "gu" | "mo" | "st";
 
 export interface TemaVoce {
   titolo: string;

@@ -73,13 +73,32 @@ export interface DatiRespiro {
   spray: number | null;
 }
 
+/** 5/12/2026 («60 miglioramenti» 1.9): diario dell'intestino. Il tipo della scala di Bristol (1–7), gonfiore e dolore. */
+export interface DatiIntestino {
+  bristol: number;
+  gonfiore: boolean;
+  dolore: boolean;
+}
+
+/** La scala delle feci di Bristol, descritta in parole semplici (non giudica: la legge il medico). */
+export const BRISTOL: Record<number, string> = {
+  1: "Palline dure, separate",
+  2: "A salsiccia, grumosa",
+  3: "A salsiccia, con crepe",
+  4: "Liscia e morbida",
+  5: "Pezzi morbidi, bordi netti",
+  6: "Pezzi molli, bordi sfrangiati",
+  7: "Liquida",
+};
+
 export type VoceDiario =
   | { id: string; profileId: string | null; diario: "pressione"; at: string; dati: DatiPressione; note: string | null; createdAt: string }
   | { id: string; profileId: string | null; diario: "glicemia"; at: string; dati: DatiGlicemia; note: string | null; createdAt: string }
   | { id: string; profileId: string | null; diario: "cefalea"; at: string; dati: DatiCefalea; note: string | null; createdAt: string }
   | { id: string; profileId: string | null; diario: "sonno"; at: string; dati: DatiSonno; note: string | null; createdAt: string }
   | { id: string; profileId: string | null; diario: "peso"; at: string; dati: DatiPeso; note: string | null; createdAt: string }
-  | { id: string; profileId: string | null; diario: "respiro"; at: string; dati: DatiRespiro; note: string | null; createdAt: string };
+  | { id: string; profileId: string | null; diario: "respiro"; at: string; dati: DatiRespiro; note: string | null; createdAt: string }
+  | { id: string; profileId: string | null; diario: "intestino"; at: string; dati: DatiIntestino; note: string | null; createdAt: string };
 
 /** «2026-11-21T07:32»: data e ora locali di chi misura (il mattino resta mattino anche in viaggio). */
 export const AT_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
@@ -206,6 +225,19 @@ export const VoceInputSchema = z.discriminatedUnion("diario", [
         .strict(),
     })
     .strict(),
+  z
+    .object({
+      diario: z.literal("intestino"),
+      ...base,
+      dati: z
+        .object({
+          bristol: z.number().int().min(1, "Scegli un tipo da 1 a 7.").max(7, "Scegli un tipo da 1 a 7."),
+          gonfiore: z.boolean().optional(),
+          dolore: z.boolean().optional(),
+        })
+        .strict(),
+    })
+    .strict(),
 ]);
 export type VoceInput = z.infer<typeof VoceInputSchema>;
 
@@ -234,6 +266,7 @@ export function normalizza(input: VoceInput): NuovaVoce {
       },
     };
   if (input.diario === "peso") return { diario: "peso", at: input.at, profileId, note, dati: { kg: Math.round(input.dati.kg * 10) / 10 } };
+  if (input.diario === "intestino") return { diario: "intestino", at: input.at, profileId, note, dati: { bristol: input.dati.bristol, gonfiore: input.dati.gonfiore ?? false, dolore: input.dati.dolore ?? false } };
   if (input.diario === "respiro") return { diario: "respiro", at: input.at, profileId, note, dati: { pef: input.dati.pef, momento: input.dati.momento, spray: input.dati.spray ?? null } };
   const d = input.dati;
   const dati: DatiCefalea =
@@ -637,6 +670,39 @@ export function riepilogoRespiro(all: VoceDiario[], giorni = 14, oggi = nowAt().
   };
 }
 
+export interface RiepilogoIntestino {
+  dal: string | null;
+  al: string | null;
+  /** Evacuazioni scritte nel periodo. */
+  volte: number;
+  giorni: number;
+  /** Media al giorno, sui giorni compilati (un decimale). */
+  alGiorno: number | null;
+  /** Quante volte per gruppo della scala: 1–2, 3–5, 6–7. */
+  perGruppo: { duri: number; medi: number; molli: number };
+  giorniGonfiore: number;
+  giorniDolore: number;
+}
+
+export function riepilogoIntestino(all: VoceDiario[], giorni = 14, oggi = nowAt().slice(0, 10)): RiepilogoIntestino {
+  const xs = ordina(periodo(all.filter((x): x is Voce<"intestino"> => x.diario === "intestino"), giorni, oggi));
+  const gg = new Set(xs.map((x) => dayOf(x.at))).size;
+  return {
+    dal: xs[0] ? dayOf(xs[0].at) : null,
+    al: xs.length ? dayOf(xs[xs.length - 1].at) : null,
+    volte: xs.length,
+    giorni: gg,
+    alGiorno: gg ? Math.round((xs.length / gg) * 10) / 10 : null,
+    perGruppo: {
+      duri: xs.filter((x) => x.dati.bristol <= 2).length,
+      medi: xs.filter((x) => x.dati.bristol >= 3 && x.dati.bristol <= 5).length,
+      molli: xs.filter((x) => x.dati.bristol >= 6).length,
+    },
+    giorniGonfiore: new Set(xs.filter((x) => x.dati.gonfiore).map((x) => dayOf(x.at))).size,
+    giorniDolore: new Set(xs.filter((x) => x.dati.dolore).map((x) => dayOf(x.at))).size,
+  };
+}
+
 /** La voce in una riga, per gli elenchi e il foglio: «128/82 · 66 battiti», «104 mg/dL · a digiuno», «Forte · 4 ore». */
 export function rigaVoce(v: VoceDiario): string {
   if (v.diario === "pressione") return `${v.dati.sys}/${v.dati.dia}${v.dati.bpm ? ` · ${v.dati.bpm} battiti` : ""}`;
@@ -650,6 +716,12 @@ export function rigaVoce(v: VoceDiario): string {
     return p.join(" · ");
   }
   if (v.diario === "peso") return kgTesto(v.dati.kg);
+  if (v.diario === "intestino") {
+    const p = [`Tipo ${v.dati.bristol} · ${BRISTOL[v.dati.bristol]!.toLowerCase()}`];
+    if (v.dati.gonfiore) p.push("gonfiore");
+    if (v.dati.dolore) p.push("dolore alla pancia");
+    return p.join(" · ");
+  }
   if (v.diario === "respiro") {
     const p = [`${v.dati.pef} L/min`, MOMENTI_RESPIRO[v.dati.momento].toLowerCase()];
     if (v.dati.spray) p.push(`spray al bisogno ${v.dati.spray} ${v.dati.spray === 1 ? "volta" : "volte"}`);

@@ -82,7 +82,7 @@
 .ss-u{font-weight:700;font-size:.9375rem}
 .ss-sez{padding-block:1.5rem}
 .ss-sez h2{margin:0 0 .4rem}
-.ss-sez > .ht-wrap > p{max-width:46rem;line-height:1.6}
+.ss-sez .ht-sec-h > p{max-width:46rem;line-height:1.6}
 .ss-menu{list-style:none;margin:0;padding:0;display:grid;gap:.4rem;max-width:52rem}
 .ss-menu li{display:grid;grid-template-columns:6.5rem 1fr;gap:.6rem;padding:.55rem .8rem;border-radius:12px;border:1px solid var(--color-line);line-height:1.45}
 .ss-menu b{color:var(--color-teal-deep)}
@@ -94,3 +94,4 @@
 .ss-faq dd{margin:.25rem 0 0;line-height:1.6;color:var(--color-ink-soft)}
 .ss-medico{max-width:52rem;padding:1rem 1.1rem;border-radius:18px;border:1.5px solid color-mix(in srgb,var(--color-warn) 40%,transparent);background:color-mix(in srgb,var(--color-warn) 8%,transparent)}
 .ss-medico ul{margin:.5rem 0 0;padding-left:1.2rem;display:grid;gap:.35rem;line-height:1.55}
+.ss-altre{margin-top:.6rem;max-width:52rem}.ss-altre summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}

@@ -566,7 +566,7 @@ export function HomeB() {
                   <Link href="/prevenzione/intestino-e-microbiota#fibre">Quante fibre al giorno</Link>
                 </li>
                 <li>
-                  <Link href="/prevenzione/intestino-e-microbiota#medico">Quando andare dal medico</Link>
+                  <Link href="/prevenzione/intestino-e-microbiota#segnali">Quando andare dal medico</Link>
                 </li>
               </ul>
               <Link href="/diari/intestino" className="hb-inizia">
@@ -599,13 +599,13 @@ export function HomeB() {
               <TesseraPersonale tipo="peso" />
               <ul className="hb-tl" aria-label="Da leggere">
                 <li>
-                  <Link href="/prevenzione/alimentazione#proteine">Quante proteine ti servono</Link>
+                  <Link href="/prevenzione/alimentazione#calcola-proteine">Quante proteine ti servono</Link>
                 </li>
                 <li>
                   <Link href="/prevenzione/alimentazione#girovita">Girovita e BMI</Link>
                 </li>
               </ul>
-              <Link href="/prevenzione/alimentazione#proteine" className="hb-inizia">
+              <Link href="/prevenzione/alimentazione#calcola-proteine" className="hb-inizia">
                 Calcola le tue proteine <ArrowRight aria-hidden />
               </Link>
             </div>

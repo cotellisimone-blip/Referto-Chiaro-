@@ -632,3 +632,10 @@ ALTER TABLE reviews ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS reviews_owner ON reviews;
 CREATE POLICY reviews_owner ON reviews USING (user_id = NULLIF(current_setting('app.user_id', true), '')::uuid) WITH CHECK (user_id = NULLIF(current_setting('app.user_id', true), '')::uuid);
 INSERT INTO schema_migrations(version) VALUES (14) ON CONFLICT DO NOTHING;
+
+-- ---------------------------------------------------------------------------
+-- Schema v15 (5/12/2026): il diario dell'intestino (scala di Bristol). Il vincolo si ricrea, come nella v12.
+-- ---------------------------------------------------------------------------
+ALTER TABLE diary_entries DROP CONSTRAINT IF EXISTS diary_entries_diary_check;
+ALTER TABLE diary_entries ADD CONSTRAINT diary_entries_diary_check CHECK (diary IN ('pressione', 'glicemia', 'cefalea', 'sonno', 'peso', 'respiro', 'intestino'));
+INSERT INTO schema_migrations(version) VALUES (15) ON CONFLICT DO NOTHING;

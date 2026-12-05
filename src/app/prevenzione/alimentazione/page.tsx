@@ -1,6 +1,30 @@
 import type { Metadata } from "next";
 import { TemaPage, type TemaSezione } from "@/components/temi/tema";
 import { PageLd } from "@/components/site/page-ld";
+import "@/components/strumenti-salute/strumenti.css";
+import { CalcolaProteine } from "@/components/strumenti-salute/proteine";
+import { GirovitaBmi } from "@/components/strumenti-salute/girovita";
+import { FaqVisibili, SezioneStrumento } from "@/components/strumenti-salute/sezione";
+import { MENU_STAGIONE, menuDiStagione } from "@/content/benessere";
+
+const GIORNI = ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"];
+
+/** Le porzioni «con la mano» (5/12/2026, punto 1.14): un modo pratico, senza bilancia, per un piatto vario. */
+const MANO = [
+  { t: "Il pugno chiuso", d: "Una porzione di pasta, riso o cereali cotti. Meglio se integrali." },
+  { t: "Il palmo della mano", d: "Una porzione di carne o pesce: spessore e grandezza del palmo, senza le dita." },
+  { t: "Due mani aperte", d: "Verdura, cruda o cotta: è la parte del piatto che può essere più grande." },
+  { t: "Il pollice", d: "Un cucchiaio di olio extravergine o una porzione di formaggio stagionato." },
+  { t: "Una manciata", d: "Frutta secca: quella che sta nel palmo chiuso, senza sale." },
+  { t: "Mezzo piatto di verdura", d: "Il «piatto sano»: metà verdura e frutta, un quarto cereali integrali, un quarto proteine (legumi, pesce, uova, carne)." },
+];
+
+const FAQ = [
+  { q: "Il BMI basta per capire se il peso va bene?", a: "No. È un numero semplice, ma non distingue muscoli e grasso e non dice dove si trova il grasso. Il girovita aggiunge un'informazione importante. Il quadro completo lo fa il medico." },
+  { q: "Quante proteine servono a un adulto?", a: "Per un adulto sano circa 0,9 grammi per chilo di peso al giorno; dai 60 anni in su le indicazioni salgono a circa 1,1. Con una malattia dei reni o una dieta prescritta valgono le indicazioni del medico." },
+  { q: "Come si misura il girovita?", a: "In piedi, con un metro da sarta, a metà tra l'ultima costola e la cresta dell'anca (di solito poco sopra l'ombelico), dopo aver espirato normalmente." },
+  { q: "Servono gli integratori di proteine?", a: "Di solito no: il cibo ne porta abbastanza. Per anziani che mangiano poco, o per chi si allena molto, se ne può parlare con il medico o con un dietista." },
+];
 
 export const metadata: Metadata = {
   title: "Alimentazione, peso e forma",
@@ -32,7 +56,7 @@ const SEZIONI: TemaSezione[] = [
     titolo: "Prima di cominciare una dieta",
     testo: "Se una dieta toglie interi gruppi di alimenti, o promette molti chili in poche settimane, è meglio parlarne prima con il medico o con un dietista.",
     voci: [
-      { titolo: "Peso e girovita", tag: "In preparazione", testo: "Che cosa dicono l’indice di massa corporea e la circonferenza della vita, e i loro limiti." },
+      { titolo: "Peso e girovita", testo: "Che cosa dicono l’indice di massa corporea e la circonferenza della vita, e i loro limiti. Calcolali qui sotto.", href: "#girovita", go: "Calcola" },
       { titolo: "Le diete più note, in breve", tag: "In preparazione", testo: "Mediterranea, chetogenica, digiuno intermittente: che cosa sappiamo, e che cosa no." },
       { titolo: "Senza glutine, senza lattosio", testo: "Toglierli ha senso quando lo indica il medico. Per la celiachia, gli esami si fanno prima di togliere il glutine.", href: "/guide/esami-per-la-celiachia" },
     ],
@@ -75,7 +99,7 @@ const SEZIONI: TemaSezione[] = [
 export default function AlimentazionePage() {
   return (
     <>
-      <PageLd path="/prevenzione/alimentazione" meta={metadata} name="Alimentazione" trail={[{ name: "Prevenzione", path: "/prevenzione" }]} />
+      <PageLd path="/prevenzione/alimentazione" meta={metadata} name="Alimentazione" trail={[{ name: "Prevenzione", path: "/prevenzione" }]} faq={FAQ} />
       <TemaPage
         tono="al"
         icona="al"
@@ -85,12 +109,60 @@ export default function AlimentazionePage() {
         em="senza mode."
         lead="Diete, proteine e aminoacidi, recupero dopo lo sport: stiamo preparando le schede, scritte sulle linee guida pubbliche e riviste da un medico. Qui trovi già le basi."
         sezioni={SEZIONI}
+        dopo={<Strumenti />}
         azioni={[
           { href: "/lettura-referti#guida-personale", label: "La tua guida personale", primary: true },
           { href: "/integratori", label: "Integratori, spiegati" },
           { href: "/guide", label: "Le guide agli esami" },
         ]}
       />
+    </>
+  );
+}
+
+function Strumenti() {
+  const ora = menuDiStagione();
+  return (
+    <>
+      <SezioneStrumento id="calcola-proteine" kicker="Strumento gratis" titolo="Quante proteine ti servono?" testo="Scrivi peso ed età: ti diciamo i grammi al giorno indicati per un adulto sano, e a che cosa corrispondono nel piatto.">
+        <CalcolaProteine />
+      </SezioneStrumento>
+      <SezioneStrumento id="girovita" kicker="Strumento gratis" titolo="Girovita e indice di massa corporea" testo="Due numeri che il medico guarda insieme. Scrivi le tue misure: restano su questo telefono.">
+        <GirovitaBmi />
+      </SezioneStrumento>
+      <SezioneStrumento id="piatto" kicker="Senza bilancia" titolo="Le porzioni con la mano" testo="La mano cresce con te: è un metro comodo per fare un piatto vario, senza pesare niente.">
+        <ul className="ss-mano">
+          {MANO.map((m) => (
+            <li key={m.t}>
+              <b>{m.t}.</b> {m.d}
+            </li>
+          ))}
+        </ul>
+      </SezioneStrumento>
+      <SezioneStrumento id="menu" kicker={`Una settimana di ${ora.nome.toLowerCase()}`} titolo="Idee per la settimana, con la verdura di stagione" testo="Pranzo e cena, solo idee: non è una dieta. Con una condizione seguita dal medico contano le sue indicazioni.">
+        <ol className="ss-menu">
+          {ora.giorni.map((g, i) => (
+            <li key={g}>
+              <b>{GIORNI[i]}</b> <span>{g}</span>
+            </li>
+          ))}
+        </ol>
+        {MENU_STAGIONE.filter((m) => m.nome !== ora.nome).map((m) => (
+          <details key={m.nome} className="ss-altre">
+            <summary>La settimana di {m.nome.toLowerCase()}</summary>
+            <ol className="ss-menu">
+              {m.giorni.map((g, i) => (
+                <li key={g}>
+                  <b>{GIORNI[i]}</b> <span>{g}</span>
+                </li>
+              ))}
+            </ol>
+          </details>
+        ))}
+      </SezioneStrumento>
+      <SezioneStrumento id="domande" kicker="Domande frequenti" titolo="Peso, proteine, girovita">
+        <FaqVisibili faq={FAQ} />
+      </SezioneStrumento>
     </>
   );
 }

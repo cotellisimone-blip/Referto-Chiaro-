@@ -1,6 +1,18 @@
 import type { Metadata } from "next";
 import { TemaPage, type TemaSezione } from "@/components/temi/tema";
 import { PageLd } from "@/components/site/page-ld";
+import "@/components/strumenti-salute/strumenti.css";
+import { ContaFibre } from "@/components/strumenti-salute/fibre";
+import { Programma14 } from "@/components/strumenti-salute/programma";
+import { FaqVisibili, SezioneStrumento } from "@/components/strumenti-salute/sezione";
+
+const FAQ = [
+  { q: "Quante fibre servono in un giorno?", a: "Per un adulto le linee guida indicano almeno 25 grammi al giorno. In Italia molte persone ne mangiano meno: legumi, cereali integrali, verdura e frutta sono il modo più semplice per arrivarci." },
+  { q: "Se aumento le fibre, devo farlo piano?", a: "Sì: aumentarle all'improvviso può dare gonfiore. Meglio una porzione in più ogni pochi giorni, bevendo abbastanza acqua." },
+  { q: "Prebiotici, probiotici, simbiotici e postbiotici: che differenza c'è?", a: "I prebiotici sono fibre che nutrono i batteri; i probiotici sono microrganismi vivi; i simbiotici mettono insieme i due; i postbiotici sono sostanze prodotte dai batteri o batteri non più vivi. Gli studi sono diversi per ognuno." },
+  { q: "Lo yogurt basta come probiotico?", a: "Lo yogurt contiene fermenti vivi ed è un buon alimento. Un probiotico in senso stretto è un ceppo preciso, studiato, in quantità definita: se ti serve, chiedilo al medico o al farmacista." },
+  { q: "Quando è il caso di sentire il medico?", a: "Con sangue nelle feci, diarrea o stitichezza che durano settimane, dolore che non passa o perdita di peso senza volerlo. Con feci nere come catrame o sangue abbondante, il 112." },
+];
 
 export const metadata: Metadata = {
   title: "Intestino: fibre, fermentati, probiotici",
@@ -75,7 +87,7 @@ const SEZIONI: TemaSezione[] = [
 export default function IntestinoPage() {
   return (
     <>
-      <PageLd path="/prevenzione/intestino-e-microbiota" meta={metadata} name="Intestino e microbiota" trail={[{ name: "Prevenzione", path: "/prevenzione" }]} />
+      <PageLd path="/prevenzione/intestino-e-microbiota" meta={metadata} name="Intestino e microbiota" trail={[{ name: "Prevenzione", path: "/prevenzione" }]} faq={FAQ} />
       <TemaPage
         tono="mi"
         icona="mi"
@@ -84,6 +96,34 @@ export default function IntestinoPage() {
         em="fibre, fermentati, probiotici."
         lead="Che cos’è il microbiota, che cosa dice la ricerca su fibre, cibi fermentati e probiotici, e quali segnali portare al medico. Informazioni generali, senza promesse."
         sezioni={SEZIONI}
+        dopo={
+          <>
+            <SezioneStrumento id="fibre" kicker="Strumento gratis" titolo="Quante fibre mangi oggi?" testo="Tocca quello che hai mangiato: contiamo i grammi di fibre e ti diciamo quanto manca ai 25 grammi del giorno. Resta su questo telefono.">
+              <ContaFibre />
+            </SezioneStrumento>
+            <SezioneStrumento id="quattordici-giorni" kicker="Due settimane" titolo="Più fibre, piano piano" testo="Un piccolo gesto ogni due giorni. Lo segni con un tocco; se ti va, alla fine annoti come è andata nel diario della pancia.">
+              <Programma14
+                chiave="fibre"
+                titolo="14 giorni di fibre"
+                gesti={[
+                  "Un frutto in più a colazione.",
+                  "Pane o pasta integrale al posto di quelli bianchi, una volta al giorno.",
+                  "Legumi in un pasto: ceci, lenticchie o fagioli.",
+                  "Una porzione di verdura a pranzo e una a cena.",
+                  "Una manciata di frutta secca come spuntino.",
+                  "Uno yogurt o un kefir al giorno.",
+                  "Due bicchieri d’acqua in più, e dieci minuti a piedi dopo cena.",
+                ]}
+              />
+              <p className="ss-nota">
+                Vuoi tenere traccia della pancia? C’è il <a href="/diari/intestino">diario dell’intestino</a>, con la scala di Bristol.
+              </p>
+            </SezioneStrumento>
+            <SezioneStrumento id="domande" kicker="Domande frequenti" titolo="Le domande che ci fanno più spesso">
+              <FaqVisibili faq={FAQ} />
+            </SezioneStrumento>
+          </>
+        }
         azioni={[
           { href: "/integratori/probiotici", label: "La scheda sui probiotici", primary: true },
           { href: "/integratori", label: "Tutti gli integratori" },

@@ -260,6 +260,27 @@ const ART: Record<string, ReactNode> = {
       <path d="M88 74l14-38 8 3-14 38-9 4z" />
     </>
   ),
+  "i-scala": (
+    <>
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+        <g key={i}>
+          <rect x={8 + i * 15} y="24" width="12" height="44" rx="6" {...(i >= 2 && i <= 4 ? S : F)} />
+          <text x={14 + i * 15} y="84" textAnchor="middle" fontSize="10" stroke="none" fill="currentColor">
+            {i + 1}
+          </text>
+        </g>
+      ))}
+    </>
+  ),
+  "i-pancia": (
+    <>
+      <path d="M40 12c-14 6-20 22-18 38 2 18 16 30 34 30s30-12 32-28c2-18-8-34-26-40" {...F} />
+      <path d="M40 12c-14 6-20 22-18 38 2 18 16 30 34 30s30-12 32-28c2-18-8-34-26-40" />
+      <path d="M44 44c6-6 14-6 18 0s-2 14-8 12" />
+      <circle cx="96" cy="26" r="10" {...S} />
+      <path d="M96 20v7M96 31v1" />
+    </>
+  ),
   "r-piedi": (
     <>
       <rect x="20" y="36" width="70" height="20" rx="10" {...F} />
@@ -349,6 +370,10 @@ export function DiariSimboli() {
       <symbol id="hb-i-bilancia" viewBox="0 0 32 32">
         <rect x="5" y="7" width="22" height="20" rx="5" fill="currentColor" fillOpacity=".16" />
         <path d="M10 14a6 6 0 0 1 12 0M16 14l2-3" />
+      </symbol>
+      <symbol id="hb-i-pancia" viewBox="0 0 32 32">
+        <path d="M11 5c-4 3-6 8-5 13 1 6 5 9 10 9s9-3 10-8c1-6-3-11-9-13" fill="currentColor" fillOpacity=".16" />
+        <path d="M12 16c2-2 5-2 6 0s-1 5-3 4" />
       </symbol>
       <symbol id="hb-i-respiro" viewBox="0 0 32 32">
         <path d="M13 7c-5 1-8 8-8 14 0 4 3 5 6 4l3-1V9zM19 7c5 1 8 8 8 14 0 4-3 5-6 4l-3-1V9z" fill="currentColor" fillOpacity=".16" />

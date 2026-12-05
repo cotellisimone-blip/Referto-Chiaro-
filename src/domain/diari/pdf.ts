@@ -22,6 +22,8 @@ import {
   riepilogoPeso,
   riepilogoPressione,
   riepilogoRespiro,
+  riepilogoIntestino,
+  BRISTOL,
   riepilogoSonno,
   scartoBreve,
   sonnoStimato,
@@ -235,6 +237,18 @@ function colonneVuote(d: Diario): { cols: Col[]; rows: number } {
         { t: "Note", w: 26, sub: "tosse, notte, raffreddore" },
       ],
     };
+  if (d.slug === "intestino")
+    return {
+      rows: 31,
+      cols: [
+        { t: "Giorno", w: 10 },
+        { t: "Ora", w: 9 },
+        { t: "Tipo", w: 11, sub: "scala 1–7" },
+        { t: "Gonfiore", w: 11, sub: "sì / no" },
+        { t: "Dolore", w: 11, sub: "sì / no" },
+        { t: "Note", w: 48, sub: "cibi, farmaci, viaggi" },
+      ],
+    };
   return {
     rows: 31,
     cols: [
@@ -362,6 +376,14 @@ export async function renderFoglioMedico(
       { t: "Più alto · più basso", v: r.max !== null ? `${r.max} · ${r.min}` : "—", s: "L/min, nel periodo" },
       { t: "Spray al bisogno", v: `${r.giorniConSpray} giorni`, s: `${r.sprayTotale} volte in tutto` },
     );
+  } else if (d.slug === "intestino") {
+    const r = riepilogoIntestino(voci, opts.giorni, opts.oggi);
+    boxes.push(
+      { t: "Volte al giorno, media", v: r.alGiorno !== null ? String(r.alGiorno).replace(".", ",") : "—", s: `${r.volte} volte in ${r.giorni} giorni compilati` },
+      { t: "Tipi 1–2 · 3–5 · 6–7", v: `${r.perGruppo.duri} · ${r.perGruppo.medi} · ${r.perGruppo.molli}`, s: "volte per gruppo della scala di Bristol" },
+      { t: "Giorni con gonfiore", v: `${r.giorniGonfiore}`, s: "nel periodo" },
+      { t: "Giorni con dolore", v: `${r.giorniDolore}`, s: "nel periodo" },
+    );
   } else {
     const r = riepilogoCefalea(voci, opts.giorni, opts.oggi);
     boxes.push(
@@ -413,7 +435,7 @@ export async function renderFoglioMedico(
   }
 
   // Le misure una per una
-  etichetta(c, { pressione: "Le misure, giorno per giorno", glicemia: "Le misure, una per una", cefalea: "Gli episodi", sonno: "Le notti, una per una", peso: "Le misure, una per una", respiro: "Le misure, giorno per giorno" }[d.slug], M, y);
+  etichetta(c, { pressione: "Le misure, giorno per giorno", glicemia: "Le misure, una per una", cefalea: "Gli episodi", sonno: "Le notti, una per una", peso: "Le misure, una per una", respiro: "Le misure, giorno per giorno", intestino: "Volta per volta" }[d.slug], M, y);
   y -= 14;
   const footY = 60;
   let cols: Col[];
@@ -503,6 +525,18 @@ export async function renderFoglioMedico(
       const spray = v.reduce((a, x) => a + (x.dati.spray ?? 0), 0);
       return [giornoBreve(day), cell("mattina"), cell("sera"), cell("altro"), spray ? `${spray} ${spray === 1 ? "volta" : "volte"}` : "", v.map((x) => x.note).filter(Boolean).join("; ")];
     });
+  } else if (d.slug === "intestino") {
+    cols = [
+      { t: "Giorno", w: 13 },
+      { t: "Ora", w: 8 },
+      { t: "Tipo (Bristol)", w: 30 },
+      { t: "Gonfiore", w: 10 },
+      { t: "Dolore", w: 10 },
+      { t: "Note", w: 29 },
+    ];
+    rows = xs.map((x) =>
+      x.diario === "intestino" ? [giornoBreve(dayOf(x.at)), x.at.slice(11), `${x.dati.bristol} · ${BRISTOL[x.dati.bristol]}`, x.dati.gonfiore ? "sì" : "", x.dati.dolore ? "sì" : "", x.note ?? ""] : [],
+    );
   } else {
     cols = [
       { t: "Giorno", w: 13 },

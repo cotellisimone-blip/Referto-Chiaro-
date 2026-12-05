@@ -103,7 +103,7 @@ export const MalattiaSchema = z
     esamiNota: z.string().min(40).max(400).optional(),
     /** Che cosa fa la differenza ogni giorno: informazioni generali, mai consigli su misura. */
     ogniGiorno: z.array(para).min(1).max(4),
-    diario: z.object({ slug: z.enum(["pressione", "glicemia", "cefalea", "sonno", "peso", "respiro"]), testo: z.string().min(40).max(260) }).optional(),
+    diario: z.object({ slug: z.enum(["pressione", "glicemia", "cefalea", "sonno", "peso", "respiro", "intestino"]), testo: z.string().min(40).max(260) }).optional(),
     domande: z.array(bullet).min(4).max(7),
     faq: z.array(z.object({ d: z.string().min(10).max(140), r: z.string().min(40).max(700) })).min(3).max(5),
     glossario: z.array(slug).max(10),

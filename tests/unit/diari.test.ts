@@ -41,7 +41,7 @@ const VIETATE = [
 
 describe("diari: catalogo", () => {
   it("sei diari, ognuno con cinque passi, fonti e promemoria", () => {
-    expect(DIARI.map((d) => d.slug)).toEqual(["pressione", "glicemia", "cefalea", "sonno", "peso", "respiro"]);
+    expect(DIARI.map((d) => d.slug)).toEqual(["pressione", "glicemia", "cefalea", "sonno", "peso", "respiro", "intestino"]);
     for (const d of DIARI) {
       expect(d.passi).toHaveLength(5);
       expect(d.fonti.length).toBeGreaterThanOrEqual(2);
@@ -249,5 +249,38 @@ describe("diari nel database (RLS)", () => {
     expect(await createVoce(bob, normalizza(VoceInputSchema.parse({ diario: "pressione", profileId: nid, at: "2026-11-20T07:30", dati: { sys: 140, dia: 85 } })))).toBeNull();
     expect(await deleteVoce(bob, id!)).toBe(false);
     expect(await deleteVoce(alice, id!)).toBe(true);
+  });
+});
+
+describe("diario dell'intestino (5/12/2026)", () => {
+  it("accetta i tipi 1–7 della scala di Bristol e scarta il resto", () => {
+    const ok = (dati: unknown) => VoceInputSchema.safeParse({ diario: "intestino", at: "2026-12-05T08:10", dati }).success;
+    expect(ok({ bristol: 4 })).toBe(true);
+    expect(ok({ bristol: 1, gonfiore: true, dolore: true })).toBe(true);
+    expect(ok({ bristol: 0 })).toBe(false);
+    expect(ok({ bristol: 8 })).toBe(false);
+    expect(ok({ bristol: 3.5 })).toBe(false);
+  });
+
+  it("riepilogo: volte al giorno, gruppi della scala, giorni con gonfiore e dolore", async () => {
+    const { riepilogoIntestino } = await import("@/domain/diari/voci");
+    const oggi = "2026-12-05";
+    const voci = conId(vociEsempio(oggi));
+    const r = riepilogoIntestino(voci, 14, oggi);
+    expect(r.volte).toBe(10);
+    expect(r.giorni).toBe(10);
+    expect(r.alGiorno).toBe(1);
+    expect(r.perGruppo).toEqual({ duri: 2, medi: 8, molli: 0 });
+    expect(r.giorniGonfiore).toBe(3);
+    expect(r.giorniDolore).toBe(1);
+  });
+
+  it("il foglio per il medico dell'intestino si genera", async () => {
+    const d = getDiario("intestino")!;
+    const oggi = "2026-12-05";
+    const bytes = await renderFoglioMedico(d, conId(vociEsempio(oggi)), { persona: "Tu", giorni: 14, oggi });
+    expect((await PDFDocument.load(bytes)).getPageCount()).toBeGreaterThan(0);
+    const vuoto = await renderDiarioVuoto(d);
+    expect((await PDFDocument.load(vuoto)).getPageCount()).toBeGreaterThan(0);
   });
 });

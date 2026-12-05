@@ -8,7 +8,7 @@
  * I testi sulla salute sono BOZZE: li rivede un medico prima della pubblicazione, e la pagina lo dice.
  */
 
-export type DiarioSlug = "pressione" | "glicemia" | "cefalea" | "sonno" | "peso" | "respiro";
+export type DiarioSlug = "pressione" | "glicemia" | "cefalea" | "sonno" | "peso" | "respiro" | "intestino";
 
 export interface Passo {
   /** Chiave del disegno (src/components/diari/disegni.tsx). */
@@ -502,6 +502,78 @@ export const DIARI: Diario[] = [
       },
     ],
     promemoria: { orari: ["07:30", "20:30"], giorni: 14, testo: "Picco di flusso: tre soffi, scrivi il migliore." },
+  },
+  {
+    // 5/12/2026 («60 miglioramenti» 1.9): il diario dell'intestino, con la scala di Bristol.
+    slug: "intestino",
+    nome: "Intestino",
+    titolo: "Il diario dell’",
+    em: "intestino.",
+    lead: "Quante volte vai in bagno, com’è la consistenza secondo la scala di Bristol, se c’è gonfiore o dolore. Due tocchi ogni volta: in due settimane il medico vede il quadro, senza dover ricordare.",
+    perChi: "Per chi ha stitichezza, diarrea o pancia gonfia che vanno avanti, o deve parlarne con il medico.",
+    quando: "Di solito per 2 settimane, ogni volta che vai in bagno. Se il medico ti ha indicato altro, segui lui.",
+    tono: "mi",
+    icona: "pancia",
+    passi: [
+      {
+        art: "i-scala",
+        titolo: "Guarda la scala, scegli il tipo",
+        testo: "La scala di Bristol va da 1 (palline dure) a 7 (liquida). Scegli il tipo che somiglia di più: non serve essere precisi.",
+      },
+      {
+        art: "w-scrivi",
+        titolo: "Scrivi subito, ogni volta",
+        testo: "Anche i giorni senza: il medico guarda quante volte vai in bagno, e una sola settimana dice già molto.",
+      },
+      {
+        art: "i-pancia",
+        titolo: "Gonfiore e dolore, con un tocco",
+        testo: "Segna se c’è gonfiore o dolore alla pancia. Il resto, come un cibo diverso o un farmaco nuovo, va nella nota.",
+      },
+      {
+        art: "g-note",
+        titolo: "Annota i cambiamenti",
+        testo: "Un antibiotico, un viaggio, più fibre, il ciclo: sono le cose che aiutano il medico a leggere i giorni diversi.",
+      },
+      {
+        art: "s-settimane",
+        titolo: "Due settimane, poi il foglio",
+        testo: "Dopo due settimane stampa il foglio o mostralo dal telefono: conti fatti, nessun giudizio.",
+      },
+    ],
+    colonne: ["Giorno", "Ora", "Tipo della scala di Bristol (1–7)", "Gonfiore", "Dolore alla pancia", "Note: cibi, farmaci, viaggi"],
+    calcoli: [
+      "Quante volte al giorno, in media, nei giorni compilati.",
+      "Quante volte per gruppo della scala: tipi 1–2, 3–5, 6–7.",
+      "In quanti giorni hai segnato gonfiore e in quanti dolore.",
+    ],
+    faq: [
+      {
+        d: "Quante volte al giorno si va in bagno, di solito?",
+        r: "C’è molta differenza da persona a persona: per molti adulti va da tre volte al giorno a tre volte a settimana. Conta soprattutto un cambiamento rispetto al tuo solito, che vale la pena portare al medico.",
+      },
+      {
+        d: "Che cos’è la scala di Bristol?",
+        r: "Una scala usata dai medici in tutto il mondo per descrivere la forma delle feci con sette tipi, da 1 (dure) a 7 (liquide). Serve a parlarne con parole comuni.",
+      },
+      {
+        d: "Ho visto del sangue: lo scrivo nel diario?",
+        r: "Scrivilo nella nota, ma non aspettare il diario: parlane con il medico. Se le feci sono nere come catrame o il sangue è abbondante, chiama il 112.",
+      },
+    ],
+    fonti: [
+      {
+        ente: "Lewis SJ, Heaton KW",
+        titolo: "Stool form scale as a useful guide to intestinal transit time, Scand J Gastroenterol 1997 (la scala di Bristol)",
+        url: "https://pubmed.ncbi.nlm.nih.gov/9299672/",
+      },
+      {
+        ente: "NHS (Servizio sanitario inglese)",
+        titolo: "Constipation and diarrhoea: quando sentire il medico",
+        url: "https://www.nhs.uk/conditions/constipation/",
+      },
+    ],
+    promemoria: { orari: ["21:00"], giorni: 14, testo: "Diario della pancia: com’è andata oggi?" },
   },
 ];
 

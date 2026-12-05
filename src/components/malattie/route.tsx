@@ -1,3 +1,4 @@
+import type React from "react";
 import type { Metadata } from "next";
 import { MalattiaPagina } from "@/components/malattie/pagina";
 import { malattiaHref, type Malattia } from "@/content/malattie";
@@ -18,7 +19,7 @@ export function malattiaMetadata(m: Malattia): Metadata {
   };
 }
 
-export function MalattiaRoute({ m }: { m: Malattia }) {
+export function MalattiaRoute({ m, extra }: { m: Malattia; extra?: React.ReactNode }) {
   const url = absoluteUrl(malattiaHref(m.slug));
   const rivista = m.revisione.stato === "rivista" ? m.revisione : null;
   const ld = [
@@ -52,7 +53,7 @@ export function MalattiaRoute({ m }: { m: Malattia }) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
-      <MalattiaPagina m={m} />
+      <MalattiaPagina m={m} extra={extra} />
     </>
   );
 }

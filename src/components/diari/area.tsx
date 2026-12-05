@@ -29,6 +29,8 @@ import {
   oreMinuti,
   periodo,
   riepilogoCefalea,
+  riepilogoIntestino,
+  BRISTOL,
   riepilogoGlicemia,
   riepilogoPeso,
   riepilogoPressione,
@@ -62,6 +64,7 @@ const PERIODI: Record<DiarioSlug, number[]> = {
   sonno: [14, 30, 60],
   peso: [7, 30, 90],
   respiro: [14, 30, 60],
+  intestino: [14, 30, 60],
 };
 
 function usePersona(base: string) {
@@ -214,6 +217,12 @@ function CardDiario({ d, voci, href }: { d: Diario; voci: VoceDiario[]; href: st
     if (r.ultimo !== null) {
       big = kgTesto(r.ultimo);
       small = r.differenza !== null && r.misure > 1 ? `Ultimo peso; ${kgTesto(r.differenza, true)} dal ${giornoBreve(r.dal!)}` : "Ultimo peso";
+    }
+  } else if (d.slug === "intestino") {
+    const r = riepilogoIntestino(voci, 14);
+    if (r.alGiorno !== null) {
+      big = String(r.alGiorno).replace(".", ",");
+      small = `Volte al giorno in media, ${r.giorni} ${r.giorni === 1 ? "giorno" : "giorni"} in 14`;
     }
   } else if (d.slug === "respiro") {
     const r = riepilogoRespiro(voci, 14);
@@ -479,6 +488,7 @@ const NON_ASPETTARE: Record<DiarioSlug, string> = {
   sonno: "Se ti addormenti alla guida o hai pensieri di farti del male, non aspettare il prossimo controllo: chiama il 112.",
   peso: "Fiato corto improvviso, dolore al petto o gambe che si gonfiano in pochi giorni: chiama il medico subito, o il 112.",
   respiro: "Se non riesci a finire una frase, hai labbra bluastre o il farmaco al bisogno non basta: chiama subito il 112.",
+  intestino: "Sangue nelle feci, feci nere come catrame o un dolore forte che non passa: non aspettare, chiama il medico o il 112.",
 };
 
 function NuovaVoce({ d, persona, voci, onSaved }: { d: Diario; persona: string; voci: VoceDiario[] | null; onSaved: () => void }) {
@@ -505,6 +515,9 @@ function NuovaVoce({ d, persona, voci, onSaved }: { d: Diario; persona: string; 
     const h = Number(nowAt().slice(11, 13));
     return h < 12 ? "mattina" : h >= 17 ? "sera" : "altro";
   });
+  const [bristol, setBristol] = useState<number | null>(null);
+  const [gonfiore, setGonfiore] = useState(false);
+  const [dolore, setDolore] = useState(false);
   const [note, setNote] = useState("");
   const [noteOpen, setNoteOpen] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -543,6 +556,9 @@ function NuovaVoce({ d, persona, voci, onSaved }: { d: Diario; persona: string; 
       setQualita(null);
       setSvegli("");
       setSveglia("");
+      setBristol(null);
+      setGonfiore(false);
+      setDolore(false);
       setManual(false);
       setAt(nowAt());
       onSaved();
@@ -592,6 +608,10 @@ function NuovaVoce({ d, persona, voci, onSaved }: { d: Diario; persona: string; 
       if (!a || Number.isNaN(kg)) return setErr("Scrivi il peso in kg, per esempio 72,4.");
       return save({ diario: "peso", profileId, at, note: nota, dati: { kg } }, `Salvato: ${kgTesto(Math.round(kg * 10) / 10)}.`);
     }
+    if (d.slug === "intestino") {
+      if (!bristol) return setErr("Scegli il tipo della scala, da 1 a 7.");
+      return save({ diario: "intestino", profileId, at, note: nota, dati: { bristol, gonfiore, dolore } }, `Salvato: tipo ${bristol}.`);
+    }
     if (d.slug === "respiro") {
       if (!a) return setErr("Scrivi il migliore dei tre soffi.");
       return save(
@@ -617,7 +637,7 @@ function NuovaVoce({ d, persona, voci, onSaved }: { d: Diario; persona: string; 
     <form className="dra-entry" onSubmit={submit} noValidate aria-labelledby="dra-entry-t" data-testid="nuova-voce">
       <div className="dra-entry-h">
         <h2 id="dra-entry-t" className="dra-entry-t">
-          {{ pressione: "Nuova misura", glicemia: "Nuova glicemia", cefalea: "Com’è andata?", sonno: "Com’è andata la notte?", peso: "Peso di oggi", respiro: "Nuovo soffio" }[d.slug]}
+          {{ pressione: "Nuova misura", glicemia: "Nuova glicemia", cefalea: "Com’è andata?", sonno: "Com’è andata la notte?", peso: "Peso di oggi", respiro: "Nuovo soffio", intestino: "Com’è andata?" }[d.slug]}
         </h2>
         {d.slug !== "cefalea" || episodio ? <Quando at={at} setAt={setAtManual} /> : null}
       </div>
@@ -752,6 +772,28 @@ function NuovaVoce({ d, persona, voci, onSaved }: { d: Diario; persona: string; 
         </div>
       ) : null}
 
+      {d.slug === "intestino" ? (
+        <>
+          <p className="dra-label">Com’era? Scegli il tipo della scala di Bristol</p>
+          <div className="dra-chips dra-bristol" role="group" aria-label="Scala di Bristol">
+            {[1, 2, 3, 4, 5, 6, 7].map((n) => (
+              <button key={n} type="button" className="dra-chip" aria-pressed={bristol === n} onClick={() => setBristol(n)} data-testid={`bristol-${n}`}>
+                <b>{n}</b> <small>{BRISTOL[n]}</small>
+              </button>
+            ))}
+          </div>
+          <p className="dra-label">C’era anche…</p>
+          <div className="dra-chips" role="group" aria-label="Gonfiore e dolore">
+            <button type="button" className="dra-chip" aria-pressed={gonfiore} onClick={() => setGonfiore(!gonfiore)} data-testid="gonfiore">
+              Gonfiore
+            </button>
+            <button type="button" className="dra-chip" aria-pressed={dolore} onClick={() => setDolore(!dolore)} data-testid="dolore">
+              Dolore alla pancia
+            </button>
+          </div>
+        </>
+      ) : null}
+
       {d.slug === "respiro" ? (
         <>
           <div className="dra-nums is-one">
@@ -835,7 +877,7 @@ function NuovaVoce({ d, persona, voci, onSaved }: { d: Diario; persona: string; 
           {noteOpen ? (
             <label className="dra-label">
               Nota <span className="font-semibold text-muted">(facoltativa)</span>
-              <input className="dra-text" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} placeholder={{ cefalea: "Sonno, ciclo, stress, cibo…", sonno: "Pisolino, caffè, alcol, farmaci…", peso: "Gonfiore, fiato corto, cambi nella cura…", respiro: "Tosse, notte disturbata, raffreddore…", pressione: "Un malessere, un pasto diverso…", glicemia: "Un malessere, un pasto diverso…" }[d.slug]} />
+              <input className="dra-text" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} placeholder={{ cefalea: "Sonno, ciclo, stress, cibo…", sonno: "Pisolino, caffè, alcol, farmaci…", peso: "Gonfiore, fiato corto, cambi nella cura…", respiro: "Tosse, notte disturbata, raffreddore…", intestino: "Un cibo diverso, un farmaco nuovo, un viaggio…", pressione: "Un malessere, un pasto diverso…", glicemia: "Un malessere, un pasto diverso…" }[d.slug]} />
             </label>
           ) : (
             <button type="button" className="dra-more" onClick={() => setNoteOpen(true)}>
@@ -902,6 +944,15 @@ function Riepilogo({ d, voci, giorni, oggi }: { d: Diario; voci: VoceDiario[]; g
       { t: "Dal primo all’ultimo", v: r.differenza !== null && r.misure > 1 ? kgTesto(r.differenza, true) : "—", s: r.dal && r.misure > 1 ? `dal ${giornoBreve(r.dal)}` : "servono 2 misure" },
       { t: "In 3 giorni", v: r.in3Giorni !== null ? kgTesto(r.in3Giorni, true) : "—", s: "rispetto a 3 giorni prima" },
       { t: "Media", v: r.media !== null ? kgTesto(r.media) : "—", s: `${r.misure} misure in ${r.giorni} ${r.giorni === 1 ? "giorno" : "giorni"}` },
+    );
+  } else if (d.slug === "intestino") {
+    const r = riepilogoIntestino(voci, giorni, oggi);
+    items.push(
+      { t: "Volte al giorno", v: r.alGiorno !== null ? String(r.alGiorno).replace(".", ",") : "—", s: r.volte ? `media di ${r.volte} in ${r.giorni} ${r.giorni === 1 ? "giorno" : "giorni"} compilati` : "Nessuna voce" },
+      { t: "Tipi 1–2", v: String(r.perGruppo.duri), s: "volte, più dure" },
+      { t: "Tipi 3–5", v: String(r.perGruppo.medi), s: "volte, nel mezzo della scala" },
+      { t: "Tipi 6–7", v: String(r.perGruppo.molli), s: "volte, più molli" },
+      { t: "Gonfiore e dolore", v: String(r.giorniGonfiore), s: `giorni con gonfiore · ${r.giorniDolore} con dolore` },
     );
   } else if (d.slug === "respiro") {
     const r = riepilogoRespiro(voci, giorni, oggi);
@@ -1111,6 +1162,15 @@ const GRAFICI: Record<Exclude<DiarioSlug, "cefalea">, { serie: Serie[]; pad: num
       ["Mattina (e altri momenti)", C1],
       ["Sera", C2],
     ],
+  },
+  intestino: {
+    serie: [{ cls: "1", v: (v) => (v.diario === "intestino" ? v.dati.bristol : null), line: false, r: 4.5 }],
+    pad: 0.5,
+    step: 1,
+    label: "Tipo della scala di Bristol, volta per volta",
+    unit: "tipo",
+    legend: [],
+    nota: "Ogni punto è una volta in bagno: in basso le feci più dure (tipo 1), in alto le più molli (tipo 7).",
   },
 };
 
