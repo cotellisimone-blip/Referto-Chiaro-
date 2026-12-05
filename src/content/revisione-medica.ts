@@ -40,20 +40,30 @@ export function revisoreMedico(env: Env = process.env): RevisoreMedico | null {
 }
 
 /** La revisione generale dei contenuti, se c'è un revisore e una data valida non oltre oggi e non scaduta. */
-export function revisioneContenuti(env: Env = process.env, oggi = new Date()): Revisione | null {
+/**
+ * `oggi` è facoltativo: le pagine sono statiche e Next.js non permette di leggere l'orologio mentre le prepara. Senza
+ * `oggi` si controllano solo i dati; la scadenza di un anno la controllano le prove (`revisioneScaduta`) e il
+ * pannello Configurazione.
+ */
+export function revisioneContenuti(env: Env = process.env, oggi?: Date): Revisione | null {
   const revisore = revisoreMedico(env);
   const data = env.REVISIONE_CONTENUTI?.trim() ?? "";
   if (!revisore || !DATA.test(data)) return null;
   const d = new Date(`${data}T12:00:00Z`);
-  if (Number.isNaN(d.getTime()) || d.getTime() > oggi.getTime()) return null;
+  if (Number.isNaN(d.getTime())) return null;
   const p = new Date(d);
   p.setUTCFullYear(p.getUTCFullYear() + 1);
-  if (p.getTime() < oggi.getTime()) return null;
+  if (oggi && (d.getTime() > oggi.getTime() || p.getTime() < oggi.getTime())) return null;
   return { revisore, data, prossima: p.toISOString().slice(0, 10) };
 }
 
+/** true se c'è una revisione configurata ma è scaduta (più di un anno) o con una data futura. */
+export function revisioneScaduta(env: Env = process.env, oggi = new Date()): boolean {
+  return revisioneContenuti(env) !== null && revisioneContenuti(env, oggi) === null;
+}
+
 /** La revisione che vale per una pagina aggiornata il giorno `aggiornato`, o null se la pagina è ancora bozza. */
-export function revisioneDi(aggiornato: string, env: Env = process.env, oggi = new Date()): Revisione | null {
+export function revisioneDi(aggiornato: string, env: Env = process.env, oggi?: Date): Revisione | null {
   const r = revisioneContenuti(env, oggi);
   if (!r || !DATA.test(aggiornato)) return null;
   return aggiornato <= r.data ? r : null;

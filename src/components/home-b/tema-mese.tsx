@@ -6,7 +6,7 @@ import { TEMI, temaDelMese, type TemaMese } from "@/content/stagioni";
 
 /**
  * 5/12/2026 (punto 17 dei «20 punti»): il tema del mese in home. La pagina è statica, quindi il mese si sceglie nel
- * browser dopo il caricamento (prima si vede quello della build): così il tema cambia da solo anche senza ricompilare.
+ * browser dopo il caricamento (prima si vede il primo tema: Next.js non legge l'orologio mentre prepara le pagine statiche): così il tema cambia da solo anche senza ricompilare.
  */
 export function TemaDelMese({ iniziale }: { iniziale: number }) {
   const [t, setT] = useState<TemaMese>(TEMI[iniziale] ?? TEMI[0]);

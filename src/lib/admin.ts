@@ -2,6 +2,7 @@ import "server-only";
 import { BRESCIA_CAPS } from "@/domain/prestazioni/engine";
 import { audit, withSystem } from "@/db/client";
 import { publicConfig, readFlags } from "@/lib/feature-flags";
+import { revisioneContenuti, revisioneScaduta } from "@/content/revisione-medica";
 import { CRESCITA_EVENTS, PDP_EVENTS, VETRINA_EVENTS } from "@/domain/metrics/funnel";
 import { summarizeAiRuns } from "@/domain/costi-ai";
 
@@ -65,6 +66,8 @@ export function adminConfig() {
     public: publicConfig(flags),
     payments: key.startsWith("sk_live_") ? "stripe-live (richiede gate)" : key.startsWith("sk_test_") ? "stripe-test" : "simulato",
     database: process.env.DATABASE_URL ? "postgresql" : `pglite (${process.env.PGLITE_DATA_DIR ?? "memoria"})`,
+    // 5/12/2026 (punto 2): la revisione medica dei contenuti e la sua scadenza.
+    revisione: revisioneScaduta() ? "SCADUTA: serve una nuova revisione" : revisioneContenuti() ? `fino al ${revisioneContenuti()!.prossima}` : "nessuna (pagine in bozza)",
   };
 }
 

@@ -3,7 +3,7 @@ import { VALORI } from "@/content/valori";
 import { ValoreSchema } from "@/content/valori/schema";
 import { FORBIDDEN_PHRASES } from "@/content/guides/schema";
 import { GUIDES } from "@/content/guides";
-import { revisioneContenuti, revisioneDi, revisoreMedico } from "@/content/revisione-medica";
+import { revisioneContenuti, revisioneDi, revisioneScaduta, revisoreMedico } from "@/content/revisione-medica";
 import { guideIndexable, valoreIndexable } from "@/lib/seo";
 import { buildAnteprima } from "@/domain/reporting/anteprima";
 import { DEMO_DOCUMENT_ID, getSyntheticDocument } from "@/fixtures/synthetic";
@@ -68,7 +68,9 @@ describe("punto 2: medico revisore", () => {
   it("la revisione rende indicizzabili guide e valori", () => {
     const g = GUIDES.find((x) => x.slug === "tsh")!;
     expect(guideIndexable(g, { ENABLE_INDEXING: "true" })).toBe(false);
-    expect(guideIndexable({ ...g, lastUpdated: "2026-12-01" }, { ...ENV, REVISIONE_CONTENUTI: new Date().toISOString().slice(0, 10) })).toBe(true);
+    expect(guideIndexable({ ...g, lastUpdated: "2026-12-01" }, ENV)).toBe(true);
+    expect(revisioneScaduta(ENV, new Date("2028-01-01T12:00:00Z"))).toBe(true);
+    expect(revisioneScaduta(ENV, oggi)).toBe(false);
   });
 });
 

@@ -14,7 +14,6 @@ import { ScaffaleStrip } from "@/components/scaffale/scaffale-strip";
 import "./home-b.css";
 import { AbHome } from "./ab-home";
 import { TemaDelMese } from "./tema-mese";
-import { TEMI, temaDelMese } from "@/content/stagioni";
 
 /** Indirizzi delle pagine a cui portano le tessere. */
 export const HOME_B_LINKS = {
@@ -654,7 +653,7 @@ export function HomeB() {
       </section>
 
       {/* 5/12/2026 (punto 17): il tema del mese, un motivo per tornare. */}
-      <TemaDelMese iniziale={TEMI.indexOf(temaDelMese())} />
+      <TemaDelMese iniziale={0} />
 
       {/* 6 · Perché fidarsi, in quattro righe */}
       <section className="hb-sec hb-sec-trust" aria-label="Perché fidarsi">

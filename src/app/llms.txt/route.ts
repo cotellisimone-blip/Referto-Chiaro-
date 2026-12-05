@@ -7,7 +7,6 @@ import { absoluteUrl, guideIndexable, indexingEnabled, valoreIndexable } from "@
  * Perplexity) leggono per capire un sito. Elenca solo le pagine che sono già negli indici dei motori: con
  * l'indicizzazione spenta dice soltanto che cos'è il sito.
  */
-export const dynamic = "force-static";
 
 export function GET() {
   const righe = [

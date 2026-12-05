@@ -352,7 +352,7 @@ export function AdminAudit() {
 }
 
 export function AdminConfig() {
-  const { data, error } = useLoad<{ flags: Record<string, boolean>; payments: string; database: string; public: { mode: string } }>("/api/v1/admin/configurazione");
+  const { data, error } = useLoad<{ flags: Record<string, boolean>; payments: string; database: string; revisione?: string; public: { mode: string } }>("/api/v1/admin/configurazione");
   return (
     <Frame title="Configurazione" lead="Solo lettura: i gate si cambiano con le variabili d'ambiente, mai da qui." error={error}>
       {data ? (
@@ -369,6 +369,10 @@ export function AdminConfig() {
             <div className="stat-card">
               <dt>Database</dt>
               <dd>{data.database}</dd>
+            </div>
+            <div className="stat-card">
+              <dt>Revisione medica</dt>
+              <dd>{data.revisione ?? "—"}</dd>
             </div>
           </dl>
           <h2 className="area-h2 mt-10">Interruttori dei servizi</h2>
