@@ -40,7 +40,23 @@ export const VETRINA_EVENTS = [
   "scaffale-clic",
 ] as const;
 
-export const PUBLIC_EVENTS = ["visita-home", "cta-capisci", "cta-medico", "cta-parere", "cta-domicilio", ...PDP_EVENTS, ...VETRINA_EVENTS] as const;
+/**
+ * 5/12/2026 («20 punti per vendere e trattenere»): la prova A/B del titolo della home (punto 20), l'icona sul telefono
+ * (13), le condivisioni su WhatsApp (15) e l'anteprima gratuita vista prima di pagare (7). Sempre e solo totali.
+ */
+export const CRESCITA_EVENTS = [
+  "ab-home-a-visita",
+  "ab-home-b-visita",
+  "ab-home-a-inizia",
+  "ab-home-b-inizia",
+  "ab-home-a-referto",
+  "ab-home-b-referto",
+  "installa-app",
+  "condividi-wa",
+  "anteprima-vista",
+] as const;
+
+export const PUBLIC_EVENTS = ["visita-home", "cta-capisci", "cta-medico", "cta-parere", "cta-domicilio", ...PDP_EVENTS, ...VETRINA_EVENTS, ...CRESCITA_EVENTS] as const;
 export type PublicEvent = (typeof PUBLIC_EVENTS)[number];
 
 export function isPublicEvent(x: unknown): x is PublicEvent {
@@ -135,6 +151,15 @@ export const FUNNEL_LABELS: Record<string, string> = {
   "cta-famiglia": "Clic su «Prova Famiglia»",
   "avvisami-famiglia": "Lista d'attesa «Famiglia»",
   "cta-presto-medico": "Clic su «Avvisami» in «Presto anche con un medico»",
+  "ab-home-a-visita": "Prova A/B · titolo A: visite alla home",
+  "ab-home-b-visita": "Prova A/B · titolo B: visite alla home",
+  "ab-home-a-inizia": "Prova A/B · titolo A: clic su «Inizia da te»",
+  "ab-home-b-inizia": "Prova A/B · titolo B: clic su «Inizia da te»",
+  "ab-home-a-referto": "Prova A/B · titolo A: clic verso il referto spiegato",
+  "ab-home-b-referto": "Prova A/B · titolo B: clic verso il referto spiegato",
+  "installa-app": "Icona aggiunta alla schermata Home",
+  "condividi-wa": "Condivisioni su WhatsApp",
+  "anteprima-vista": "Anteprima gratuita vista prima di pagare",
   uploads: "Referti caricati",
   checkoutCapisci: "Pagamenti «Capisci» avviati",
   paidCapisci: "Pagamenti «Capisci» completati",

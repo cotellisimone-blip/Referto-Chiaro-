@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { whatsappHref } from "@/components/ui/condividi-whatsapp";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowLeft, CalendarHeart, Check, Copy, Gift, Loader2, Package, Users } from "lucide-react";
+import { ArrowLeft, CalendarHeart, Check, Copy, Gift, Loader2, MessageCircle, Package, Users } from "lucide-react";
 import { api } from "./api";
 
 interface Ent {
@@ -206,6 +207,17 @@ export function Acquisti({
             <button type="button" className="btn btn-secondary min-h-11" onClick={() => copia(ent.invito!.code)}>
               <Copy aria-hidden className="h-4 w-4" /> {copiato === ent.invito.code ? "Copiato" : "Copia"}
             </button>
+            {/* 5/12/2026 (punto 15 dei «20 punti»): l'invito parte da WhatsApp con un tocco. */}
+            <a
+              href={whatsappHref(`Ti regalo il primo referto spiegato in parole semplici con Cura Privata. Quando entri, usa il codice ${ent.invito.code}.`, typeof window === "undefined" ? undefined : `${window.location.origin}/lettura-referti`)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-secondary min-h-11"
+              data-testid="invito-whatsapp"
+              data-track="condividi-wa"
+            >
+              <MessageCircle aria-hidden className="h-4 w-4" /> Manda su WhatsApp
+            </a>
           </p>
           <p className="mt-3 text-base text-muted">Referti ricevuti quest&apos;anno: {ent.invito.premiati} su {ent.invito.premiAnno}.</p>
         </section>

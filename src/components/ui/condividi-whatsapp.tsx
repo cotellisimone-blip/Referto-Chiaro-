@@ -13,7 +13,7 @@ export function whatsappHref(testo: string, url?: string): string {
 
 export function CondividiWhatsapp({ testo, url, label = "Manda su WhatsApp", className }: { testo: string; url?: string; label?: string; className?: string }) {
   return (
-    <a href={whatsappHref(testo, url)} target="_blank" rel="noopener noreferrer" className={clsx("btn btn-secondary no-print", className)} data-testid="condividi-whatsapp">
+    <a href={whatsappHref(testo, url)} target="_blank" rel="noopener noreferrer" className={clsx("btn btn-secondary no-print", className)} data-testid="condividi-whatsapp" data-track="condividi-wa">
       <MessageCircle aria-hidden className="h-5 w-5" /> {label}
     </a>
   );
