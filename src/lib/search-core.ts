@@ -110,7 +110,8 @@ export function searchSite(index: SearchItem[], query: string, limit = 12): Sear
   const stripped = kept.join(" ");
   // 22/11/2026: «glicemia alta» è anche una pagina della sezione Malattie. Se la ricerca esatta trova solo malattie,
   // si aggiungono dietro le guide della parola senza aggettivi: chi lo scrive trova la malattia e l'esame.
-  if (exact.length && exact.every((i) => i.kind === "malattia") && stripped && stripped !== q) {
+  // 5/12/2026: lo stesso per le pagine «valore alto/basso» (TSH alto → pagina del valore, poi la guida al TSH).
+  if (exact.length && exact.every((i) => i.kind === "malattia" || i.kind === "valore") && stripped && stripped !== q) {
     const seen = new Set(exact.map((i) => i.href));
     const more = searchIndex(index, stripped, limit).filter((i) => !seen.has(i.href));
     return { items: [...exact, ...more].slice(0, limit), mode: "esatta" };

@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { statistiche } from "./src/lib/statistiche";
 import { CON_UN_MEDICO_HREF, DOCTOR_PATHS, DOMICILIO_PATHS, PARERE_HREF, PARERE_PATHS, VIDEO_PATHS } from "./src/lib/medici";
 
 /**
@@ -9,13 +10,15 @@ import { CON_UN_MEDICO_HREF, DOCTOR_PATHS, DOMICILIO_PATHS, PARERE_HREF, PARERE_
  * a un rendering dinamico con nonce o a hash degli script, l'eccezione resta: è tracciata in
  * docs/PRODUCTION_GATES.md.
  */
+// 5/12/2026 (punto 18): con le statistiche senza cookie accese, il loro script e il loro indirizzo di invio.
+const STAT = statistiche();
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  `script-src 'self' 'unsafe-inline'${STAT ? ` ${STAT.origin}` : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
-  "connect-src 'self' https://api.stripe.com",
+  `connect-src 'self' https://api.stripe.com${STAT ? ` ${STAT.origin}` : ""}`,
   "frame-src https://checkout.stripe.com https://js.stripe.com",
   "object-src 'none'",
   "base-uri 'self'",

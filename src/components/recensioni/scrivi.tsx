@@ -58,7 +58,7 @@ export function ScriviRecensione() {
         <form onSubmit={invia} className="form-card mt-8" data-testid="recensione-form">
           <fieldset>
             <legend className="form-card-title">Il tuo voto</legend>
-            <div className="mt-3 flex gap-1" role="radiogroup" aria-label="Voto da 1 a 5 stelle">
+            <div className="mt-3 flex gap-1" role="radiogroup" aria-label="Voto, da una a cinque stelle">
               {[1, 2, 3, 4, 5].map((n) => (
                 <button key={n} type="button" role="radio" aria-checked={stelle === n} aria-label={`${n} ${n === 1 ? "stella" : "stelle"}`} onClick={() => setStelle(n)} className="inline-flex h-14 w-14 items-center justify-center rounded-full hover:bg-mist">
                   <Star aria-hidden className={`h-9 w-9 ${n <= stelle ? "fill-[var(--color-teal)] text-teal" : "text-muted"}`} />

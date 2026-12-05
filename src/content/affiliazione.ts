@@ -50,8 +50,8 @@ export function farmaciaPartner(env: Env = process.env): FarmaciaPartner | null 
 /**
  * 5/12/2026 (punto 12 dei «20 punti»): il collegamento di Awin, la rete su cui sta Redcare. Dopo l'approvazione del
  * programma bastano due numeri dal pannello di Awin:
- *   AWIN_MERCHANT_ID="12345"    (il numero del programma Redcare, «Advertiser ID»)
- *   AWIN_PUBLISHER_ID="67890"   (il nostro numero di publisher)
+ *   AWIN_MERCHANT_ID="NNNNN"    (il numero del programma Redcare, «Advertiser ID»)
+ *   AWIN_PUBLISHER_ID="NNNNNN"  (il nostro numero di publisher)
  * Il formato è quello dei «deep link» di Awin: cread.php con awinmid, awinaffid e ued (la pagina, codificata).
  */
 export function linkAwin(env: Env = process.env): string | null {

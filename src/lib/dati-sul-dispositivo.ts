@@ -11,6 +11,8 @@ export const DATI_SUL_DISPOSITIVO: { key: string; cosa: string; sanitario: boole
   { key: "rc-theme", cosa: "La luce scelta (chiara o scura)", sanitario: false },
   { key: "rc-theme-vista", cosa: "Se hai già visto il pulsante della luce", sanitario: false },
   { key: "rc-size", cosa: "La dimensione del testo («Aa»)", sanitario: false },
+  // 5/12/2026 («20 punti»): «No, grazie» all'icona sul telefono.
+  { key: "cp-installa-no", cosa: "Se hai detto «No, grazie» all'icona di Cura Privata sul telefono", sanitario: false },
 ];
 
 /** Cancella dal browser tutto ciò che il sito vi ha salvato. Restituisce quante voci c'erano. */
@@ -22,6 +24,7 @@ export function cancellaDatiSulDispositivo(): number {
       localStorage.removeItem(key);
     }
     sessionStorage.removeItem("rc-demo-v1");
+    sessionStorage.removeItem("cp-ab-home");
   } catch {
     // Archiviazione del browser bloccata: non c'è niente da cancellare.
   }

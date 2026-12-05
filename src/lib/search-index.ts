@@ -141,7 +141,7 @@ export function buildSearchIndex(): SearchItem[] {
     })),
   ];
   // 5/12/2026 (punto 3): i valori alti o bassi, con le frasi che la gente scrive («tsh 6», «ferritina bassa sintomi»).
-  const valori: SearchItem[] = VALORI.map((v) => ({ kind: "valore", title: v.nome, href: valoreHref(v.slug), context: shorten(v.risposta, 100), aliases: v.ricerche }));
+  const valori: SearchItem[] = VALORI.map((v) => ({ kind: "valore", title: v.nome, href: valoreHref(v.slug), context: "Che cosa vuol dire, che cosa chiedere", aliases: v.ricerche.slice(0, 3) }));
   const seen = new Set<string>();
   const pages: SearchItem[] = [];
   const add = (href: string, label: string, section: string) => {

@@ -50,9 +50,11 @@ describe("punto 1: la ricerca capisce come si scrive davvero", () => {
   });
 
   test("dice quale strada ha preso", () => {
-    expect(searchSite(index, "creatinina alta")).toMatchObject({ mode: "senza-aggettivi", used: "creatinina" });
-    // 22/11/2026: «glicemia alta» è anche una pagina Malattie: prima la malattia, subito dopo la guida all'esame.
-    expect(searchSite(index, "glicemia alta").items.slice(0, 2).map((i) => i.href)).toEqual(["/malattie/diabete", "/guide/glicemia"]);
+    expect(searchSite(index, "albumina alta")).toMatchObject({ mode: "senza-aggettivi", used: "albumina" });
+    // 22/11/2026: «glicemia alta» è anche una pagina Malattie. 5/12/2026: e una pagina «valore»: prima il valore e la
+    // malattia, subito dopo la guida all'esame.
+    expect(searchSite(index, "glicemia alta").items.slice(0, 3).map((i) => i.href)).toEqual(["/valori/glicemia-alta", "/malattie/diabete", "/guide/glicemia"]);
+    expect(searchSite(index, "creatinina alta").items.slice(0, 2).map((i) => i.href)).toEqual(["/valori/creatinina-alta", "/guide/creatinina"]);
     expect(searchSite(index, "emocrmo")).toMatchObject({ mode: "simile", used: "emocromo" });
   });
 
