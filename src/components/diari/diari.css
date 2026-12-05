@@ -189,3 +189,4 @@
 /* 27/11/2026 (fase 5): sotto «Salva», quando non aspettare. */
 .dra-subito{margin:.75rem 0 0;font-size:.9375rem;line-height:1.45;color:var(--color-ink-soft,inherit)}
 .dra-subito a{font-weight:700;text-decoration:underline;text-underline-offset:.2em}
+.dra-bristol{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.5rem}.dra-bristol .dra-chip{flex-direction:row;align-items:center;gap:.5rem}.dra-bristol .dra-chip b{font-size:1.25rem}

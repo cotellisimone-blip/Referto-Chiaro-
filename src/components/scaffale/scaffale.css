@@ -32,3 +32,12 @@
   .scf-row{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:min(78%,17rem);overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-1.25rem;padding:0 1.25rem .5rem;scroll-padding-inline:1.25rem;overscroll-behavior-x:contain}
   .scf-row > li{scroll-snap-align:start}
 }
+
+/* 5/12/2026, «60 miglioramenti», sezione 2: stagione, una riga di avvertenze, costo al giorno, confronta. */
+.scf-sta{margin:.35rem 0 0;font-weight:800;font-size:.9375rem;color:var(--color-teal-deep)}
+.scf-perche{margin-top:.35rem}
+.scf-perche summary{display:inline-flex;align-items:center;min-height:44px;font-weight:800;color:var(--color-teal-deep);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.scf-costo{margin:.35rem 0 0;font-weight:800;color:var(--color-ink)}
+.scf-comm{margin:.4rem 0 0;font-size:.875rem;line-height:1.45;color:var(--color-muted)}
+.scf-cfr{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;margin-top:.3rem;font-weight:800;color:var(--color-teal-deep);text-decoration:underline;text-underline-offset:4px}
+.scf-cfr svg{width:1rem;height:1rem;flex:none}

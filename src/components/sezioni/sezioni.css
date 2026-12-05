@@ -968,3 +968,13 @@ html .tm .ds-art-pro{width:86%}
 :root[data-theme="dark"] .wow-paper .tm-tlink {
   color: #7be0d2 !important;
 }
+
+/* 5/12/2026, «60 miglioramenti», sezione 1: frasi UE, schede brevi. */
+.ds-ue{margin-top:.6rem}
+.ds-ue-k{margin:0;font-weight:800}
+.ds-ue-no{display:flex;align-items:center;gap:.45rem;margin:1rem 0 .3rem;font-weight:800}
+.ds-faq{display:grid;gap:.8rem;margin:.5rem 0 0}
+.ds-faq dt{font-weight:800}
+.ds-faq dd{margin:.2rem 0 0;line-height:1.6;color:var(--color-ink-soft)}
+.ds-box-link{display:flex;gap:.6rem;align-items:flex-start;text-decoration:none;color:var(--color-ink);font-weight:800}
+.ds-box-link:hover{border-color:var(--color-teal)}

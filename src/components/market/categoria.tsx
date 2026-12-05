@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, BadgeCheck } from "lucide-react";
+import { AlertTriangle, ArrowRight, BadgeCheck, CircleHelp, Hourglass, Landmark } from "lucide-react";
+import { piuEconomico } from "@/content/market-dati";
+import { COME_CAPIRE, FAQ_CATEGORIA, FAQ_GENERALI, NOTIFICA_MINISTERO } from "@/content/market-guida";
 import { Jar } from "@/components/wow/jar";
 import { soloNotaUE, type CategoriaMarket } from "@/content/market";
 import { prodottiDellaCategoria } from "@/content/scaffale";
@@ -11,8 +13,11 @@ import { ProdottoCard } from "./prodotto";
  * Una categoria del Market (3/12/2026): a sinistra che cos'è, le frasi autorizzate dall'Unione europea, le forme e
  * l'avvertenza che conta; a destra la scelta Cura Privata e le due alternative, e sotto il confronto dei tre.
  */
-export function CategoriaBlocco({ c }: { c: CategoriaMarket }) {
+export function CategoriaBlocco({ c, pagina = false }: { c: CategoriaMarket; pagina?: boolean }) {
   const prodotti = prodottiDellaCategoria(c.id);
+  const eco = piuEconomico(prodotti);
+  const capire = COME_CAPIRE[c.id];
+  const faq = FAQ_CATEGORIA[c.id] ?? FAQ_GENERALI;
   const scheda = c.scheda ? getIntegratore(c.scheda) : null;
   const nessuna = c.frasiUE.length === 0;
   const soloNota = soloNotaUE(c);
@@ -60,20 +65,56 @@ export function CategoriaBlocco({ c }: { c: CategoriaMarket }) {
             </span>
           </p>
         </div>
+        {capire ? (
+          <p className="mk-capire" data-testid="market-capire">
+            <Hourglass aria-hidden />
+            <span>
+              <b>Come capire se ha senso:</b> {capire}
+            </span>
+          </p>
+        ) : null}
+        <details className="mk-faq" data-testid="market-faq">
+          <summary>
+            <CircleHelp aria-hidden /> Domande frequenti
+          </summary>
+          <dl>
+            {faq.map((x) => (
+              <div key={x.d}>
+                <dt>{x.d}</dt>
+                <dd>{x.r}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mk-notifica">
+            <Landmark aria-hidden /> {NOTIFICA_MINISTERO.testo}{" "}
+            <a href={NOTIFICA_MINISTERO.href} target="_blank" rel="noopener noreferrer">
+              {NOTIFICA_MINISTERO.link}
+            </a>
+          </p>
+        </details>
         {scheda ? (
           <Link prefetch={false} href={`/integratori/${scheda.slug}`} className="mk-read">
             Leggi tutta la scheda: {scheda.name} <ArrowRight aria-hidden />
           </Link>
-        ) : null}
+        ) : (
+          <Link prefetch={false} href={`/integratori/${c.id}`} className="mk-read">
+            Leggi la scheda breve: {c.nome} <ArrowRight aria-hidden />
+          </Link>
+        )}
+        {pagina ? null : (
+          <Link prefetch={false} href={`/market/${c.id}`} className="mk-read mk-read-2">
+            Come scegliere: {c.nome.toLowerCase()} <ArrowRight aria-hidden />
+          </Link>
+        )}
       </div>
       <div className="mk-trio-box">
         <ul className="mk-trio" aria-label={`${c.nome}: la scelta Cura Privata e due alternative`}>
           {prodotti.map((p) => (
-            <ProdottoCard key={p.id} p={p} />
+            <ProdottoCard key={p.id} p={p} economico={p.id === eco} />
           ))}
         </ul>
         {prodotti.length > 1 ? <p className="mk-scorri">Scorri per vedere le alternative.</p> : null}
-        <Confronto nome={c.nome} prodotti={prodotti} />
+        <Confronto nome={c.nome} prodotti={prodotti} id={`${c.id}-confronta`} aperto={pagina} />
       </div>
     </article>
   );

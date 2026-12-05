@@ -38,7 +38,7 @@ const PAGE_CONTEXT: Record<string, string> = {
   "/famiglia": "I referti di tutta la famiglia, i numeri nel tempo, i promemoria",
   "/strumenti/domande-per-il-medico": "Prepara la lista delle domande per la visita",
   "/malattie": "Dieci aree spiegate bene: pressione, diabete, mal di testa, sonno, peso, asma, colesterolo, tiroide, anemia, fegato",
-  "/diari": "Gratis: pressione, glicemia, mal di testa, sonno, peso, respiro. Come misurare bene e il diario da stampare",
+  "/diari": "Gratis: pressione, glicemia, mal di testa, sonno, peso, respiro, intestino. Come misurare bene e il diario da stampare",
 };
 
 /** Parole con cui si cerca una pagina senza conoscerne il nome. */
@@ -56,7 +56,7 @@ const PAGE_ALIASES: Record<string, string[]> = {
   "/referti/esempio": ["esempio", "prova", "demo", "pdf", "report"],
   "/contatti": ["assistenza", "aiuto", "email", "telefono", "scrivere"],
   "/strumenti": ["strumenti", "strumenti gratuiti", "gratis"],
-  "/diari": ["diario", "diari", "pressione", "misurare la pressione", "pressione a casa", "ipertensione", "glicemia a casa", "glucometro", "diabete", "mal di testa", "cefalea", "emicrania", "diario pressorio", "diario del sonno", "sonno", "insonnia", "dormire male", "peso", "pesarsi", "bilancia", "picco di flusso", "peak flow", "asma", "respiro"],
+  "/diari": ["diario", "diari", "pressione", "misurare la pressione", "pressione a casa", "ipertensione", "glicemia a casa", "glucometro", "diabete", "mal di testa", "cefalea", "emicrania", "diario pressorio", "diario del sonno", "sonno", "insonnia", "dormire male", "peso", "pesarsi", "bilancia", "picco di flusso", "peak flow", "asma", "respiro", "intestino", "scala di bristol", "stitichezza", "diarrea", "pancia gonfia"],
   "/glossario": ["glossario", "sigle", "parole", "dizionario", "significato"],
   "/malattie": ["malattie", "malattia", "disturbi", "patologie", "spiegazione malattie"],
 };

@@ -8,6 +8,7 @@ import {
   riepilogoPeso,
   riepilogoPressione,
   riepilogoRespiro,
+  riepilogoIntestino,
   riepilogoSonno,
   type VoceDiario,
 } from "./voci";
@@ -82,6 +83,13 @@ export function blocchiDiari(voci: VoceDiario[], oggi: string): BloccoDiario[] {
     if (b.min !== null && b.max !== null) r.push(`Da ${b.min} a ${b.max} L/min`);
     if (b.giorniConSpray) r.push(`Spray al bisogno: ${b.sprayTotale} volte in ${b.giorniConSpray} giorni`);
     out.push({ diario: "respiro", titolo: "Respiro, ultimi 14 giorni", periodo: per(b.dal, b.al), righe: r });
+  }
+
+  const i = riepilogoIntestino(voci, 14, oggi);
+  if (i.volte) {
+    const r = [`${String(i.alGiorno).replace(".", ",")} volte al giorno in media, in ${i.giorni} giorni compilati`, `Scala di Bristol: tipi 1–2 ${i.perGruppo.duri}, 3–5 ${i.perGruppo.medi}, 6–7 ${i.perGruppo.molli}`];
+    if (i.giorniGonfiore || i.giorniDolore) r.push(`Giorni con gonfiore ${i.giorniGonfiore}, con dolore ${i.giorniDolore}`);
+    out.push({ diario: "intestino", titolo: "Intestino, ultimi 14 giorni", periodo: per(i.dal, i.al), righe: r });
   }
 
   return out;

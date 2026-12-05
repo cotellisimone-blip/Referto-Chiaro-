@@ -1,5 +1,6 @@
 import { test, expect, type BrowserContext } from "@playwright/test";
 import { expectAccessible } from "./_lib/a11y";
+import { gotoReady } from "./_lib/ready";
 
 /**
  * Sezione sonno (22/11/2026): porte per problema, pagine tecniche, autovalutazioni scritte da noi, percorso di due
@@ -126,7 +127,8 @@ test("percorso: diario con minuti svegli e risveglio, efficienza, foglio con l'a
 });
 
 test("la ricerca porta alle pagine del sonno", async ({ page }) => {
-  await page.goto("/prenditi-cura-di-te/sonno");
+  // Il pulsante della ricerca risponde solo dopo l'idratazione: un clic prima va perso (succedeva su CI).
+  await gotoReady(page, "/prenditi-cura-di-te/sonno");
   await page.getByRole("button", { name: /cerca/i }).first().click();
   await page.getByRole("dialog").locator("input[type=search]").fill("polisonnografia");
   await expect(page.getByRole("dialog").getByRole("link").first()).toHaveAttribute("href", "/prenditi-cura-di-te/sonno/esame-del-sonno");

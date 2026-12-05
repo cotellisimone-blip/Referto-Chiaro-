@@ -5,6 +5,8 @@ import { ArrowLeft, ArrowRight, BookOpen, MessageCircleQuestionMark, TriangleAle
 import { INTEGRATORI, INTEGRATORI_COLORS, INTEGRATORI_GROUPS, INTEGRATORI_PRIMA_DI_TUTTO, getIntegratore } from "@/content/integratori";
 import { getGuide } from "@/content/guides";
 import { ProdottiScheda } from "@/components/market/prodotti-scheda";
+import { FrasiUE } from "@/components/sezioni/frasi-ue";
+import { CATEGORIE_MARKET } from "@/content/market";
 import "@/components/sezioni/tre-momenti.css";
 import "@/components/sezioni/sezioni.css";
 
@@ -85,6 +87,8 @@ export function IntegratoreArticle({ slug }: { slug: string }) {
                 ))}
               </ul>
             </section>
+            {/* 5/12/2026 («60 miglioramenti», sezione 1, punto 8): le frasi che l'UE permette, per riconoscere la pubblicità esagerata. */}
+            <FrasiUE categorie={CATEGORIE_MARKET.filter((c) => c.scheda === i.slug)} />
           </article>
           <aside className="ds-aside" aria-label="Da portare al medico">
             <div className="tm-ask">

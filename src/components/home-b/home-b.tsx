@@ -10,10 +10,14 @@ import { PRESTAZIONI, prestazionePrice } from "@/domain/prestazioni/listino";
 import { HomeSimboli, Ic } from "./simboli";
 import { HomeMoto } from "./moto";
 import { readTitolare } from "@/domain/titolare";
+import { readFlags } from "@/lib/feature-flags";
 import { ScaffaleStrip } from "@/components/scaffale/scaffale-strip";
 import "./home-b.css";
 import { AbHome } from "./ab-home";
 import { TemaDelMese } from "./tema-mese";
+import { ArrowRight } from "lucide-react";
+import { TesseraPersonale } from "./tessere-personali";
+import { MiniAndamento } from "./mini-andamento";
 
 /** Indirizzi delle pagine a cui portano le tessere. */
 export const HOME_B_LINKS = {
@@ -31,7 +35,20 @@ export const HOME_B_LINKS = {
   spazio: "/accedi",
   sonno: "/prenditi-cura-di-te/sonno",
   curaDiTe: "/prenditi-cura-di-te",
+  movimento: "/prenditi-cura-di-te/movimento",
+  stress: "/prenditi-cura-di-te/stress",
 } as const;
+
+/** 5/12/2026 («60 miglioramenti» 1.1): «Che cosa vuoi migliorare?», un tocco e sei nel punto giusto della pagina giusta. */
+const VUOI = [
+  { label: "Dormire meglio", href: "/prenditi-cura-di-te/sonno" },
+  { label: "La pancia", href: "/prevenzione/intestino-e-microbiota#fibre" },
+  { label: "Il peso", href: "/prevenzione/alimentazione#girovita" },
+  { label: "Mangiare meglio", href: "/prevenzione/alimentazione#piatto" },
+  { label: "Muovermi di più", href: "/prenditi-cura-di-te/movimento#contatore" },
+  { label: "Lo stress", href: "/prenditi-cura-di-te/stress#respiro" },
+  { label: "Capire un integratore", href: "/integratori#cerca" },
+];
 
 const v = (o: Record<string, string>) => o as CSSProperties;
 
@@ -453,7 +470,9 @@ export function HomeB() {
         </div>
       </section>
 
-      {/* 4 · Passo 5, «Prenditi cura di te»: i quattro mondi, gratis (22/11/2026: il sonno al posto dello screening, che sta nel passo 2) */}
+      {/* 4 · Passo 5, «Prenditi cura di te». 5/12/2026 («60 miglioramenti», sezione 1): domanda «Che cosa vuoi migliorare?»,
+          sei mondi (anche Movimento e Stress), un pulsante «Inizia» e due collegamenti di testo per tessera, il dato personale
+          per chi è entrato. Ogni tessera resta tutta toccabile: il titolo è un collegamento che la copre (hb-tile-x). */}
       <section className="hb-sec" id="esplora" aria-labelledby="hb-esplora-titolo">
         <div className="hb-wrap">
           <div className="hb-sec-h">
@@ -462,14 +481,28 @@ export function HomeB() {
               Quello che puoi migliorare <em>da oggi, gratis.</em>
             </h2>
           </div>
+          <nav className="hb-vuoi" aria-labelledby="hb-vuoi-t" data-testid="home-che-cosa-vuoi">
+            <p id="hb-vuoi-t">Che cosa vuoi migliorare?</p>
+            <ul>
+              {VUOI.map((x) => (
+                <li key={x.href}>
+                  <Link href={x.href}>{x.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <div className="hb-grid hb-g-mondi">
-            <Link className="hb-tile hb-k-in" href={HOME_B_LINKS.integratori}>
+            <div className="hb-tile hb-tile-x hb-k-in">
               <Ic id="in" className="hb-art" />
               <span className="hb-wi">
                 <Ic id="in" />
               </span>
-              <h3>Integratori</h3>
-              <p>Capire prima di prendere</p>
+              <h3>
+                <Link href={HOME_B_LINKS.integratori} className="hb-tile-a">
+                  Integratori
+                </Link>
+              </h3>
+              <p>Capire prima di prendere: che cosa dice l’Unione europea e quanto ne prendi in tutto</p>
               <span className="hb-mini hb-w-prove" aria-hidden="true">
                 <span className="hb-pv" style={v({ "--w": "92%" })}>
                   <b>Prove solide</b>
@@ -481,13 +514,28 @@ export function HomeB() {
                   <b>Da chiarire</b>
                 </span>
               </span>
-            </Link>
-            <Link className="hb-tile hb-k-mi" href={HOME_B_LINKS.intestino}>
+              <ul className="hb-tl" aria-label="Da leggere">
+                <li>
+                  <Link href="/integratori/vitamina-d">Vitamina D: a chi serve</Link>
+                </li>
+                <li>
+                  <Link href="/integratori#sommali">Sommali: quanta vitamina D prendi</Link>
+                </li>
+              </ul>
+              <Link href="/integratori#cerca" className="hb-inizia">
+                Cerca ciò che prendi <ArrowRight aria-hidden />
+              </Link>
+            </div>
+            <div className="hb-tile hb-tile-x hb-k-mi">
               <Ic id="mi" className="hb-art" />
               <span className="hb-wi">
                 <Ic id="mi" />
               </span>
-              <h3>Intestino e microbiota</h3>
+              <h3>
+                <Link href={HOME_B_LINKS.intestino} className="hb-tile-a">
+                  Intestino e microbiota
+                </Link>
+              </h3>
               <p>Equilibrio intestinale: fibre, fermentati, probiotici</p>
               <span className="hb-mini hb-w-svg hb-w-flora" aria-hidden="true">
                 <svg viewBox="0 0 240 62" preserveAspectRatio="xMidYMid slice" focusable="false">
@@ -513,13 +561,28 @@ export function HomeB() {
                   <circle className="hb-d" cx="234" cy="52" r="3" />
                 </svg>
               </span>
-            </Link>
-            <Link className="hb-tile hb-k-al" href={HOME_B_LINKS.alimentazione}>
+              <ul className="hb-tl" aria-label="Da leggere">
+                <li>
+                  <Link href="/prevenzione/intestino-e-microbiota#fibre">Quante fibre al giorno</Link>
+                </li>
+                <li>
+                  <Link href="/prevenzione/intestino-e-microbiota#segnali">Quando andare dal medico</Link>
+                </li>
+              </ul>
+              <Link href="/diari/intestino" className="hb-inizia">
+                Il diario della pancia <ArrowRight aria-hidden />
+              </Link>
+            </div>
+            <div className="hb-tile hb-tile-x hb-k-al">
               <Ic id="al" className="hb-art" />
               <span className="hb-wi">
                 <Ic id="al" />
               </span>
-              <h3>Alimentazione, peso e forma</h3>
+              <h3>
+                <Link href={HOME_B_LINKS.alimentazione} className="hb-tile-a">
+                  Alimentazione, peso e forma
+                </Link>
+              </h3>
               <p>Diete, proteine e aminoacidi, recupero</p>
               <span className="hb-mini hb-w-piatto" aria-hidden="true">
                 <svg viewBox="0 0 42 42" focusable="false">
@@ -533,13 +596,29 @@ export function HomeB() {
                   <i style={v({ "--o": ".3" })}>Proteine</i>
                 </span>
               </span>
-            </Link>
-            <Link className="hb-tile hb-k-sc" href={HOME_B_LINKS.sonno}>
+              <TesseraPersonale tipo="peso" />
+              <ul className="hb-tl" aria-label="Da leggere">
+                <li>
+                  <Link href="/prevenzione/alimentazione#calcola-proteine">Quante proteine ti servono</Link>
+                </li>
+                <li>
+                  <Link href="/prevenzione/alimentazione#girovita">Girovita e BMI</Link>
+                </li>
+              </ul>
+              <Link href="/prevenzione/alimentazione#calcola-proteine" className="hb-inizia">
+                Calcola le proteine <ArrowRight aria-hidden />
+              </Link>
+            </div>
+            <div className="hb-tile hb-tile-x hb-k-sc">
               <Ic id="so" className="hb-art" />
               <span className="hb-wi">
                 <Ic id="so" />
               </span>
-              <h3>Sonno</h3>
+              <h3>
+                <Link href={HOME_B_LINKS.sonno} className="hb-tile-a">
+                  Sonno
+                </Link>
+              </h3>
               <p>Addormentarsi, risvegli, russare: un percorso di due settimane</p>
               <span className="hb-mini hb-w-eta hb-w-sonno" aria-hidden="true">
                 <span className="hb-et-c">
@@ -552,20 +631,87 @@ export function HomeB() {
                   ))}
                 </span>
               </span>
-            </Link>
+              <TesseraPersonale tipo="sonno" />
+              <ul className="hb-tl" aria-label="Da leggere">
+                <li>
+                  <Link href="/prenditi-cura-di-te/sonno#ore">Quante ore per la tua età</Link>
+                </li>
+                <li>
+                  <Link href="/prenditi-cura-di-te/sonno/russo-e-sono-stanco">Russare: quando parlarne</Link>
+                </li>
+              </ul>
+              <Link href="/prenditi-cura-di-te/sonno/percorso-due-settimane" className="hb-inizia">
+                Inizia: 2 settimane <ArrowRight aria-hidden />
+              </Link>
+            </div>
+            <div className="hb-tile hb-tile-x hb-k-mo">
+              <Ic id="mo" className="hb-art" />
+              <span className="hb-wi">
+                <Ic id="mo" />
+              </span>
+              <h3>
+                <Link href={HOME_B_LINKS.movimento} className="hb-tile-a">
+                  Movimento
+                </Link>
+              </h3>
+              <p>150 minuti alla settimana: contali senza app e senza orologio</p>
+              <span className="hb-mini hb-w-min" aria-hidden="true">
+                <span className="hb-min-bar"><i style={v({ "--w": "64%" })} /></span>
+                <span className="hb-min-n"><b>96</b> di 150 minuti</span>
+              </span>
+              <ul className="hb-tl" aria-label="Da leggere">
+                <li>
+                  <Link href="/prenditi-cura-di-te/movimento#conta">Che cosa conta come movimento</Link>
+                </li>
+                <li>
+                  <Link href="/prenditi-cura-di-te/movimento#prima">Se hai una malattia del cuore</Link>
+                </li>
+              </ul>
+              <Link href="/prenditi-cura-di-te/movimento#contatore" className="hb-inizia">
+                Conta i minuti <ArrowRight aria-hidden />
+              </Link>
+            </div>
+            <div className="hb-tile hb-tile-x hb-k-st">
+              <Ic id="st" className="hb-art" />
+              <span className="hb-wi">
+                <Ic id="st" />
+              </span>
+              <h3>
+                <Link href={HOME_B_LINKS.stress} className="hb-tile-a">
+                  Stress
+                </Link>
+              </h3>
+              <p>Due minuti di respiro guidato e i segnali per cui chiedere aiuto</p>
+              <span className="hb-mini hb-w-resp" aria-hidden="true">
+                <span className="hb-resp-c" />
+                <span className="hb-resp-t">Inspira 4 · Espira 6</span>
+              </span>
+              <ul className="hb-tl" aria-label="Da leggere">
+                <li>
+                  <Link href="/prenditi-cura-di-te/stress#aiuto">Quando chiedere aiuto</Link>
+                </li>
+                <li>
+                  <Link href="/prenditi-cura-di-te/sonno/non-mi-addormento">Stress e sonno</Link>
+                </li>
+              </ul>
+              <Link href="/prenditi-cura-di-te/stress#respiro" className="hb-inizia">
+                Respira 2 minuti <ArrowRight aria-hidden />
+              </Link>
+            </div>
           </div>
           <p className="hb-foot-note">
             <Ic id="sh" className="hb-ic" />
             <span>
-              Più avanti anche <b>Stress</b> e <b>Movimento</b>.{" "}
-              <Link href={HOME_B_LINKS.curaDiTe}>Tutto il passo 5</Link>
+              Tutto gratis, senza registrarti. <Link href={HOME_B_LINKS.curaDiTe}>Tutto il passo 5</Link>
             </span>
           </p>
-          <ScaffaleStrip limit={3} id="scaffale" titolo="Dopo aver capito: il Market" />
+          <ScaffaleStrip limit={3} id="scaffale" titolo="Dopo aver capito: il Market" stagione />
         </div>
       </section>
 
-      {/* 5 · Sempre con te: vicino a casa e nel tempo */}
+      {/* 5 · Sempre con te: vicino a casa e nel tempo. 5/12/2026 («60 miglioramenti», sezione 3): la tua Regione e la mappa,
+          il tuo ultimo dato e il prossimo promemoria per chi è entrato, uno spazio di esempio senza registrarsi, la
+          sicurezza in tre righe al posto di tre «Gratis» uguali. */}
       <section className="hb-sec" id="sempre" aria-labelledby="hb-sempre-titolo">
         <div className="hb-wrap">
           <div className="hb-sec-h">
@@ -575,13 +721,17 @@ export function HomeB() {
             </h2>
           </div>
           <div className="hb-grid hb-g-sempre">
-            <Link className="hb-tile hb-k-vi" href={HOME_B_LINKS.vicino}>
+            <div className="hb-tile hb-tile-x hb-k-vi">
               <Ic id="vi" className="hb-art" />
               <span className="hb-wi">
                 <Ic id="vi" />
               </span>
-              <h3>Vicino a te</h3>
-              <p>Medico di famiglia, CUP, screening gratuiti, guardia medica pubblica</p>
+              <h3>
+                <Link href={HOME_B_LINKS.vicino} className="hb-tile-a">
+                  Vicino a te
+                </Link>
+              </h3>
+              <p>Medico di famiglia, CUP, esenzioni, tempi d’attesa, guardia medica: i recapiti della tua Regione</p>
               <span className="hb-mini hb-w-svg hb-w-map" aria-hidden="true">
                 <svg viewBox="0 0 240 62" preserveAspectRatio="xMidYMid slice" focusable="false">
                   <path className="hb-pk" d="M128 -4h48l10 28-32 12-30-14z" />
@@ -593,38 +743,53 @@ export function HomeB() {
                   <circle className="hb-pc" cx="152" cy="17" r="2.8" />
                 </svg>
               </span>
-              <span className="hb-chips">
-                <span className="hb-chip">Gratis</span>
-              </span>
-            </Link>
-            <Link className="hb-tile hb-k-te" href={HOME_B_LINKS.neltempo}>
+              <ul className="hb-tl" aria-label="Da leggere">
+                <li>
+                  <Link href="/vicino-a-te#esenzioni">Esenzione dal ticket</Link>
+                </li>
+                <li>
+                  <Link href="/vicino-a-te#tempi">Se il CUP non trova posto</Link>
+                </li>
+              </ul>
+              <Link href="/vicino-a-te#regione" className="hb-inizia">
+                Scegli la tua Regione <ArrowRight aria-hidden />
+              </Link>
+            </div>
+            <div className="hb-tile hb-tile-x hb-k-te">
               <Ic id="te" className="hb-art" />
               <span className="hb-wi">
                 <Ic id="te" />
               </span>
-              <h3>Nel tempo</h3>
+              <h3>
+                <Link href={HOME_B_LINKS.neltempo} className="hb-tile-a">
+                  Nel tempo
+                </Link>
+              </h3>
               <p>I referti in ordine, l’andamento dei valori, i promemoria</p>
-              <span className="hb-mini hb-w-svg hb-w-and" aria-hidden="true">
-                <svg viewBox="0 0 160 62" preserveAspectRatio="none" focusable="false">
-                  <rect className="hb-bn" x="0" y="25" width="160" height="20" />
-                  <path className="hb-bl" d="M0 25h160M0 45h160" />
-                  <path className="hb-ln" d="M14 16L47 30 80 24 113 38 146 33" />
-                  <path className="hb-pt" d="M14 16l.01 0M47 30l.01 0M80 24l.01 0M113 38l.01 0" />
-                  <path className="hb-pt hb-ul" d="M146 33l.01 0" />
-                  <path className="hb-uc" d="M146 33l.01 0" />
-                </svg>
-                <i className="hb-tag">Esempio</i>
-              </span>
-              <span className="hb-chips">
-                <span className="hb-chip">Gratis</span>
-              </span>
-            </Link>
-            <Link className="hb-tile hb-k-te hb-k-sp hb-span2" id="spazio" href={HOME_B_LINKS.spazio}>
+              <MiniAndamento />
+              <TesseraPersonale tipo="promemoria" />
+              <ul className="hb-tl" aria-label="Da leggere">
+                <li>
+                  <Link href="/la-mia-scheda">La tua salute in una pagina</Link>
+                </li>
+                <li>
+                  <Link href="/vicino-a-te#fascicolo">Dal Fascicolo sanitario al tuo spazio</Link>
+                </li>
+              </ul>
+              <Link href="/area-personale/nel-tempo" className="hb-inizia">
+                Apri il tuo andamento <ArrowRight aria-hidden />
+              </Link>
+            </div>
+            <div className="hb-tile hb-tile-x hb-k-te hb-k-sp hb-span2" id="spazio">
               <span className="hb-wi">
                 <Ic id="lucchetto" />
               </span>
-              <h3>Il tuo spazio, gratis</h3>
-              <p>I referti in ordine, i diari della salute, la mappa del Punto di Partenza e i promemoria: in un posto solo, che vedi solo tu.</p>
+              <h3>
+                <Link href={HOME_B_LINKS.spazio} className="hb-tile-a">
+                  Il tuo spazio, gratis
+                </Link>
+              </h3>
+              <p>I referti in ordine, i diari della salute, la mappa del Punto di Partenza, i promemoria e i tuoi familiari: in un posto solo, che vedi solo tu.</p>
               <span className="hb-mini hb-w-svg hb-w-sp" aria-hidden="true">
                 <svg viewBox="0 0 300 76" preserveAspectRatio="xMidYMid meet" focusable="false">
                   <g transform="translate(56 6)">
@@ -642,12 +807,29 @@ export function HomeB() {
                   </g>
                 </svg>
               </span>
-              <span className="hb-chips">
-                <span className="hb-chip">Gratis</span>
-                <span className="hb-chip">Solo tuo</span>
-                <span className="hb-chip">Lo cancelli quando vuoi</span>
-              </span>
-            </Link>
+              <ul className="hb-sicuro" aria-label="Come teniamo i tuoi dati">
+                <li>
+                  <b>Dove</b> Su server in Europa, cifrati.
+                </li>
+                <li>
+                  <b>Chi li vede</b> Solo tu, e chi decidi tu.
+                </li>
+                <li>
+                  <b>Quando vuoi</b> Li scarichi o li cancelli con un tocco.
+                </li>
+              </ul>
+              <div className="hb-sp-act">
+                <Link href={readFlags().demoMode ? "/accedi#demo-titolo" : "/referti/esempio"} className="hb-inizia" data-testid="home-spazio-esempio">
+                  Guarda uno spazio di esempio <ArrowRight aria-hidden />
+                </Link>
+                <Link href="/famiglia" className="hb-tl-1">
+                  Anche per un genitore o un figlio
+                </Link>
+                <Link href="/sicurezza-e-privacy" className="hb-tl-1">
+                  Sicurezza e privacy
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       </section>

@@ -116,3 +116,8 @@ a.ht-voce:focus-visible{border-radius:22px}
 :root[data-theme="dark"] a.ht-voce:hover{border-color:rgba(var(--tg),.6)}
 
 @media (prefers-reduced-motion:reduce){.ht-voce,.ht-voce-go svg,.ht-btn svg{transition:none}}
+/* 5/12/2026: Movimento e Stress («60 miglioramenti» 1.10–1.11) */
+:root:not([data-theme="dark"]) .ht-mo{--tb:#e4f3f1;--tc:#c9ebe5;--ta:#11655e;--hl:#9fe0d6}
+:root:not([data-theme="dark"]) .ht-st{--tb:#f1ebf4;--tc:#e3d6ec;--ta:#6a3f7e;--hl:#dcc4ea}
+:root[data-theme="dark"] .ht-mo{--ta:#7be0d2;--tg:123,224,210}
+:root[data-theme="dark"] .ht-st{--ta:#e0b8f0;--tg:214,170,236}

@@ -3,8 +3,21 @@ import AxeBuilder from "@axe-core/playwright";
 
 /** 5/12/2026: i «20 punti per vendere e trattenere». */
 const AXE = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-const axe = async (page: import("@playwright/test").Page) =>
-  (await new AxeBuilder({ page }).withTags(AXE).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+// Come in _lib/a11y.ts: prima si aspettano le animazioni d'ingresso, altrimenti axe misura i colori a metà dissolvenza.
+const axe = async (page: import("@playwright/test").Page) => {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime ?? Infinity))
+        .filter((a) => (a as CSSAnimation).animationName !== "luce-richiamo")
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
+  return (await new AxeBuilder({ page }).withTags(AXE).analyze()).violations.map(
+    (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
+  );
+};
 
 test.describe("venti punti", () => {
   test("pagina per valore: risposta breve, quando non aspettare, dati strutturati, WhatsApp", async ({ page }) => {

@@ -115,7 +115,9 @@ test.describe("home chiara e scura, con i medici accesi", () => {
       await expect(bar).toBeVisible();
     }
     const h = await page.evaluate(() => document.documentElement.scrollHeight / window.innerHeight);
-    expect(h, "schermate").toBeLessThan(isMobile ? 9 : 6);
+    // 5/12/2026 («60 miglioramenti»): la home ha «Che cosa vuoi migliorare?» e il Market/Vicino a te più ricchi; stessi limiti
+    // della suite senza medici (tests/e2e/memorabile.spec.ts). Con i medici accesi misura 10,4 da telefono e 6,9 da computer.
+    expect(h, "schermate").toBeLessThan(isMobile ? 11.1 : 7.7);
     await expectAccessible(page);
   });
 

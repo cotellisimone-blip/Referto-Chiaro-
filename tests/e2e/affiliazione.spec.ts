@@ -29,8 +29,12 @@ test("il Market: cinque sezioni, le quattro fasi dell'intestino, una scelta per 
   const tutte = await page.locator("main [data-prodotto]").count();
   expect(tutte).toBe(scelte * 3);
   await expect(page.getByTestId("scaffale-firma").first()).toContainText("in attesa della firma di un farmacista");
-  // I prezzi dei prodotti li mostra la farmacia: nelle sezioni nessun €.
-  for (const s of await page.locator("[data-testid^=market-sezione-]").all()) await expect(s).not.toContainText("€");
+  // I prezzi li mostra la farmacia. 5/12/2026: l'unico € ammesso è il costo al giorno («circa 0,65 € al giorno»), con
+  // la data in cui è stato letto.
+  for (const s of await page.locator("[data-testid^=market-sezione-]").all()) {
+    expect((await s.innerText()).replace(/circa \d+,\d{2}\s€( al giorno)?/g, "")).not.toContain("€");
+  }
+  await expect(page.locator("main")).toContainText("5 dicembre 2026");
   // Il vecchio indirizzo porta al Market.
   await page.goto("/scaffale");
   await expect(page).toHaveURL(/\/market$/);
@@ -94,7 +98,7 @@ test("il Market: confronto dei tre prodotti, «Che cosa dice l'UE» nella scelta
   await cfr.locator("summary").click();
   await expect(cfr.getByRole("row")).toHaveCount(4);
   await expect(cfr.getByRole("row").nth(1)).toContainText("La scelta Cura Privata");
-  await expect(cfr).not.toContainText("€");
+  expect((await cfr.innerText()).replace(/circa \d+,\d{2}\s€/g, "")).not.toContain("€");
   await expect(cfr.locator("a")).toHaveCount(0);
   await expect(page.getByTestId("market-sezione-vitamine").getByTestId("market-sub").locator("a[href='#vitamina-c']")).toBeVisible();
   await expect(page.getByTestId("market-torna-su")).toHaveCount(5);

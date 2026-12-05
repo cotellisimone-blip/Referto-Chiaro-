@@ -72,5 +72,11 @@ export function vociEsempio(oggi: string): NuovaVoce[] {
       { diario: "respiro", profileId: null, at: `${day}T20:30`, note: null, dati: { pef: sera, momento: "sera", spray: null } },
     );
   });
+  // 5/12/2026: dieci giorni del diario dell'intestino (tipo della scala di Bristol, gonfiore, dolore).
+  const I: [number, boolean, boolean][] = [[2, true, false], [3, true, false], [2, true, true], [4, false, false], [3, false, false], [4, false, false], [4, false, false], [5, false, false], [4, false, false], [4, false, false]];
+  I.forEach(([bristol, gonfiore, dolore], i) => {
+    const day = addDays(oggi, -(I.length - i));
+    out.push({ diario: "intestino", profileId: null, at: `${day}T08:10`, note: i === 3 ? "Più fibre da ieri" : null, dati: { bristol, gonfiore, dolore } });
+  });
   return out;
 }

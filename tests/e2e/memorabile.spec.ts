@@ -149,7 +149,10 @@ test.describe("home chiara e scura", () => {
     // 27/11/2026: +1 riga nel piè di pagina («Cura Privata o un’AI gratuita?»); la home è invariata.
     // 3/12/2026: +2 voci nel piè di pagina (Il Market, Regala referti spiegati); la home è invariata.
     // 5/12/2026 (venti punti): + la striscia «Questo mese» (una riga di titolo e due collegamenti) e 2 voci nel piè di pagina.
-    expect(h, "schermate").toBeLessThan(isMobile ? 9.3 : 6.35);
+    // 5/12/2026 («60 miglioramenti», sì di Simone a tutti i punti che non servono lui): le tre sezioni arricchite (domanda
+    // «che cosa vuoi migliorare», Movimento e Stress, due letture e un'azione per tessera, il tuo dato, il grafico
+    // da toccare, il tuo spazio spiegato) allungano la home di circa 1,8 schermate da telefono e 1,3 da computer.
+    expect(h, "schermate").toBeLessThan(isMobile ? 11.1 : 7.7);
     await expectAccessible(page);
   });
 
@@ -192,7 +195,8 @@ test.describe("home chiara e scura", () => {
     await expect(page).toHaveURL(/\/guide\/emocromo$/);
     // Il Market (3/12/2026): prodotti di esempio dichiarati, nessun prezzo
     await page.goto("/market");
-    await expect(page.getByTestId("market-sezione-vitamine")).not.toContainText("€");
+    // 5/12/2026: l'unico € ammesso è il costo al giorno, con la data in cui è stato letto in farmacia.
+    expect((await page.getByTestId("market-sezione-vitamine").innerText()).replace(/circa \d+,\d{2}\s€( al giorno)?/g, "")).not.toContain("€");
     await expect(page.locator("main [data-testid=market]")).toContainText("Esempio");
   });
 });

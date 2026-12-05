@@ -2,10 +2,23 @@ import { ProssimoPasso } from "@/components/site/prossimo-passo";
 import type { Metadata } from "next";
 import { TemaPage, type TemaSezione } from "@/components/temi/tema";
 import { PageLd } from "@/components/site/page-ld";
+import "@/components/strumenti-salute/strumenti.css";
+import "@/components/vicino/vicino.css";
+import { SezioneStrumento, FaqVisibili } from "@/components/strumenti-salute/sezione";
+import { RegioneScelta } from "@/components/vicino/regione-scelta";
+import { Esenzioni, Fascicolo, FonteRegioni, Mappa, ProntoSoccorso, ServiziVicini, Tempi, Vaccini } from "@/components/vicino/blocchi";
+import { REGIONI_VERIFICA } from "@/content/regioni";
+
+const FAQ = [
+  { q: "Che cosa vogliono dire le lettere U, B, D e P sulla ricetta?", a: "Sono le classi di priorità: U entro 72 ore, B entro 10 giorni, D entro 30 giorni per le visite e 60 per gli esami strumentali, P entro 120 giorni." },
+  { q: "Chi non paga il ticket?", a: "Per reddito: i codici nazionali E01 (sotto i 6 e oltre i 65 anni, reddito familiare fino a 36.151,98 euro), E02 (disoccupati), E03 (pensione sociale), E04 (pensione al minimo oltre i 60 anni). Poi le esenzioni per malattia cronica o rara e per invalidità. Le Regioni possono aggiungerne." },
+  { q: "Che numero chiamo di notte se il mio medico non c'è?", a: "La guardia medica: il 116117 dove è attivo, altrimenti il numero indicato dalla tua ASL. In emergenza, il 112." },
+  { q: "Come scarico un referto dal Fascicolo sanitario?", a: "Entra nel Fascicolo della tua Regione con SPID, CIE o tessera sanitaria, apri la sezione dei referti e scarica il PDF. Poi puoi caricarlo nel tuo spazio di Cura Privata." },
+];
 
 export const metadata: Metadata = {
   title: "Vicino a te: i servizi pubblici",
-  description: "Medico di famiglia, CUP, Fascicolo sanitario, screening gratuiti, guardia medica pubblica: che cosa sono e come si usano. Gratis.",
+  description: "CUP online della tua Regione, esenzioni dal ticket, tempi d’attesa, Fascicolo sanitario, guardia medica, codici del pronto soccorso e vaccini. Gratis.",
   alternates: { canonical: "/vicino-a-te" },
 };
 
@@ -64,7 +77,7 @@ const SEZIONI: TemaSezione[] = [
 export default function VicinoATePage() {
   return (
     <>
-      <PageLd path="/vicino-a-te" meta={metadata} name="Vicino a te" />
+      <PageLd path="/vicino-a-te" meta={metadata} name="Vicino a te" faq={FAQ} />
       <TemaPage
         tono="vi"
         icona="vi"
@@ -72,8 +85,26 @@ export default function VicinoATePage() {
         titolo="Il servizio pubblico,"
         em="vicino a te."
         lead="Medico di famiglia, CUP, screening gratuiti, guardia medica pubblica: che cosa sono e come si usano. Gratis, per tutti."
-        bozzaTesto="Informazioni generali: nomi, numeri e siti cambiano da Regione a Regione. Per la tua zona guarda il sito della tua Regione e della tua ATS o ASL. La mappa dei servizi vicini è in preparazione."
+        bozzaTesto="Informazioni generali: nomi, numeri e siti cambiano da Regione a Regione. Scegli la tua Regione qui sotto; per i dettagli conta il sito della tua ATS o ASL."
         sezioni={SEZIONI}
+        dopo={
+          <>
+            <SezioneStrumento id="regione" kicker="La tua Regione" titolo="Prenotare, il Fascicolo, la guardia medica: dove si fa da te" testo="Scegli la Regione: ti mostriamo il CUP online, il Fascicolo sanitario e come funziona il 116117. La scelta resta su questo telefono.">
+              <RegioneScelta />
+              <FonteRegioni data={REGIONI_VERIFICA} />
+            </SezioneStrumento>
+            <Mappa />
+            <Tempi />
+            <Esenzioni />
+            <Fascicolo />
+            <ProntoSoccorso />
+            <Vaccini />
+            <ServiziVicini />
+            <SezioneStrumento id="domande" kicker="Domande frequenti" titolo="Le domande sul servizio pubblico">
+              <FaqVisibili faq={FAQ} />
+            </SezioneStrumento>
+          </>
+        }
         azioni={[
           { href: "/prevenzione/screening", label: "Gli screening gratuiti", primary: true },
           { href: "/guide/fascicolo-sanitario-elettronico", label: "Il Fascicolo sanitario" },
