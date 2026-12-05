@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { INTEGRATORI, INTEGRATORI_GROUPS, getIntegratore } from "@/content/integratori";
 import { IntegratoreArticle } from "@/components/sezioni/integratore-article";
 import { SchedaBreve } from "@/components/sezioni/scheda-breve";
+import { PageLd } from "@/components/site/page-ld";
 import { schedeBrevi, schedaBreve } from "@/content/market";
 import { NOINDEX_DRAFT, absoluteUrl, breadcrumbLd, indexingEnabled, integratoreIndexable, jsonLd, metaDescription, pageTitle } from "@/lib/seo";
 import "@/components/sezioni/tre-momenti.css";
@@ -50,7 +51,20 @@ export default async function IntegratorePage({ params }: PageProps<"/integrator
   if (!i) {
     const c = schedaBreve(slug);
     if (!c) notFound();
-    return <SchedaBreve c={c} />;
+    return (
+      <>
+        <PageLd
+          path={`/integratori/${c.id}`}
+          meta={{ title: titleOf(c.nome), description: metaDescription(`${c.nome}: ${c.cosE}`) }}
+          name={c.nome}
+          trail={[
+            { name: "Prenditi cura di te", path: "/prenditi-cura-di-te" },
+            { name: "Guide agli integratori", path: "/integratori" },
+          ]}
+        />
+        <SchedaBreve c={c} />
+      </>
+    );
   }
   const ld = [
     {

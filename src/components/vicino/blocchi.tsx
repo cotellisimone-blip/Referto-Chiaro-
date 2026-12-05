@@ -101,8 +101,8 @@ export function Tempi() {
         <div>
           <h3>Se il CUP ti dà una data più lontana</h3>
           <p>
-            Chiedi se ci sono altre sedi o altre date, anche fuori dal tuo comune. Se nessuna rispetta i tempi, molte Regioni hanno un «percorso di tutela»: la prestazione
-            ti viene garantita entro i tempi, pagando solo il ticket. Chiedi all’URP (ufficio relazioni con il pubblico) della tua ASL.
+            Chiedi se ci sono altre sedi o altre date, anche fuori dal tuo comune. Se nessuna rispetta i tempi, molte Regioni hanno un «percorso di tutela»: l’ASL
+            deve trovarti un posto entro i tempi, anche in una struttura privata convenzionata o in libera professione, pagando solo il ticket. Chiedi all’URP (ufficio relazioni con il pubblico) della tua ASL.
           </p>
         </div>
         <div>

@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ categoria
   const c = categoriaMarket(categoria);
   if (!c) return {};
   return {
-    title: pageTitle(`${titolo(c.nome)}: criteri e tre prodotti a confronto`),
+    title: pageTitle(`${titolo(c.nome)}: tre a confronto`.length <= 50 ? `${titolo(c.nome)}: tre a confronto` : titolo(c.nome)),
     description: metaDescription(`${c.nome}: che cosa sono, come leggere l'etichetta, quanto costano al giorno e tre prodotti a confronto. ${c.invito}`),
     alternates: { canonical: `/market/${c.id}` },
   };

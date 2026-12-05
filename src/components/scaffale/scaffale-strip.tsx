@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, ExternalLink, Scale } from "lucide-react";
 import { costoTesto } from "@/content/market-dati";
-import { AVVISO_COMMISSIONE_ESEMPIO, categorieDiStagione } from "@/content/market-guida";
+import { AVVISO_COMMISSIONE_ESEMPIO, MARKET_STAGIONE } from "@/content/market-guida";
+import { PerStagione } from "@/components/strumenti-salute/per-stagione";
 import { Jar } from "@/components/wow/jar";
 import { getIntegratore } from "@/content/integratori";
 import { categoriaMarket } from "@/content/market";
@@ -24,6 +25,7 @@ export function ScaffaleStrip({
   id = "scaffale",
   criteri = true,
   stagione = false,
+  sta = null,
 }: {
   scheda?: string;
   titolo?: string;
@@ -32,9 +34,12 @@ export function ScaffaleStrip({
   criteri?: boolean;
   /** 5/12/2026 (sezione 2, punto 8): in home le categorie di stagione invece dei soliti tre prodotti per l'intestino. */
   stagione?: boolean;
+  /** La stagione già scelta (uso interno: con `stagione` si preparano le quattro versioni). */
+  sta?: { titolo: string; categorie: string[] } | null;
 }) {
+  if (stagione && !sta)
+    return <PerStagione voci={MARKET_STAGIONE.map((x) => ({ mesi: x.mesi, node: <ScaffaleStrip scheda={scheda} titolo={titolo} limit={limit} id={id} criteri={criteri} sta={x} /> }))} />;
   // 3/12/2026: nel Market ci sono tre prodotti per categoria; qui solo le scelte Cura Privata.
-  const sta = stagione ? categorieDiStagione() : null;
   const scelte = prodottiScaffale(scheda).filter((p) => p.ruolo === "scelta");
   const all = sta ? sta.categorie.flatMap((c) => scelte.filter((p) => p.categoria === c)) : scelte;
   const list = limit ? all.slice(0, limit) : all;
@@ -54,7 +59,7 @@ export function ScaffaleStrip({
         <h2 id={`${id}-t`} className="scf-t">
           {titolo ?? (esempi ? "Dopo aver capito: la selezione Cura Privata, per ora di esempio" : "Dopo aver capito: la selezione Cura Privata")}
         </h2>
-        {sta ? <p className="scf-sta">{sta.titolo}, le categorie più cercate</p> : null}
+        {sta ? <p className="scf-sta">{sta.titolo}: le categorie di stagione</p> : null}
         {/* 5/12/2026 (sezione 2, punto 17): una riga sola; le avvertenze restano, dentro «Perché e come scegliamo». */}
         <p className="scf-d">Prima di cominciare un integratore chiedi al medico o al farmacista, soprattutto se prendi farmaci.</p>
         <details className="scf-perche">

@@ -2,7 +2,7 @@
 
 import { Dumbbell, Plus, RotateCcw } from "lucide-react";
 import { MOVIMENTO_OBIETTIVO } from "@/content/benessere";
-import { lunediIso, num, useLocale } from "./memoria";
+import { lunediIso, num, useLocale, useOggi } from "./memoria";
 
 /**
  * I minuti della settimana (5/12/2026, «60 miglioramenti» 1.16). OMS 2020: 150 minuti di attività moderata a settimana,
@@ -11,7 +11,8 @@ import { lunediIso, num, useLocale } from "./memoria";
 type Sett = { min: number; intensi: number; forza: number };
 
 export function ContaMinuti() {
-  const [s, setS] = useLocale<Sett>(`cp-movimento-${lunediIso()}`, { min: 0, intensi: 0, forza: 0 });
+  const oggi = useOggi();
+  const [s, setS] = useLocale<Sett>(oggi ? `cp-movimento-${lunediIso(oggi)}` : null, { min: 0, intensi: 0, forza: 0 });
   const [m, setM] = useLocale("cp-movimento-ultimo", "30");
   const tot = s.min + s.intensi * 2;
   const pct = Math.min(100, Math.round((tot / MOVIMENTO_OBIETTIVO) * 100));

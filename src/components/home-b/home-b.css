@@ -509,7 +509,7 @@ html[data-ab="b"] .hb-hero .ab-b{display:inline}
 :root[data-theme="dark"] .hb-home .hb-inizia{background:rgba(var(--tg),.92);color:#06222b}
 .hb-tile-x > .hb-mini{margin-top:auto}
 .hb-tuo{position:relative;z-index:2;display:block;width:100%;padding:.45rem .6rem;border-radius:12px;background:color-mix(in srgb,var(--ta) 12%,transparent);font-size:.875rem;font-weight:700;line-height:1.35}
-.hb-tuo b{display:inline-block;margin-right:.3rem;padding:.05rem .4rem;border-radius:6px;background:var(--ta);color:#fff;font-size:.8125rem;letter-spacing:.04em;text-transform:uppercase}
+.hb-tuo b{display:inline-block;margin-right:.3rem;padding:.05rem .4rem;border-radius:6px;background:var(--ta);color:#fff;font-size:.875rem;letter-spacing:.04em;text-transform:uppercase}
 :root[data-theme="dark"] .hb-home .hb-tuo b{color:#06222b}
 .hb-vuoi{margin:0 0 1rem}
 .hb-vuoi p{margin:0 0 .5rem;font-weight:800;font-size:1rem}
@@ -532,10 +532,10 @@ html[data-ab="b"] .hb-hero .ab-b{display:inline}
 @keyframes hb-respira{0%,100%{transform:scale(.7)}40%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.hb-resp-c{animation:none}}
 .hb-and-x{padding-bottom:.6rem}
-.hb-and-tap{position:absolute;left:.6rem;right:.6rem;top:.55rem;height:62px}
-.hb-and-tap button{position:absolute;top:0;width:44px;height:62px;margin-left:-22px;border:0;padding:0;background:transparent;cursor:pointer;border-radius:10px}
+.hb-and-tap{position:absolute;left:0;right:0;top:.55rem;height:62px}
+.hb-and-tap button{position:absolute;top:0;width:20%;height:62px;border:0;padding:0;background:transparent;cursor:pointer;border-radius:10px}
 .hb-and-tap button:focus-visible{outline:2px solid var(--ta);outline-offset:-2px}
-.hb-and-lab{display:block;font-size:.875rem;font-weight:600;line-height:1.35}
+.hb-and-lab{display:block;font-size:.875rem;font-weight:600;line-height:1.35;color:var(--mini-fg,#10303b)}
 .hb-and-lab b{font-size:.9375rem;font-weight:800}
 .hb-sicuro{list-style:none;margin:.2rem 0 0;padding:0;display:grid;gap:.3rem;font-size:.9375rem;line-height:1.4}
 .hb-sicuro b{display:inline-block;min-width:6.5rem;color:var(--ta)}

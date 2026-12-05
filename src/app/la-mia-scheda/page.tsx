@@ -7,7 +7,7 @@ import { SchedaPersonale } from "@/components/strumenti-salute/scheda-personale"
 
 export const metadata: Metadata = {
   title: "La mia scheda: la salute in una pagina",
-  description: "Allergie, farmaci e integratori, malattie, medico e contatto di emergenza in una pagina da mostrare al pronto soccorso o in vacanza. Gratis, resta sul tuo telefono.",
+  description: "Allergie, farmaci, integratori, malattie e chi avvisare in una pagina da mostrare al pronto soccorso o in vacanza. Gratis, resta sul tuo telefono.",
   alternates: { canonical: "/la-mia-scheda" },
 };
 

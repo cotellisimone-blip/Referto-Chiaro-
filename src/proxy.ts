@@ -6,6 +6,8 @@ import { MALATTIE } from "@/content/malattie";
 import { INTEGRATORI } from "@/content/integratori";
 import { AUTOVALUTAZIONI, SONNO_PAGINE } from "@/content/sonno";
 import { DIARI } from "@/domain/diari/catalogo";
+import { CATEGORIE_MARKET, schedeBrevi } from "@/content/market";
+import { REGIONI } from "@/content/regioni";
 
 /**
  * 27/11/2026 (fase 1): gli elenchi chiusi di ogni sezione con pagine per voce. Un indirizzo che non è nell'elenco
@@ -15,7 +17,10 @@ const SLUGS: Record<string, Set<string>> = {
   guide: new Set(GUIDES.map((g) => g.slug)),
   glossario: new Set(GLOSSARY.map((e) => e.slug)),
   malattie: new Set(MALATTIE.filter((m) => m.slug !== "sonno").map((m) => m.slug)),
-  integratori: new Set(INTEGRATORI.map((i) => i.slug)),
+  // 5/12/2026: anche le schede brevi delle categorie del Market senza scheda completa.
+  integratori: new Set([...INTEGRATORI.map((i) => i.slug), ...schedeBrevi().map((c) => c.id)]),
+  market: new Set(CATEGORIE_MARKET.map((c) => c.id)),
+  "vicino-a-te": new Set(REGIONI.map((r) => r.slug)),
   diari: new Set(DIARI.map((d) => d.slug)),
   "prenditi-cura-di-te/sonno": new Set([...SONNO_PAGINE.map((p) => p.slug), ...AUTOVALUTAZIONI.map((a) => a.slug)]),
 };
@@ -39,7 +44,7 @@ export function proxy(req: NextRequest) {
     headers.set("x-cp-path", req.nextUrl.pathname);
     return NextResponse.next({ request: { headers } });
   }
-  const m = req.nextUrl.pathname.match(/^\/(guide|glossario|malattie|integratori|diari|prenditi-cura-di-te\/sonno)\/([^/]+)\/?$/);
+  const m = req.nextUrl.pathname.match(/^\/(guide|glossario|malattie|integratori|diari|market|vicino-a-te|prenditi-cura-di-te\/sonno)\/([^/]+)\/?$/);
   if (!m) return NextResponse.next();
   let slug = m[2];
   try {
@@ -58,6 +63,8 @@ export const config = {
     "/malattie/:slug",
     "/integratori/:slug",
     "/diari/:slug",
+    "/market/:slug",
+    "/vicino-a-te/:slug",
     "/prenditi-cura-di-te/sonno/:slug",
     "/area-personale",
     "/area-personale/:path*",

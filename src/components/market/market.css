@@ -337,21 +337,21 @@
 .mk [data-filtrato]{display:none}
 .mk-dati{margin:1rem 0 0;display:grid;gap:.55rem;font-size:.9375rem;line-height:1.45}
 .mk-dati>div{display:grid;gap:.1rem}
-.mk-dati dt{font-size:.8125rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--color-muted)}
+.mk-dati dt{font-size:.875rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--color-muted)}
 .mk-dati dd{margin:0;color:var(--color-ink-soft)}
 .mk-dati-costo dd{display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .6rem}
 .mk-dati-costo b{font-family:var(--mk-serif);font-weight:500;font-size:1.3rem;color:var(--color-ink)}
 .mk-dati-costo small{font-size:.875rem;color:var(--color-muted)}
 .mk-dati-att dd{color:var(--color-warn-ink,var(--color-ink))}
 .mk-dic{list-style:none;margin:.75rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.35rem}
-.mk-dic li{padding:.2rem .6rem;border-radius:999px;border:1px solid var(--mk-line);font-size:.8125rem;font-weight:700;color:var(--color-ink-soft)}
-.mk-eco{display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--color-teal) 14%,transparent);color:var(--color-teal-deep);font-size:.8125rem;font-weight:800}
+.mk-dic li{padding:.2rem .6rem;border-radius:999px;border:1px solid var(--mk-line);font-size:.875rem;font-weight:700;color:var(--color-ink-soft)}
+.mk-eco{display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--color-teal) 14%,transparent);color:var(--color-teal-deep);font-size:.875rem;font-weight:800}
 .mk-eco svg{width:.95rem;height:.95rem}
 .mk-salva{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;margin-top:.35rem;padding:.35rem .9rem;border-radius:999px;border:1px solid var(--mk-line);background:transparent;color:var(--color-ink);font-weight:700;font-size:.9375rem;cursor:pointer}
 .mk-salva svg{width:1rem;height:1rem;color:var(--mk-gold)}
 .mk-salva.is-on{border-color:var(--mk-gold-line);background:var(--mk-gold-soft)}
 .mk-salva:focus-visible{outline:3px solid var(--color-focus);outline-offset:2px}
-.mk-rilev{display:flex;gap:.4rem;margin:.6rem 0 0;font-size:.8125rem;line-height:1.45;color:var(--color-muted)}
+.mk-rilev{display:flex;gap:.4rem;margin:.6rem 0 0;font-size:.875rem;line-height:1.45;color:var(--color-muted)}
 .mk-rilev svg{flex:none;width:.95rem;height:.95rem;margin-top:.15rem}
 .mk-capire{display:flex;gap:.6rem;margin:1rem 0 0;font-size:.9375rem;line-height:1.55;color:var(--color-ink-soft)}
 .mk-capire svg{flex:none;width:1.1rem;height:1.1rem;margin-top:.2rem;color:var(--mk-gold)}

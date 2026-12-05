@@ -523,7 +523,7 @@ export function HomeB() {
                 </li>
               </ul>
               <Link href="/integratori#cerca" className="hb-inizia">
-                Cerca quello che prendi <ArrowRight aria-hidden />
+                Cerca ciò che prendi <ArrowRight aria-hidden />
               </Link>
             </div>
             <div className="hb-tile hb-tile-x hb-k-mi">
@@ -570,7 +570,7 @@ export function HomeB() {
                 </li>
               </ul>
               <Link href="/diari/intestino" className="hb-inizia">
-                Apri il diario dell’intestino <ArrowRight aria-hidden />
+                Il diario della pancia <ArrowRight aria-hidden />
               </Link>
             </div>
             <div className="hb-tile hb-tile-x hb-k-al">
@@ -606,7 +606,7 @@ export function HomeB() {
                 </li>
               </ul>
               <Link href="/prevenzione/alimentazione#calcola-proteine" className="hb-inizia">
-                Calcola le tue proteine <ArrowRight aria-hidden />
+                Calcola le proteine <ArrowRight aria-hidden />
               </Link>
             </div>
             <div className="hb-tile hb-tile-x hb-k-sc">
@@ -641,7 +641,7 @@ export function HomeB() {
                 </li>
               </ul>
               <Link href="/prenditi-cura-di-te/sonno/percorso-due-settimane" className="hb-inizia">
-                Inizia le due settimane <ArrowRight aria-hidden />
+                Inizia: 2 settimane <ArrowRight aria-hidden />
               </Link>
             </div>
             <div className="hb-tile hb-tile-x hb-k-mo">
@@ -668,7 +668,7 @@ export function HomeB() {
                 </li>
               </ul>
               <Link href="/prenditi-cura-di-te/movimento#contatore" className="hb-inizia">
-                Conta i minuti della settimana <ArrowRight aria-hidden />
+                Conta i minuti <ArrowRight aria-hidden />
               </Link>
             </div>
             <div className="hb-tile hb-tile-x hb-k-st">
@@ -695,7 +695,7 @@ export function HomeB() {
                 </li>
               </ul>
               <Link href="/prenditi-cura-di-te/stress#respiro" className="hb-inizia">
-                Respira con noi, 2 minuti <ArrowRight aria-hidden />
+                Respira 2 minuti <ArrowRight aria-hidden />
               </Link>
             </div>
           </div>

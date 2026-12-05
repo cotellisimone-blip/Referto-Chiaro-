@@ -2,11 +2,12 @@
 
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import { CIBI_FIBRE, FIBRE_OBIETTIVO } from "@/content/benessere";
-import { fmt, oggiIso, useLocale } from "./memoria";
+import { fmt, oggiIso, useLocale, useOggi } from "./memoria";
 
 /** Contatore delle fibre di oggi (5/12/2026, «60 miglioramenti» 1.10). Conti con valori indicativi: non è un giudizio. */
 export function ContaFibre() {
-  const [porzioni, setPorzioni] = useLocale<Record<string, number>>(`cp-fibre-${oggiIso()}`, {});
+  const oggi = useOggi();
+  const [porzioni, setPorzioni] = useLocale<Record<string, number>>(oggi ? `cp-fibre-${oggiIso(oggi)}` : null, {});
   const tot = CIBI_FIBRE.reduce((s, c) => s + (porzioni[c.id] ?? 0) * c.g, 0);
   const pct = Math.min(100, Math.round((tot / FIBRE_OBIETTIVO) * 100));
   const gruppi = [...new Set(CIBI_FIBRE.map((c) => c.gruppo))];

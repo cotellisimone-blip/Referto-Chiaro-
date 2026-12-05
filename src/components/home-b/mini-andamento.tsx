@@ -30,7 +30,7 @@ export function MiniAndamento() {
       </svg>
       <span className="hb-and-tap" role="group" aria-label="Colesterolo totale di esempio: tocca un punto">
         {PUNTI.map((q, k) => (
-          <button key={q.x} type="button" style={{ left: `${(q.x / 160) * 100}%` }} aria-pressed={k === i} aria-label={`${q.data}: ${q.val}`} onClick={() => setI(k)} />
+          <button key={q.x} type="button" style={{ left: `${k * 20}%` }} aria-pressed={k === i} aria-label={`${q.data}: ${q.val}`} onClick={() => setI(k)} />
         ))}
       </span>
       <span className="hb-and-lab" aria-live="polite">

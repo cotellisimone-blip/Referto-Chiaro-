@@ -120,7 +120,7 @@ export default function IntestinoPage() {
                 Vuoi tenere traccia della pancia? C’è il <Link href="/diari/intestino">diario dell’intestino</Link>, con la scala di Bristol.
               </p>
             </SezioneStrumento>
-            <SezioneStrumento id="domande" kicker="Domande frequenti" titolo="Le domande che ci fanno più spesso">
+            <SezioneStrumento id="domande" kicker="Domande frequenti" titolo="Le domande sull’intestino">
               <FaqVisibili faq={FAQ} />
             </SezioneStrumento>
           </>

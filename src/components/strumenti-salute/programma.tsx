@@ -1,7 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
-import { oggiIso, useLocale } from "./memoria";
+import { oggiIso, useLocale, useOggi } from "./memoria";
 
 /**
  * Un programma di 14 giorni (5/12/2026, «60 miglioramenti» 1.18), sul modello del percorso del sonno: un piccolo gesto
@@ -10,8 +10,9 @@ import { oggiIso, useLocale } from "./memoria";
  */
 export function Programma14({ chiave, titolo, gesti }: { chiave: string; titolo: string; gesti: string[] }) {
   const [p, setP] = useLocale<{ inizio: string | null; fatti: number[] }>(`cp-programma-${chiave}`, { inizio: null, fatti: [] });
-  const oggi = oggiIso();
-  const giorno = p.inizio ? Math.min(14, Math.floor((Date.parse(oggi) - Date.parse(p.inizio)) / 86_400_000) + 1) : 0;
+  const adesso = useOggi();
+  const oggi = adesso ? oggiIso(adesso) : "";
+  const giorno = p.inizio && oggi ? Math.min(14, Math.floor((Date.parse(oggi) - Date.parse(p.inizio)) / 86_400_000) + 1) : 0;
   if (!p.inizio)
     return (
       <div className="ss-box" data-testid={`programma-${chiave}`}>
@@ -23,7 +24,7 @@ export function Programma14({ chiave, titolo, gesti }: { chiave: string; titolo:
             </li>
           ))}
         </ol>
-        <button type="button" className="ss-btn" onClick={() => setP({ inizio: oggi, fatti: [] })}>
+        <button type="button" className="ss-btn" disabled={!oggi} onClick={() => setP({ inizio: oggi, fatti: [] })}>
           Comincio oggi
         </button>
         <p className="ss-nota">Resta solo su questo telefono: niente account, niente email.</p>

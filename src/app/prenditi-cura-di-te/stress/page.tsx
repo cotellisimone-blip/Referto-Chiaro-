@@ -6,7 +6,7 @@ import { Respiro } from "@/components/strumenti-salute/respiro";
 import { FaqVisibili, SezioneStrumento } from "@/components/strumenti-salute/sezione";
 
 export const metadata: Metadata = {
-  title: "Stress: respiro guidato, pause e quando chiedere aiuto",
+  title: "Stress: respiro guidato e quando chiedere aiuto",
   description: "Che cosa aiuta davvero con lo stress di tutti i giorni, un respiro guidato di due minuti gratis e i segnali per cui parlarne con il medico.",
   alternates: { canonical: "/prenditi-cura-di-te/stress" },
 };

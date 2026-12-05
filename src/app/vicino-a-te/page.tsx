@@ -18,7 +18,7 @@ const FAQ = [
 
 export const metadata: Metadata = {
   title: "Vicino a te: i servizi pubblici",
-  description: "CUP online della tua Regione, esenzioni dal ticket, tempi d’attesa U B D P, Fascicolo sanitario, guardia medica, codici del pronto soccorso e vaccini per adulti. Gratis.",
+  description: "CUP online della tua Regione, esenzioni dal ticket, tempi d’attesa, Fascicolo sanitario, guardia medica, codici del pronto soccorso e vaccini. Gratis.",
   alternates: { canonical: "/vicino-a-te" },
 };
 

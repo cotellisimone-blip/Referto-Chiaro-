@@ -38,6 +38,6 @@
 .scf-perche{margin-top:.35rem}
 .scf-perche summary{display:inline-flex;align-items:center;min-height:44px;font-weight:800;color:var(--color-teal-deep);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .scf-costo{margin:.35rem 0 0;font-weight:800;color:var(--color-ink)}
-.scf-comm{margin:.4rem 0 0;font-size:.8125rem;line-height:1.45;color:var(--color-muted)}
+.scf-comm{margin:.4rem 0 0;font-size:.875rem;line-height:1.45;color:var(--color-muted)}
 .scf-cfr{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;margin-top:.3rem;font-weight:800;color:var(--color-teal-deep);text-decoration:underline;text-underline-offset:4px}
 .scf-cfr svg{width:1rem;height:1rem;flex:none}

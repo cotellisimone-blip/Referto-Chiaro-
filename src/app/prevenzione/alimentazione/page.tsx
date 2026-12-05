@@ -5,7 +5,8 @@ import "@/components/strumenti-salute/strumenti.css";
 import { CalcolaProteine } from "@/components/strumenti-salute/proteine";
 import { GirovitaBmi } from "@/components/strumenti-salute/girovita";
 import { FaqVisibili, SezioneStrumento } from "@/components/strumenti-salute/sezione";
-import { MENU_STAGIONE, menuDiStagione } from "@/content/benessere";
+import { MENU_STAGIONE } from "@/content/benessere";
+import { PerStagione } from "@/components/strumenti-salute/per-stagione";
 
 const GIORNI = ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"];
 
@@ -120,8 +121,33 @@ export default function AlimentazionePage() {
   );
 }
 
+function Menu({ ora }: { ora: (typeof MENU_STAGIONE)[number] }) {
+  return (
+    <SezioneStrumento id="menu" kicker={`Una settimana di ${ora.nome.toLowerCase()}`} titolo="Idee per la settimana, con la verdura di stagione" testo="Pranzo e cena, solo idee: non è una dieta. Con una condizione seguita dal medico contano le sue indicazioni.">
+      <ol className="ss-menu">
+        {ora.giorni.map((g, i) => (
+          <li key={g}>
+            <b>{GIORNI[i]}</b> <span>{g}</span>
+          </li>
+        ))}
+      </ol>
+      {MENU_STAGIONE.filter((m) => m.nome !== ora.nome).map((m) => (
+        <details key={m.nome} className="ss-altre">
+          <summary>La settimana di {m.nome.toLowerCase()}</summary>
+          <ol className="ss-menu">
+            {m.giorni.map((g, i) => (
+              <li key={g}>
+                <b>{GIORNI[i]}</b> <span>{g}</span>
+              </li>
+            ))}
+          </ol>
+        </details>
+      ))}
+    </SezioneStrumento>
+  );
+}
+
 function Strumenti() {
-  const ora = menuDiStagione();
   return (
     <>
       <SezioneStrumento id="calcola-proteine" kicker="Strumento gratis" titolo="Quante proteine ti servono?" testo="Scrivi peso ed età: ti diciamo i grammi al giorno indicati per un adulto sano, e a che cosa corrispondono nel piatto.">
@@ -139,27 +165,7 @@ function Strumenti() {
           ))}
         </ul>
       </SezioneStrumento>
-      <SezioneStrumento id="menu" kicker={`Una settimana di ${ora.nome.toLowerCase()}`} titolo="Idee per la settimana, con la verdura di stagione" testo="Pranzo e cena, solo idee: non è una dieta. Con una condizione seguita dal medico contano le sue indicazioni.">
-        <ol className="ss-menu">
-          {ora.giorni.map((g, i) => (
-            <li key={g}>
-              <b>{GIORNI[i]}</b> <span>{g}</span>
-            </li>
-          ))}
-        </ol>
-        {MENU_STAGIONE.filter((m) => m.nome !== ora.nome).map((m) => (
-          <details key={m.nome} className="ss-altre">
-            <summary>La settimana di {m.nome.toLowerCase()}</summary>
-            <ol className="ss-menu">
-              {m.giorni.map((g, i) => (
-                <li key={g}>
-                  <b>{GIORNI[i]}</b> <span>{g}</span>
-                </li>
-              ))}
-            </ol>
-          </details>
-        ))}
-      </SezioneStrumento>
+      <PerStagione voci={MENU_STAGIONE.map((ora) => ({ mesi: ora.mesi, node: <Menu ora={ora} /> }))} />
       <SezioneStrumento id="domande" kicker="Domande frequenti" titolo="Peso, proteine, girovita">
         <FaqVisibili faq={FAQ} />
       </SezioneStrumento>
