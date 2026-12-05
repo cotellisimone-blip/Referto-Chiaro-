@@ -2,6 +2,7 @@ import { TrackClicks } from "@/components/site/track";
 import type { Metadata, Viewport } from "next";
 import { SITE_URL, indexingEnabled, jsonLd, organizationLd } from "@/lib/seo";
 import { readTitolare } from "@/domain/titolare";
+import { statistiche } from "@/lib/statistiche";
 import localFont from "next/font/local";
 import { Suspense } from "react";
 import { SiteHeader, SiteHeaderView } from "@/components/site/site-header";
@@ -56,11 +57,14 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   const org = organizationLd(readTitolare());
+  const stat = statistiche();
   return (
     <html lang="it" data-theme="light" className={`${manrope.variable} ${fraunces.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: PREFS_INIT_SCRIPT }} />
         {org ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(org) }} /> : null}
+        {/* 5/12/2026 (punto 18): statistiche senza cookie, solo se configurate. */}
+        {stat ? <script defer data-domain={stat.domain} src={stat.src} /> : null}
       </head>
       <body className="flex min-h-full flex-col">
         <a

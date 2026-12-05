@@ -38,11 +38,27 @@ export interface FarmacistaSelezione {
 
 /** La farmacia partner, se configurata per intero; altrimenti null (lo Scaffale mostra solo esempi). */
 export function farmaciaPartner(env: Env = process.env): FarmaciaPartner | null {
-  const nome = env.AFFILIATE_FARMACIA_NOME?.trim();
-  const dominio = env.AFFILIATE_FARMACIA_DOMINIO?.trim().toLowerCase();
-  const link = env.AFFILIATE_FARMACIA_LINK?.trim();
+  const awin = linkAwin(env);
+  // Con Awin (Redcare) bastano i due numeri del programma: nome e dominio sono già quelli del Market.
+  const nome = env.AFFILIATE_FARMACIA_NOME?.trim() || (awin ? "Redcare" : undefined);
+  const dominio = env.AFFILIATE_FARMACIA_DOMINIO?.trim().toLowerCase() || (awin ? "www.redcare.it" : undefined);
+  const link = env.AFFILIATE_FARMACIA_LINK?.trim() || awin || undefined;
   if (!nome || !dominio || !link || !link.startsWith("https://") || !link.includes("{url}")) return null;
   return { nome: nome.slice(0, 60), dominio, link };
+}
+
+/**
+ * 5/12/2026 (punto 12 dei «20 punti»): il collegamento di Awin, la rete su cui sta Redcare. Dopo l'approvazione del
+ * programma bastano due numeri dal pannello di Awin:
+ *   AWIN_MERCHANT_ID="NNNNN"    (il numero del programma Redcare, «Advertiser ID»)
+ *   AWIN_PUBLISHER_ID="NNNNNN"  (il nostro numero di publisher)
+ * Il formato è quello dei «deep link» di Awin: cread.php con awinmid, awinaffid e ued (la pagina, codificata).
+ */
+export function linkAwin(env: Env = process.env): string | null {
+  const mid = env.AWIN_MERCHANT_ID?.trim();
+  const aff = env.AWIN_PUBLISHER_ID?.trim();
+  if (!mid || !aff || !/^\d{1,10}$/.test(mid) || !/^\d{1,10}$/.test(aff)) return null;
+  return `https://www.awin1.com/cread.php?awinmid=${mid}&awinaffid=${aff}&clickref=cura-privata&ued={url}`;
 }
 
 /** Il farmacista che ha firmato la selezione, se c'è. Formato: «nome|iscrizione|AAAA-MM-GG». */

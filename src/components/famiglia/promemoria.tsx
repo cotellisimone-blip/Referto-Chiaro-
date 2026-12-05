@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { whatsappHref } from "@/components/ui/condividi-whatsapp";
 import { useSearchParams } from "next/navigation";
 import { clsx } from "clsx";
 import {
@@ -14,6 +15,7 @@ import {
   FlaskConical,
   Loader2,
   Mail,
+  MessageCircle,
   RotateCcw,
   Stethoscope,
   Trash2,
@@ -311,6 +313,20 @@ function ReminderRow({
             >
               <CalendarPlus aria-hidden className="h-4 w-4" /> Aggiungi al
               calendario
+            </a>
+          ) : null}
+          {/* 5/12/2026 (punto 15 dei «20 punti»): il promemoria su WhatsApp, a sé stessi o a un familiare. Il testo lo
+              sceglie la persona prima di inviarlo; noi non mandiamo nulla a WhatsApp. */}
+          {!r.doneAt ? (
+            <a
+              href={whatsappHref(`Promemoria: ${r.title}, il ${new Date(`${r.dueDate}T12:00:00`).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" })}.`)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-secondary btn-sm"
+              data-testid="promemoria-whatsapp"
+              data-track="condividi-wa"
+            >
+              <MessageCircle aria-hidden className="h-4 w-4" /> Su WhatsApp
             </a>
           ) : null}
           <button

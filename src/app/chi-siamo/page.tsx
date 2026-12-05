@@ -1,13 +1,15 @@
 import { pageTitle } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ALargeSmall, ArrowRight, BookOpenCheck, CircleHelp, Footprints, SearchCheck, TextAlignStart, X } from "lucide-react";
+import { ALargeSmall, ArrowRight, BadgeCheck, Building2, ServerCog, UserRound, BookOpenCheck, CircleHelp, Footprints, SearchCheck, TextAlignStart, X } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Photo } from "@/components/ui/photo";
 import { Section } from "@/components/ui/section";
 import { ILLUSTRATIVE_PHOTOS, SHOW_ILLUSTRATIVE_PHOTOS } from "@/content/media";
 import { domicilioEnabled, mediciEnabled, videoconsultoEnabled } from "@/lib/medici";
 import { PageLd } from "@/components/site/page-ld";
+import { readFondatore, readTitolare, regioneDati } from "@/domain/titolare";
+import { revisioneContenuti } from "@/content/revisione-medica";
 
 /** 14/11/2026: senza medici (src/lib/medici.ts) i testi dicono solo quello che c'è. */
 const MEDICI = mediciEnabled();
@@ -36,6 +38,9 @@ const NOT_HERE = ["Testimonianze inventate", "Numeri di utenti gonfiati", "Medic
 
 export default function Page() {
   const photo = ILLUSTRATIVE_PHOTOS.mani;
+  const fondatore = readFondatore();
+  const titolare = readTitolare();
+  const rev = revisioneContenuti();
   return (
     <>
       <PageLd path="/chi-siamo" meta={metadata} name="Chi siamo" />
@@ -66,6 +71,62 @@ export default function Page() {
           </div>
         </div>
       </section>
+
+      {/* 5/12/2026 (punto 9 dei «20 punti»): chi c'è dietro, con nomi veri. Senza dati veri, il blocco dice che cosa arriverà. */}
+      <Section id="chi-ce-dietro" tone="mist" eyebrow="Chi c'è dietro" title="Persone vere, dati in Europa." size="md">
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:gap-5 lg:grid-cols-2" data-testid="chi-ce-dietro">
+          <li className="tile-card" data-testid={fondatore ? "fondatore" : "fondatore-in-arrivo"}>
+            {fondatore?.foto ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={fondatore.foto} alt={`Foto di ${fondatore.nome}`} width={72} height={72} className="h-[4.5rem] w-[4.5rem] shrink-0 rounded-full object-cover" />
+            ) : (
+              <span aria-hidden className="tile-ico">
+                <UserRound />
+              </span>
+            )}
+            <div>
+              <h3 className="tile-card-title">{fondatore ? `${fondatore.nome}, ${fondatore.ruolo.toLowerCase()}` : "Chi ha creato Cura Privata"}</h3>
+              <p className="tile-card-text">{fondatore ? `«${fondatore.frase}»` : "Qui troverai il nome, la foto e la storia di chi ha creato Cura Privata, prima dell'apertura."}</p>
+            </div>
+          </li>
+          <li className="tile-card">
+            <span aria-hidden className="tile-ico">
+              <Building2 />
+            </span>
+            <div>
+              <h3 className="tile-card-title">L&apos;azienda</h3>
+              <p className="tile-card-text" data-testid={titolare ? "titolare" : "titolare-in-arrivo"}>
+                {titolare ? `${titolare.name}, partita IVA ${titolare.vat}${titolare.address ? `, ${titolare.address}` : ""}.` : "Ragione sociale, partita IVA e sede compariranno qui e in fondo a ogni pagina prima dell'apertura."}
+              </p>
+            </div>
+          </li>
+          <li className="tile-card">
+            <span aria-hidden className="tile-ico">
+              <ServerCog />
+            </span>
+            <div>
+              <h3 className="tile-card-title">Dove stanno i tuoi dati</h3>
+              <p className="tile-card-text">
+                {`I tuoi referti restano ${regioneDati()}, cifrati. Non li vendiamo e non li usiamo per la pubblicità. Puoi scaricarli o cancellarli tutti dalle Impostazioni, con un tocco.`}
+              </p>
+            </div>
+          </li>
+          <li className="tile-card">
+            <span aria-hidden className="tile-ico">
+              <BadgeCheck />
+            </span>
+            <div>
+              <h3 className="tile-card-title">Chi rilegge le pagine sulla salute</h3>
+              <p className="tile-card-text">
+                {rev ? `${rev.revisore.nome}, ${rev.revisore.qualifica.toLowerCase()} (${rev.revisore.ordine}).` : "Un medico iscritto all'Ordine, con nome e cognome, prima dell'apertura."}{" "}
+                <Link href="/come-scriviamo" className="link">
+                  Come scriviamo
+                </Link>
+              </p>
+            </div>
+          </li>
+        </ul>
+      </Section>
 
       <Section id="valori" title="In che cosa crediamo.">
         <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:gap-5 lg:grid-cols-3">

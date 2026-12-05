@@ -482,3 +482,13 @@ html.hb-anim .hb-w-map .hb-on{animation:hb-onda 2.6s ease-out infinite}
   .hb-lg i{overflow-wrap:normal;gap:.3rem}
   .hb-lg i::before{width:7px;height:7px}
 }
+
+/* 5/12/2026 (punto 20): prova A/B del titolo. */
+.hb-hero .ab-b{display:none}
+html[data-ab="b"] .hb-hero .ab-a{display:none}
+html[data-ab="b"] .hb-hero .ab-b{display:inline}
+.hb-mese{padding-block:.5rem 1rem}
+.hb-mese-box{display:grid;gap:.35rem}
+.hb-mese-titolo{font-size:1.3125rem;line-height:1.3}
+.hb-mese-link{display:flex;flex-wrap:wrap;gap:0 1.5rem}
+.hb-mese-link a{display:inline-flex;align-items:center;min-height:2.75rem;font-weight:700;text-decoration:underline;text-underline-offset:.2em}

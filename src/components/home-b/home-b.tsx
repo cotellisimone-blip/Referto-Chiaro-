@@ -12,6 +12,8 @@ import { HomeMoto } from "./moto";
 import { readTitolare } from "@/domain/titolare";
 import { ScaffaleStrip } from "@/components/scaffale/scaffale-strip";
 import "./home-b.css";
+import { AbHome } from "./ab-home";
+import { TemaDelMese } from "./tema-mese";
 
 /** Indirizzi delle pagine a cui portano le tessere. */
 export const HOME_B_LINKS = {
@@ -67,9 +69,16 @@ export function HomeB() {
         <div className="hb-wrap hb-hero-g">
           <div className="hb-hero-t">
             <p className="hb-kicker">Gratis per cominciare</p>
+            {/* 5/12/2026 (punto 20): prova A/B del titolo. Senza script si vede A; il B solo con data-ab="b" su <html>. */}
             <h1 id="hb-titolo">
-              La tua salute, <em>tutta in una pagina.</em>
+              <span className="ab-a">
+                La tua salute, <em>tutta in una pagina.</em>
+              </span>
+              <span className="ab-b">
+                I tuoi esami, <em>finalmente chiari.</em>
+              </span>
             </h1>
+            <AbHome />
             {/* 22/11/2026 (analisi di chiarezza, punti 9 e 12, sì di Simone): la frase dice che cosa fa il sito, passo per passo. */}
             <p className="hb-lead">Cinque passi per capire la tua salute e prendertene cura: poche domande su di te, gli esami da conoscere, il referto spiegato, un medico se serve. E ogni giorno sonno, alimentazione e intestino.</p>
           </div>
@@ -642,6 +651,9 @@ export function HomeB() {
           </div>
         </div>
       </section>
+
+      {/* 5/12/2026 (punto 17): il tema del mese, un motivo per tornare. */}
+      <TemaDelMese iniziale={0} />
 
       {/* 6 · Perché fidarsi, in quattro righe */}
       <section className="hb-sec hb-sec-trust" aria-label="Perché fidarsi">

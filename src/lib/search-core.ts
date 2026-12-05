@@ -6,7 +6,7 @@
  */
 /** 17/11/2026 (20 interventi, punto 8): entrano le schede degli integratori. */
 /** 22/11/2026: entrano le pagine per malattia. */
-export type SearchKind = "malattia" | "guida" | "integratore" | "termine" | "pagina";
+export type SearchKind = "malattia" | "guida" | "valore" | "integratore" | "termine" | "pagina";
 
 export interface SearchItem {
   kind: SearchKind;
@@ -110,7 +110,8 @@ export function searchSite(index: SearchItem[], query: string, limit = 12): Sear
   const stripped = kept.join(" ");
   // 22/11/2026: «glicemia alta» è anche una pagina della sezione Malattie. Se la ricerca esatta trova solo malattie,
   // si aggiungono dietro le guide della parola senza aggettivi: chi lo scrive trova la malattia e l'esame.
-  if (exact.length && exact.every((i) => i.kind === "malattia") && stripped && stripped !== q) {
+  // 5/12/2026: lo stesso per le pagine «valore alto/basso» (TSH alto → pagina del valore, poi la guida al TSH).
+  if (exact.length && exact.every((i) => i.kind === "malattia" || i.kind === "valore") && stripped && stripped !== q) {
     const seen = new Set(exact.map((i) => i.href));
     const more = searchIndex(index, stripped, limit).filter((i) => !seen.has(i.href));
     return { items: [...exact, ...more].slice(0, limit), mode: "esatta" };
@@ -222,6 +223,8 @@ export function searchIndex(index: SearchItem[], query: string, limit = 12): Sea
     // 22/11/2026: la pagina di malattia pesa come una guida. Chi scrive il nome di una malattia trova la sua pagina
     // (titolo o sinonimo esatto), chi scrive il nome di un esame trova la guida: una domanda, una pagina.
     if (item.kind === "malattia") score += 26;
+    // 5/12/2026: «tsh alto» porta alla pagina del valore; «tsh» da solo resta alla guida (+25 contro +24).
+    if (item.kind === "valore") score += 24;
     if (item.kind === "pagina") score -= 2;
     // A parità, i titoli brevi (sigle) vincono: chi scrive «tsh» vuole TSH, non «Anticorpi anti-TSH».
     score -= Math.min(title.length, 60) / 100;

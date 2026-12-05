@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { clsx } from "clsx";
-import { Activity, ArrowRight, BookOpenText, Compass, FileText, HeartPulse, Leaf, Pill, Search, SpellCheck, Stethoscope, X } from "lucide-react";
+import { Activity, ArrowRight, BookOpenText, Compass, FileText, HeartPulse, Leaf, Pill, Search, SpellCheck, Stethoscope, X, TrendingUp } from "lucide-react";
 import { mediciEnabled, videoconsultoEnabled } from "@/lib/medici";
 import { searchSite, type SearchItem, type SearchKind } from "@/lib/search-core";
 
@@ -20,6 +20,7 @@ const SUGGESTIONS = ["Emocromo", "TSH", "Glicemia", "Colesterolo LDL", "Ferritin
 const KIND: Record<SearchKind, { label: string; Icon: typeof FileText }> = {
   malattia: { label: "Malattie", Icon: Activity },
   guida: { label: "Guide agli esami", Icon: BookOpenText },
+  valore: { label: "Valori alti o bassi", Icon: TrendingUp },
   integratore: { label: "Guide agli integratori", Icon: Pill },
   termine: { label: "Glossario", Icon: SpellCheck },
   pagina: { label: "Pagine", Icon: FileText },

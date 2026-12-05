@@ -16,8 +16,9 @@ test("punto 1 · la ricerca capisce «glicemia alta» e un errore di battitura, 
   await gotoReady(page, "/");
   await page.getByRole("button", { name: isMobile ? "Cerca nel sito" : "Apri la ricerca" }).first().click();
   const campo = page.getByRole("dialog").locator("input[type=search]");
+  // 5/12/2026 (venti punti, punto 3): «creatinina alta» ha ora la sua pagina, in cima; la guida all'esame segue.
   await campo.fill("creatinina alta");
-  await expect(page.getByTestId("search-hint")).toBeVisible();
+  await expect(page.locator('a[data-result][href="/valori/creatinina-alta"]').first()).toBeVisible();
   await expect(page.locator('a[data-result][href="/guide/creatinina"]').first()).toBeVisible();
   // 22/11/2026: «glicemia alta» è anche una pagina Malattie: si vedono la malattia e la guida all'esame.
   await campo.fill("glicemia alta");

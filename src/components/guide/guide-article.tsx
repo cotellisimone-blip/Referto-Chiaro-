@@ -10,6 +10,7 @@ import { getGuide } from "@/content/guides";
 import { getGlossaryEntry } from "@/content/glossario";
 import { integratoriForGuide } from "@/content/integratori";
 import { malattiaHref, malattiePerGuida } from "@/content/malattie";
+import { valoreHref, valoriPerGuida } from "@/content/valori";
 import { FaqList } from "@/components/ui/faq-list";
 import { ReviewNotice } from "./review-notice";
 import { Breadcrumbs } from "./breadcrumbs";
@@ -19,18 +20,8 @@ import { PercorsoSezioni } from "@/components/sezioni/parts";
 import "@/components/sezioni/tre-momenti.css";
 import "@/components/sezioni/sezioni.css";
 
-/** Prima frase di un paragrafo, per il riquadro «In breve» (stesso testo già validato, nessuna parola nuova). */
-
-export function firstSentence(p: string) {
-  const m = p.match(/^(.+?[.!?])(\s|$)/);
-  const first = m ? m[1] : p;
-  if (first.length <= 130) return first;
-  // Frase lunga: ci si ferma alla prima pausa forte (due punti o punto e virgola), senza aggiungere parole.
-  const cut = first.search(/[:;]/);
-  if (cut > 30 && cut <= 130) return `${first.slice(0, cut)}.`;
-  // Mai una frase tagliata a metà: piuttosto la frase intera. Le righe lunghe hanno un testo dedicato in in-breve.ts.
-  return first;
-}
+export { firstSentence } from "@/lib/prima-frase";
+import { firstSentence } from "@/lib/prima-frase";
 
 /** Modello di pagina di una guida: stesse sezioni per tutte, così la lettura è prevedibile. */
 export function GuideArticle({ guide }: { guide: Guide }) {
@@ -230,6 +221,20 @@ export function GuideArticle({ guide }: { guide: Guide }) {
             <div className="hidden lg:block">
               <TableOfContents items={toc} />
             </div>
+            {valoriPerGuida(guide.slug).length ? (
+              <div className="side-card" data-testid="guida-valori">
+                <p className="side-card-title">Il tuo valore è alto o basso?</p>
+                <ul className="link-list mt-1">
+                  {valoriPerGuida(guide.slug).map((v) => (
+                    <li key={v.slug}>
+                      <Link prefetch={false} href={valoreHref(v.slug)} className="link">
+                        {v.nome}: che cosa vuol dire
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
             {malattie.length ? (
               <div className="side-card" data-testid="guida-malattie">
                 <p className="side-card-title">Se vuoi capire la malattia</p>

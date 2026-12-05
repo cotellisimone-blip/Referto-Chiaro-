@@ -2,7 +2,8 @@ import "server-only";
 import { BRESCIA_CAPS } from "@/domain/prestazioni/engine";
 import { audit, withSystem } from "@/db/client";
 import { publicConfig, readFlags } from "@/lib/feature-flags";
-import { PDP_EVENTS, VETRINA_EVENTS } from "@/domain/metrics/funnel";
+import { revisioneContenuti, revisioneScaduta } from "@/content/revisione-medica";
+import { CRESCITA_EVENTS, PDP_EVENTS, VETRINA_EVENTS } from "@/domain/metrics/funnel";
 import { summarizeAiRuns } from "@/domain/costi-ai";
 
 /** Letture di sistema riservate all'admin (dopo requireRole + 2FA). Ogni lettura è registrata. */
@@ -65,6 +66,8 @@ export function adminConfig() {
     public: publicConfig(flags),
     payments: key.startsWith("sk_live_") ? "stripe-live (richiede gate)" : key.startsWith("sk_test_") ? "stripe-test" : "simulato",
     database: process.env.DATABASE_URL ? "postgresql" : `pglite (${process.env.PGLITE_DATA_DIR ?? "memoria"})`,
+    // 5/12/2026 (punto 2): la revisione medica dei contenuti e la sua scadenza.
+    revisione: revisioneScaduta() ? "SCADUTA: serve una nuova revisione" : revisioneContenuti() ? `fino al ${revisioneContenuti()!.prossima}` : "nessuna (pagine in bozza)",
   };
 }
 
@@ -86,6 +89,7 @@ export async function adminFunnel(adminId: string, days = 30) {
         "cta-parere": counters["cta-parere"] ?? 0,
         ...Object.fromEntries(PDP_EVENTS.map((e) => [e, counters[e] ?? 0])),
         ...Object.fromEntries(VETRINA_EVENTS.map((e) => [e, counters[e] ?? 0])),
+        ...Object.fromEntries(CRESCITA_EVENTS.map((e) => [e, counters[e] ?? 0])),
         uploads: await one(`SELECT count(*)::int AS n FROM documents d JOIN users u ON u.id = d.user_id WHERE ${real} AND d.created_at >= ${since}`),
         checkoutCapisci: await one(`SELECT count(*)::int AS n FROM orders o JOIN users u ON u.id = o.user_id WHERE ${real} AND o.service = 'essenziale' AND o.created_at >= ${since}`),
         paidCapisci: await one(`SELECT count(*)::int AS n FROM orders o JOIN users u ON u.id = o.user_id WHERE ${real} AND o.service = 'essenziale' AND o.status = 'paid' AND o.created_at >= ${since}`),

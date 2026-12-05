@@ -23,6 +23,12 @@ export function currentSource(): Source {
 }
 
 export function track(event: string) {
+  // 5/12/2026 (punto 18): lo stesso evento anche a Plausible, se c'è (statistiche senza cookie).
+  try {
+    (window as Window & { plausible?: (e: string) => void }).plausible?.(event);
+  } catch {
+    /* niente */
+  }
   try {
     const body = new Blob([JSON.stringify({ event, source: currentSource() })], { type: "application/json" });
     if (!navigator.sendBeacon?.("/api/v1/public/evento", body)) void fetch("/api/v1/public/evento", { method: "POST", body, keepalive: true });

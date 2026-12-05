@@ -13,6 +13,10 @@ import { ExplanationView } from "@/components/report/explanation-view";
 import { Stepper } from "@/components/report/stepper";
 import { INFORMATIVE_NOTE, coreService } from "@/domain/offerta";
 import { ProssimoControllo } from "./prossimo-controllo";
+import { AnteprimaGratis } from "./anteprima-gratis";
+import { TrePassi } from "./tre-passi";
+import { InstallaApp } from "./installa-app";
+import type { Anteprima } from "@/domain/reporting/anteprima";
 import { ANNO_PERSONA_REFERTI, annoPersonaDisplay, annoPersonaEnabled } from "@/domain/convenienza";
 import { api, formatDate } from "./api";
 import { StatusChip } from "./status-chip";
@@ -74,6 +78,7 @@ interface Quote {
   pacchetto?: { amount: string; each: string; note: string; label: string } | null;
   garanzia?: string | null;
   breve?: string | null;
+  metodi?: string | null;
 }
 
 /**
@@ -182,6 +187,13 @@ export function DocumentWorkflow({ documentId, paidNote = "none" }: { documentId
 
   // Prezzo personale di «Capisci» (primo referto o standard), calcolato dal server.
   const docStatus = doc?.status;
+  // 5/12/2026 (punto 7): l'anteprima gratuita dei valori confermati, prima di pagare.
+  const [anteprima, setAnteprima] = useState<Anteprima | null>(null);
+  const verifiedAt = doc?.verification?.verifiedAt;
+  useEffect(() => {
+    if (docStatus !== "verified" || !verifiedAt) return;
+    api<Anteprima>(`/api/v1/area/documents/${documentId}/anteprima`).then(setAnteprima).catch(() => setAnteprima(null));
+  }, [docStatus, verifiedAt, documentId]);
   useEffect(() => {
     if (!docStatus || !["verified", "ready"].includes(docStatus) || quote) return;
     api<Quote>("/api/v1/area/orders/preventivo").then(setQuote).catch(() => setQuote(null));
@@ -416,7 +428,7 @@ export function DocumentWorkflow({ documentId, paidNote = "none" }: { documentId
           </h1>
           <div className="mt-5 grid gap-6 sm:mt-8 lg:grid-cols-[minmax(0,42rem)_minmax(0,1fr)] lg:items-start lg:gap-10">
             {/* Prezzo e comando per primi: su telefono stanno nella prima schermata. Il dettaglio di che cosa si riceve viene dopo. */}
-            <div className="form-card form-card-accent" data-testid="capisci-offerta">
+            <div className="form-card form-card-accent lg:row-start-2" data-testid="capisci-offerta">
               <p className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <span className="form-card-title">{CAPISCI.name}</span>
                 <span className="flex items-baseline gap-2">
@@ -432,6 +444,11 @@ export function DocumentWorkflow({ documentId, paidNote = "none" }: { documentId
                 {quote && quote.amountCents === 0 ? "Incluso: non paghi nulla." : "Versione di prova: nessun addebito reale."}
                 {quote?.via === "primo" ? ` Dal secondo referto ${quote.standard}.` : ""}
               </p>
+              {quote?.metodi && quote.amountCents !== 0 ? (
+                <p className="mt-1 text-center text-base text-muted" data-testid="metodi-pagamento">
+                  {quote.metodi}
+                </p>
+              ) : null}
               {quote ? <CapisciVia quote={quote} /> : null}
               {quote && (quote.via === "primo" || quote.via === "partner" || quote.partnerError) ? (
                 <PartnerCodeField
@@ -463,7 +480,9 @@ export function DocumentWorkflow({ documentId, paidNote = "none" }: { documentId
               </ul>
               <p className="mt-5 border-t border-line pt-4 text-base text-muted">{INFORMATIVE_NOTE} {MEDICI ? "Nessun medico rivede questo report: se vuoi parlarne con un medico, dopo puoi farlo senza ricaricare il documento." : "Nessun medico rivede questo report: serve a parlarne meglio con il tuo."}</p>
             </div>
-            <aside aria-labelledby="dopo-titolo" className="side-card lg:mt-2">
+            {/* L'anteprima gratis: su computer sopra l'offerta (prima riga), su telefono subito sotto, perché il comando per pagare resti nella prima schermata. */}
+            {anteprima && anteprima.voci.length ? <AnteprimaGratis anteprima={anteprima} className="lg:col-span-2 lg:row-start-1" /> : null}
+            <aside aria-labelledby="dopo-titolo" className="side-card lg:row-start-2 lg:mt-2">
               <h2 id="dopo-titolo" className="side-card-title">
                 Dopo il pagamento
               </h2>
@@ -540,6 +559,15 @@ export function DocumentWorkflow({ documentId, paidNote = "none" }: { documentId
               </div>
               {/* 3/12/2026 (B2, B3): il prossimo controllo, con la data detta dal medico, e il secondo referto. */}
               <ProssimoControllo titolo={doc.title} anno={ANNO_LABEL} />
+              {/* 5/12/2026 (punti 13, 14 e 16 dei «20 punti»): i tre passi, l'icona sul telefono, la tua opinione. */}
+              <TrePassi />
+              <InstallaApp compatto />
+              <p className="text-base text-ink-soft">
+                Ti è stato utile?{" "}
+                <Link href="/area-personale/recensione" className="link">
+                  Dicci com&apos;è andata
+                </Link>
+              </p>
               {MEDICI ? <NextStep documentId={documentId} prices={quote} /> : null}
               <div className="space-y-3 xl:sticky xl:top-28">
                 {/* Sotto i 1280 px il documento originale si apre a richiesta (o toccando «Pag., riga» in una voce): la pagina resta corta. */}

@@ -1,3 +1,4 @@
+import { revisioneDi } from "@/content/revisione-medica";
 /**
  * Impostazioni SEO. L'indicizzazione è SPENTA finché i contenuti non hanno la revisione medica:
  * `ENABLE_INDEXING="true"` (valore esatto) accende robots index, sitemap e canonical.
@@ -45,13 +46,20 @@ export const GLOSSARY_REVIEWED = false;
 
 export const NOINDEX_DRAFT = { index: false, follow: true } as const;
 
-export function guideIndexable(g: { slug: string; reviewStatus: string }, env: Record<string, string | undefined> = process.env): boolean {
+export function guideIndexable(g: { slug: string; reviewStatus: string; lastUpdated?: string }, env: Record<string, string | undefined> = process.env): boolean {
   if (!indexingEnabled(env)) return false;
+  // 5/12/2026: una guida riletta da un medico identificato (src/content/revisione-medica.ts) entra negli indici.
+  if (g.lastUpdated && revisioneDi(g.lastUpdated, env)) return true;
   return NON_CLINICAL_GUIDES.has(g.slug) || g.reviewStatus !== "draft-needs-clinical-review";
 }
 
 export function glossaryIndexable(env: Record<string, string | undefined> = process.env): boolean {
-  return indexingEnabled(env) && GLOSSARY_REVIEWED;
+  return indexingEnabled(env) && (GLOSSARY_REVIEWED || revisioneDi(GLOSSARY_UPDATED, env) !== null);
+}
+
+/** 5/12/2026: pagine per valore («TSH alto»), negli indici solo dopo la revisione medica. */
+export function valoreIndexable(v: { aggiornato: string }, env: Record<string, string | undefined> = process.env): boolean {
+  return indexingEnabled(env) && revisioneDi(v.aggiornato, env) !== null;
 }
 
 /**

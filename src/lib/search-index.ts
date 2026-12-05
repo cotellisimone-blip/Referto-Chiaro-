@@ -3,6 +3,7 @@ import { GUIDE_CATEGORIES } from "@/content/guides/schema";
 import { GLOSSARY } from "@/content/glossario";
 import { INTEGRATORI, INTEGRATORI_GROUPS } from "@/content/integratori";
 import { MALATTIE, malattiaHref } from "@/content/malattie";
+import { VALORI, valoreHref } from "@/content/valori";
 import { AUTOVALUTAZIONI, SONNO_PAGINE } from "@/content/sonno";
 import { MAIN_NAV, FOOTER_NAV, LEGAL_NAV, EXTRA_PAGES } from "@/components/site/nav";
 import { puntoDiPartenzaEnabled } from "@/lib/feature-flags";
@@ -139,6 +140,8 @@ export function buildSearchIndex(): SearchItem[] {
       aliases: ["test", "questionario", "autovalutazione", `test ${a.porta.toLowerCase()}`],
     })),
   ];
+  // 5/12/2026 (punto 3): i valori alti o bassi, con le frasi che la gente scrive («tsh 6», «ferritina bassa sintomi»).
+  const valori: SearchItem[] = VALORI.map((v) => ({ kind: "valore", title: v.nome, href: valoreHref(v.slug), context: "Che cosa vuol dire, che cosa chiedere", aliases: v.ricerche.slice(0, 3) }));
   const seen = new Set<string>();
   const pages: SearchItem[] = [];
   const add = (href: string, label: string, section: string) => {
@@ -156,7 +159,7 @@ export function buildSearchIndex(): SearchItem[] {
   for (const l of [...EXTRA_PAGES, ...LEGAL_NAV]) add(l.href, l.label, "Cura Privata");
   add("/strumenti", "Strumenti gratuiti", "Gratis");
   add("/glossario", "Glossario", "Gratis");
-  return [...malattie, ...sonno, ...guides, ...supplements, ...terms, ...pages];
+  return [...malattie, ...sonno, ...guides, ...valori, ...supplements, ...terms, ...pages];
 }
 
 function shorten(s: string, max: number) {
