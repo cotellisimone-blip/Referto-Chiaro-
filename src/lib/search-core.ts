@@ -6,7 +6,7 @@
  */
 /** 17/11/2026 (20 interventi, punto 8): entrano le schede degli integratori. */
 /** 22/11/2026: entrano le pagine per malattia. */
-export type SearchKind = "malattia" | "guida" | "integratore" | "termine" | "pagina";
+export type SearchKind = "malattia" | "guida" | "valore" | "integratore" | "termine" | "pagina";
 
 export interface SearchItem {
   kind: SearchKind;
@@ -222,6 +222,8 @@ export function searchIndex(index: SearchItem[], query: string, limit = 12): Sea
     // 22/11/2026: la pagina di malattia pesa come una guida. Chi scrive il nome di una malattia trova la sua pagina
     // (titolo o sinonimo esatto), chi scrive il nome di un esame trova la guida: una domanda, una pagina.
     if (item.kind === "malattia") score += 26;
+    // 5/12/2026: «tsh alto» porta alla pagina del valore; «tsh» da solo resta alla guida (+25 contro +24).
+    if (item.kind === "valore") score += 24;
     if (item.kind === "pagina") score -= 2;
     // A parità, i titoli brevi (sigle) vincono: chi scrive «tsh» vuole TSH, non «Anticorpi anti-TSH».
     score -= Math.min(title.length, 60) / 100;

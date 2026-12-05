@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { GUIDES, getGuide } from "@/content/guides";
 import { GUIDE_CATEGORIES } from "@/content/guides/schema";
+import { revisioneDi, revisioneLd } from "@/content/revisione-medica";
 import { GuideArticle } from "@/components/guide/guide-article";
 import { NOINDEX_DRAFT, absoluteUrl, breadcrumbLd, guideIndexable, indexingEnabled, jsonLd, pageTitle } from "@/lib/seo";
 
@@ -29,7 +30,7 @@ export default async function GuidaPage({ params }: { params: Promise<{ slug: st
   const ld = [
     {
       "@context": "https://schema.org",
-      "@type": "Article",
+      "@type": ["Article", "MedicalWebPage"],
       headline: g.title,
       description: g.metaDescription,
       inLanguage: "it",
@@ -38,6 +39,7 @@ export default async function GuidaPage({ params }: { params: Promise<{ slug: st
       author: { "@type": "Organization", name: "Cura Privata" },
       publisher: { "@type": "Organization", name: "Cura Privata" },
       mainEntityOfPage: absoluteUrl(`/guide/${g.slug}`),
+      ...revisioneLd(revisioneDi(g.lastUpdated)),
     },
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: g.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
     breadcrumbLd([{ name: "Guide", path: "/guide" }, { name: GUIDE_CATEGORIES[g.category].title, path: `/guide#${g.category}` }, { name: g.examName, path: `/guide/${g.slug}` }]),

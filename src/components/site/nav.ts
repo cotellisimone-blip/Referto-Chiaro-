@@ -73,6 +73,7 @@ const FOOTER_NAV_ALL = {
     { href: "/integratori", label: "Guide agli integratori" },
     { href: "/malattie", label: "Malattie spiegate" },
     { href: "/guide", label: "Guide agli esami" },
+    { href: "/valori", label: "Valori alti o bassi" },
     { href: "/diari", label: "Diari della salute" },
     { href: "/glossario", label: "Glossario" },
     { href: "/strumenti", label: "Tutti gli strumenti gratuiti" },
@@ -85,6 +86,8 @@ const FOOTER_NAV_ALL = {
     { href: "/per-le-aziende", label: "Per le aziende" },
     { href: "/domande-frequenti", label: "Domande frequenti" },
     { href: "/chi-siamo", label: "Chi siamo" },
+    { href: "/come-scriviamo", label: "Come scriviamo" },
+    { href: "/recensioni", label: "Recensioni" },
     { href: "/contatti", label: "Contatti" },
   ],
 } as const;

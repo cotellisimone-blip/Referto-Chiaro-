@@ -10,6 +10,7 @@ import { getGuide } from "@/content/guides";
 import { getGlossaryEntry } from "@/content/glossario";
 import { integratoriForGuide } from "@/content/integratori";
 import { malattiaHref, malattiePerGuida } from "@/content/malattie";
+import { valoreHref, valoriPerGuida } from "@/content/valori";
 import { FaqList } from "@/components/ui/faq-list";
 import { ReviewNotice } from "./review-notice";
 import { Breadcrumbs } from "./breadcrumbs";
@@ -230,6 +231,20 @@ export function GuideArticle({ guide }: { guide: Guide }) {
             <div className="hidden lg:block">
               <TableOfContents items={toc} />
             </div>
+            {valoriPerGuida(guide.slug).length ? (
+              <div className="side-card" data-testid="guida-valori">
+                <p className="side-card-title">Il tuo valore è alto o basso?</p>
+                <ul className="link-list mt-1">
+                  {valoriPerGuida(guide.slug).map((v) => (
+                    <li key={v.slug}>
+                      <Link prefetch={false} href={valoreHref(v.slug)} className="link">
+                        {v.nome}: che cosa vuol dire
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
             {malattie.length ? (
               <div className="side-card" data-testid="guida-malattie">
                 <p className="side-card-title">Se vuoi capire la malattia</p>
