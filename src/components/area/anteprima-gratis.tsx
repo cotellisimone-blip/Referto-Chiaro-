@@ -40,9 +40,12 @@ export function AnteprimaGratis({ anteprima: a, className = "" }: { anteprima: A
                   {v.unita ? <span className="ml-1 text-base font-normal text-muted">{v.unita}</span> : null}
                 </span>
               </p>
-              <p className={`mt-1 flex items-center gap-1.5 text-base font-semibold ${p.cls}`}>
-                <p.Icon aria-hidden className="h-4 w-4" /> {p.label}
-                {v.intervallo ? <span className="font-normal text-muted">({v.intervallo})</span> : null}
+              <p className={`mt-1 flex items-start gap-1.5 text-base font-semibold ${p.cls}`}>
+                <p.Icon aria-hidden className="mt-1 h-4 w-4 shrink-0" />
+                <span>
+                  {p.label}
+                  {v.intervallo ? <span className="block font-normal text-muted">Intervallo stampato: {v.intervallo}</span> : null}
+                </span>
               </p>
               {v.cheCosaMisura ? <p className="mt-2 text-base text-ink-soft">{v.cheCosaMisura}</p> : null}
               {v.paginaValore || v.guida ? (
