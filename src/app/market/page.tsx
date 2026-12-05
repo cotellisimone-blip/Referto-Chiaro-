@@ -5,6 +5,8 @@ import { ArrowDown, ArrowRight, ArrowUp, CalendarHeart, Compass, EyeOff, Gift, P
 import { PageLd } from "@/components/site/page-ld";
 import { CategoriaBlocco } from "@/components/market/categoria";
 import { DaDoveParto, type TemaParto } from "@/components/market/da-dove-parto";
+import { MarketStrumenti, type VoceCerca } from "@/components/market/lista";
+import { FORME } from "@/content/market-dati";
 import { CATEGORIE_MARKET, OBIETTIVI_MARKET, PRODOTTI_MARKET, SEZIONI_MARKET, TESTI_MARKET, categoriaMarket, categorieDellaSezione, fraseDelTema } from "@/content/market";
 import { AVVISO_AFFILIAZIONE, farmacistaSelezione, firmaSelezione } from "@/content/affiliazione";
 import { inSelezione } from "@/content/scaffale";
@@ -40,6 +42,14 @@ const TEMI: TemaParto[] = OBIETTIVI_MARKET.map((o) => ({
   }),
   nota: o.nota ? { testo: o.nota.testo, href: `#${o.nota.sezione}`, link: o.nota.link } : undefined,
 })).filter((t) => t.categorie.length > 0);
+
+/** «Hai già un prodotto? Cercalo» (5/12/2026): nome, marca e sostanze, per ogni prodotto. */
+const VOCI_CERCA: VoceCerca[] = PRODOTTI_MARKET.map((p) => {
+  const c = categoriaMarket(p.categoria);
+  return { id: p.id, categoria: p.categoria, nomeCategoria: c?.nome ?? "", titolo: `${p.marca} ${p.nome}`, testo: `${p.marca} ${p.nome} ${p.formato} ${c?.nome ?? ""}` };
+});
+const CATEGORIE_CERCA = CATEGORIE_MARKET.map((c) => ({ id: c.id, nome: c.nome, parole: `${c.id.replace(/-/g, " ")} ${c.nome} ${c.cosE}` }));
+const FORME_SEL = Object.entries(FORME).map(([id, label]) => ({ id, label }));
 
 export default function MarketPage() {
   const affiliati = PRODOTTI_MARKET.some((p) => inSelezione(p));
@@ -111,6 +121,10 @@ export default function MarketPage() {
       </nav>
 
       <DaDoveParto temi={TEMI} testi={TESTI_MARKET} />
+
+      <div className="mk-wrap">
+        <MarketStrumenti voci={VOCI_CERCA} categorie={CATEGORIE_CERCA} forme={FORME_SEL} />
+      </div>
 
       {SEZIONI_MARKET.map((s) => {
         const cats = categorieDellaSezione(s.id);

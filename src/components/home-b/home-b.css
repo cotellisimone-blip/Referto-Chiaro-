@@ -492,3 +492,51 @@ html[data-ab="b"] .hb-hero .ab-b{display:inline}
 .hb-mese-titolo{font-size:1.3125rem;line-height:1.3}
 .hb-mese-link{display:flex;flex-wrap:wrap;gap:0 1.5rem}
 .hb-mese-link a{display:inline-flex;align-items:center;min-height:2.75rem;font-weight:700;text-decoration:underline;text-underline-offset:.2em}
+
+/* ——— 5/12/2026, «60 miglioramenti», sezioni 1 e 3 della home ———
+ * Tessere «hb-tile-x»: non più un unico collegamento ma un riquadro con il titolo che copre tutto (::after) e, sopra,
+ * due collegamenti di testo e il pulsante «Inizia». Scritte mai sotto i 14 px. */
+.hb-tile-x .hb-tile-a{color:inherit;text-decoration:none}
+.hb-tile-x .hb-tile-a::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit}
+.hb-tile-x .hb-tile-a:focus-visible{outline:none}
+.hb-tile-x .hb-tile-a:focus-visible::after{outline:3px solid var(--mark,#00756f);outline-offset:-3px}
+.hb-tile-x .hb-tl,.hb-tile-x .hb-inizia,.hb-tile-x .hb-and-x,.hb-tile-x .hb-tl-1,.hb-tile-x .hb-sp-act{position:relative;z-index:2}
+.hb-tl{list-style:none;margin:.15rem 0 0;padding:0;display:grid;gap:.1rem;width:100%}
+.hb-tl a,.hb-tl-1{display:inline-flex;align-items:center;min-height:44px;font-size:.9375rem;font-weight:700;line-height:1.3;color:var(--ta);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.hb-inizia{display:inline-flex;align-items:center;gap:.45rem;min-height:48px;padding:.55rem 1rem;border-radius:999px;background:var(--ta);color:#fff;font-weight:800;font-size:.9375rem;line-height:1.2;text-decoration:none}
+.hb-inizia svg{width:1rem;height:1rem;flex:none;stroke-width:2.4}
+.hb-inizia:focus-visible{outline:3px solid var(--mark,#00756f);outline-offset:3px}
+:root[data-theme="dark"] .hb-home .hb-inizia{background:rgba(var(--tg),.92);color:#06222b}
+.hb-tile-x > .hb-mini{margin-top:auto}
+.hb-tuo{position:relative;z-index:2;display:block;width:100%;padding:.45rem .6rem;border-radius:12px;background:color-mix(in srgb,var(--ta) 12%,transparent);font-size:.875rem;font-weight:700;line-height:1.35}
+.hb-tuo b{display:inline-block;margin-right:.3rem;padding:.05rem .4rem;border-radius:6px;background:var(--ta);color:#fff;font-size:.8125rem;letter-spacing:.04em;text-transform:uppercase}
+:root[data-theme="dark"] .hb-home .hb-tuo b{color:#06222b}
+.hb-vuoi{margin:0 0 1rem}
+.hb-vuoi p{margin:0 0 .5rem;font-weight:800;font-size:1rem}
+.hb-vuoi ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.45rem}
+.hb-vuoi a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .95rem;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--mark,#00756f) 40%,transparent);color:var(--ink);font-weight:700;font-size:.9375rem;text-decoration:none;background:color-mix(in srgb,var(--mark,#00756f) 6%,transparent)}
+.hb-vuoi a:hover{border-color:var(--mark,#00756f)}
+@media(min-width:900px){.hb-g-mondi{grid-template-columns:repeat(3,minmax(0,1fr))}}
+:root:not([data-theme="dark"]) .hb-home .hb-k-mo{--tb:#e4f3f1;--tc:#c9ebe5;--ta:#11655e;--tv:#1f9d90}
+:root:not([data-theme="dark"]) .hb-home .hb-k-st{--tb:#f1ebf4;--tc:#e3d6ec;--ta:#6a3f7e;--tv:#9a6bb3}
+:root[data-theme="dark"] .hb-home .hb-k-mo{--ta:#7be0d2;--tg:123,224,210}
+:root[data-theme="dark"] .hb-home .hb-k-st{--ta:#e0b8f0;--tg:214,170,236}
+.hb-w-min{gap:.45rem}
+.hb-min-bar{display:block;height:12px;border-radius:999px;background:color-mix(in srgb,var(--tv,#1f9d90) 20%,transparent);overflow:hidden}
+.hb-min-bar i{display:block;height:100%;width:var(--w);border-radius:inherit;background:var(--tv,#1f9d90)}
+.hb-min-n{font-size:.875rem}
+.hb-min-n b{font-size:1.1rem}
+.hb-w-resp{grid-template-columns:auto 1fr;align-items:center;gap:.7rem}
+.hb-resp-c{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,var(--tv,#9a6bb3) 0 35%,color-mix(in srgb,var(--tv,#9a6bb3) 25%,transparent) 36%);animation:hb-respira 10s ease-in-out infinite}
+.hb-resp-t{font-size:.875rem}
+@keyframes hb-respira{0%,100%{transform:scale(.7)}40%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.hb-resp-c{animation:none}}
+.hb-and-x{padding-bottom:.6rem}
+.hb-and-tap{position:absolute;left:.6rem;right:.6rem;top:.55rem;height:62px}
+.hb-and-tap button{position:absolute;top:0;width:44px;height:62px;margin-left:-22px;border:0;padding:0;background:transparent;cursor:pointer;border-radius:10px}
+.hb-and-tap button:focus-visible{outline:2px solid var(--ta);outline-offset:-2px}
+.hb-and-lab{display:block;font-size:.875rem;font-weight:600;line-height:1.35}
+.hb-and-lab b{font-size:.9375rem;font-weight:800}
+.hb-sicuro{list-style:none;margin:.2rem 0 0;padding:0;display:grid;gap:.3rem;font-size:.9375rem;line-height:1.4}
+.hb-sicuro b{display:inline-block;min-width:6.5rem;color:var(--ta)}
+.hb-sp-act{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem 1rem;margin-top:.3rem}

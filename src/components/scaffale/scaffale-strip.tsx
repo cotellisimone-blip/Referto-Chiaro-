@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { ArrowRight, ExternalLink } from "lucide-react";
+import { ArrowRight, ExternalLink, Scale } from "lucide-react";
+import { costoTesto } from "@/content/market-dati";
+import { AVVISO_COMMISSIONE_ESEMPIO, categorieDiStagione } from "@/content/market-guida";
 import { Jar } from "@/components/wow/jar";
 import { getIntegratore } from "@/content/integratori";
 import { categoriaMarket } from "@/content/market";
@@ -15,9 +17,26 @@ import "./scaffale.css";
  * partner»: l'etichetta è «Esempio». E lo Scaffale non sta più sulle schede degli integratori, che si raggiungono dal
  * report: mai un prodotto a due tocchi da un valore del referto.
  */
-export function ScaffaleStrip({ scheda, titolo, limit, id = "scaffale", criteri = true }: { scheda?: string; titolo?: string; limit?: number; id?: string; criteri?: boolean }) {
+export function ScaffaleStrip({
+  scheda,
+  titolo,
+  limit,
+  id = "scaffale",
+  criteri = true,
+  stagione = false,
+}: {
+  scheda?: string;
+  titolo?: string;
+  limit?: number;
+  id?: string;
+  criteri?: boolean;
+  /** 5/12/2026 (sezione 2, punto 8): in home le categorie di stagione invece dei soliti tre prodotti per l'intestino. */
+  stagione?: boolean;
+}) {
   // 3/12/2026: nel Market ci sono tre prodotti per categoria; qui solo le scelte Cura Privata.
-  const all = prodottiScaffale(scheda).filter((p) => p.ruolo === "scelta");
+  const sta = stagione ? categorieDiStagione() : null;
+  const scelte = prodottiScaffale(scheda).filter((p) => p.ruolo === "scelta");
+  const all = sta ? sta.categorie.flatMap((c) => scelte.filter((p) => p.categoria === c)) : scelte;
   const list = limit ? all.slice(0, limit) : all;
   if (!list.length) return null;
   // 2/12/2026: la selezione Cura Privata in una farmacia online partner. Un prodotto è «vero» solo con la farmacia
@@ -35,11 +54,18 @@ export function ScaffaleStrip({ scheda, titolo, limit, id = "scaffale", criteri 
         <h2 id={`${id}-t`} className="scf-t">
           {titolo ?? (esempi ? "Dopo aver capito: la selezione Cura Privata, per ora di esempio" : "Dopo aver capito: la selezione Cura Privata")}
         </h2>
-        <p className="scf-d">
-          Separati dalle spiegazioni. Prima di cominciare un integratore chiedi al medico o al farmacista, soprattutto se prendi farmaci.
-          {esempi ? " Questi sono esempi: non abbiamo ancora accordi con le aziende né con le farmacie." : ""}
-        </p>
-        <p className="scf-d" data-testid="scaffale-firma">{firmaSelezione(farmacistaSelezione())}</p>
+        {sta ? <p className="scf-sta">{sta.titolo}, le categorie più cercate</p> : null}
+        {/* 5/12/2026 (sezione 2, punto 17): una riga sola; le avvertenze restano, dentro «Perché e come scegliamo». */}
+        <p className="scf-d">Prima di cominciare un integratore chiedi al medico o al farmacista, soprattutto se prendi farmaci.</p>
+        <details className="scf-perche">
+          <summary>Perché e come scegliamo</summary>
+          <p className="scf-d">
+            Separati dalle spiegazioni: qui non arriva mai un valore dei tuoi referti. Per ogni categoria una scelta e due alternative, confrontate per
+            contenuto, costo al giorno e diciture dell&apos;etichetta.
+            {esempi ? " Questi sono esempi: non abbiamo ancora accordi con le aziende né con le farmacie." : ""}
+          </p>
+          <p className="scf-d" data-testid="scaffale-firma">{firmaSelezione(farmacistaSelezione())}</p>
+        </details>
       </div>
       <ul className={`scf-list${list.length > 2 ? " scf-row" : ""}`}>
         {list.map((p) => {
@@ -58,6 +84,7 @@ export function ScaffaleStrip({ scheda, titolo, limit, id = "scaffale", criteri 
               <p className="scf-brand">{p.marca}</p>
               <h3 className="scf-name">{p.nome}</h3>
               <p className="scf-fmt">{p.formato}</p>
+              {costoTesto(p.id) ? <p className="scf-costo">{costoTesto(p.id)}</p> : null}
               <Link prefetch={false} href={i ? `/integratori/${i.slug}` : `/market#${p.categoria}`} className="scf-read">
                 Prima leggi: {i ? i.name : cat?.nome} <ArrowRight aria-hidden />
               </Link>
@@ -73,8 +100,12 @@ export function ScaffaleStrip({ scheda, titolo, limit, id = "scaffale", criteri 
                       </a>
                     </li>
                   </ul>
+                  <p className="scf-comm">{dest.affiliato ? "Link di affiliazione: il prezzo per te non cambia." : AVVISO_COMMISSIONE_ESEMPIO}</p>
                 </>
               ) : null}
+              <Link prefetch={false} href={`/market/${p.categoria}#${p.categoria}-confronta`} className="scf-cfr" data-testid="scaffale-confronta">
+                <Scale aria-hidden /> Confronta i 3
+              </Link>
             </li>
           );
         })}

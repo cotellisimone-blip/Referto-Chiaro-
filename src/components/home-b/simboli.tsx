@@ -72,6 +72,16 @@ export function HomeSimboli() {
         <path d="M6 26C6 14 14 6 26 6c0 12-8 20-20 20z" fill="currentColor" fillOpacity=".2" />
         <path d="M6 26L18 14" />
       </symbol>
+      {/* 5/12/2026: movimento e stress (passo 5, «60 miglioramenti» 1.16). */}
+      <symbol id="hb-i-mo" viewBox="0 0 32 32">
+        <circle cx="19" cy="6.5" r="2.8" fill="currentColor" fillOpacity=".2" />
+        <path d="M13 28l4-8-4-3 3-6 5 4 4 1M17 20l4 3v5M13 11l-5 3" />
+      </symbol>
+      <symbol id="hb-i-st" viewBox="0 0 32 32">
+        <circle cx="16" cy="16" r="11" fill="currentColor" fillOpacity=".14" />
+        <path d="M6 16c3-4 5-4 8 0s5 4 8 0 3-3 4-1" />
+        <path d="M9 22c2-2 4-2 7 0s5 2 7 0" />
+      </symbol>
       <symbol id="hb-i-vi" viewBox="0 0 32 32">
         <path d="M16 28s9-8 9-15a9 9 0 0 0-18 0c0 7 9 15 9 15z" fill="currentColor" fillOpacity=".18" />
         <path d="M16 9v8M12 13h8" />

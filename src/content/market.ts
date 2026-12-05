@@ -540,7 +540,7 @@ export const TESTI_MARKET = {
   ueTitolo: "Che cosa dice l'UE",
   ueCondizione: "Vale per la sostanza, se il prodotto ne contiene abbastanza.",
   confrontaTitolo: "Confronta i tre prodotti",
-  confrontaNota: "Stessa categoria, tre confezioni diverse. Il prezzo lo mostra la farmacia.",
+  confrontaNota: "Stessa categoria, tre confezioni diverse. Costo al giorno alla dose scritta sulla confezione, con i prezzi letti sulla farmacia il 5 dicembre 2026: il prezzo vero è quello della farmacia.",
   colMarca: "Marca",
   colProdotto: "Prodotto",
   colFormato: "Forma e formato",
@@ -548,3 +548,12 @@ export const TESTI_MARKET = {
   ruoloScelta: "La scelta Cura Privata",
   ruoloAlternativa: "Alternativa",
 } as const;
+
+/** 5/12/2026 (sezione 1, punto 5): le categorie senza scheda completa hanno una «scheda breve» in /integratori/<id>. */
+export function schedeBrevi(): CategoriaMarket[] {
+  return CATEGORIE_MARKET.filter((c) => !c.scheda);
+}
+
+export function schedaBreve(id: string): CategoriaMarket | null {
+  return schedeBrevi().find((c) => c.id === id) ?? null;
+}
