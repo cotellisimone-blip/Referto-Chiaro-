@@ -1,14 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * Gli strumenti gratuiti del passo 5 ricordano i dati SOLO su questo dispositivo (localStorage): niente account, niente
  * invio a noi. Lo dicono anche in pagina. Se il browser non permette di salvare, funzionano lo stesso per la visita.
  */
-export function useLocale<T>(chiave: string | null, iniziale: T): [T, (v: T) => void, boolean] {
+export function useLocale<T>(
+  chiave: string | null,
+  iniziale: T,
+): [T, (v: T) => void, boolean] {
   const [v, setV] = useState<T>(iniziale);
   const [pronto, setPronto] = useState(false);
+  // Un tocco arrivato prima che la chiave sia pronta (es. la settimana dipende dalla data letta sul telefono) non va perso:
+  // lo si salva appena la chiave c'è, se per quella chiave non c'era ancora nulla.
+  const inAttesa = useRef<{ v: T } | null>(null);
   useEffect(() => {
     // Lettura una tantum da localStorage dopo il primo disegno (sul server non c'è).
     /* eslint-disable react-hooks/set-state-in-effect */
@@ -16,6 +22,9 @@ export function useLocale<T>(chiave: string | null, iniziale: T): [T, (v: T) => 
     try {
       const raw = localStorage.getItem(chiave);
       if (raw !== null) setV(JSON.parse(raw) as T);
+      else if (inAttesa.current)
+        localStorage.setItem(chiave, JSON.stringify(inAttesa.current.v));
+      inAttesa.current = null;
     } catch {
       /* niente */
     }
@@ -24,7 +33,10 @@ export function useLocale<T>(chiave: string | null, iniziale: T): [T, (v: T) => 
   }, [chiave]);
   const scrivi = (x: T) => {
     setV(x);
-    if (chiave === null) return;
+    if (chiave === null) {
+      inAttesa.current = { v: x };
+      return;
+    }
     try {
       localStorage.setItem(chiave, JSON.stringify(x));
     } catch {
@@ -51,7 +63,9 @@ export function num(s: string): number {
 }
 
 export function fmt(n: number, dec = 1): string {
-  return new Intl.NumberFormat("it-IT", { maximumFractionDigits: dec }).format(n);
+  return new Intl.NumberFormat("it-IT", { maximumFractionDigits: dec }).format(
+    n,
+  );
 }
 
 /**
