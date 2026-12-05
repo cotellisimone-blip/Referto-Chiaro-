@@ -540,7 +540,7 @@ export const TESTI_MARKET = {
   ueTitolo: "Che cosa dice l'UE",
   ueCondizione: "Vale per la sostanza, se il prodotto ne contiene abbastanza.",
   confrontaTitolo: "Confronta i tre prodotti",
-  confrontaNota: "Stessa categoria, tre confezioni diverse. Costo al giorno alla dose scritta sulla confezione, con i prezzi letti sulla farmacia il 5 dicembre 2026: il prezzo vero è quello della farmacia.",
+  confrontaNota: "Stessa categoria, tre confezioni diverse. Costo al giorno secondo l’etichetta, con i prezzi letti sulla farmacia il 5 dicembre 2026: il prezzo vero è quello della farmacia.",
   colMarca: "Marca",
   colProdotto: "Prodotto",
   colFormato: "Forma e formato",

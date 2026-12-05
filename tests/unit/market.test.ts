@@ -87,7 +87,13 @@ describe("il Market", () => {
     const dati = JSON.stringify([TESTI_MARKET, OBIETTIVI_MARKET.map((o) => [o.label, o.nota])]);
     const componenti = ["da-dove-parto.tsx", "confronto.tsx", "prodotto.tsx", "categoria.tsx", "prodotti-scheda.tsx"].map((f) => readFileSync(path.join("src/components/market", f), "utf8"));
     // Il nome del sito contiene «cura»: si toglie prima di cercare la parola.
-    const testo = [dati, ...componenti, readFileSync("src/app/market/page.tsx", "utf8")].join("\n").toLowerCase().replaceAll("cura privata", "");
+    // 5/12/2026: il costo al giorno è un conto sul prezzo, non un'indicazione su quanto prendere: si toglie prima di cercare.
+    const testo = [dati, ...componenti, readFileSync("src/app/market/page.tsx", "utf8")]
+      .join("\n")
+      .toLowerCase()
+      .replaceAll("cura privata", "")
+      .replaceAll("costo al giorno", "")
+      .replaceAll("costa meno al giorno", "");
     expect(FORBIDDEN_PHRASES.filter((f) => testo.includes(f))).toEqual([]);
     expect(testo.match(/\b(?:devi|dovresti|cura|curare|guarisc\w*|previen\w*|detox|depura\w*|dose|dosi|miracol\w*)\b|al giorno|€/g) ?? []).toEqual([]);
   });

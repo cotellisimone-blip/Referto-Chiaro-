@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { TemaPage, type TemaSezione } from "@/components/temi/tema";
 import { PageLd } from "@/components/site/page-ld";
@@ -116,7 +117,7 @@ export default function IntestinoPage() {
                 ]}
               />
               <p className="ss-nota">
-                Vuoi tenere traccia della pancia? C’è il <a href="/diari/intestino">diario dell’intestino</a>, con la scala di Bristol.
+                Vuoi tenere traccia della pancia? C’è il <Link href="/diari/intestino">diario dell’intestino</Link>, con la scala di Bristol.
               </p>
             </SezioneStrumento>
             <SezioneStrumento id="domande" kicker="Domande frequenti" titolo="Le domande che ci fanno più spesso">

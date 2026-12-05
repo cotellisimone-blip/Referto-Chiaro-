@@ -136,6 +136,7 @@ export function MarketStrumenti({ voci, categorie, forme }: { voci: VoceCerca[];
       c.toggleAttribute("data-filtrato", !ok);
       if (ok) n++;
     }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- conta le schede filtrate nel DOM
     setVisibili(attivi ? n : null);
   }, [f, attivi]);
 

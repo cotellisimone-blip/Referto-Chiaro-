@@ -7,6 +7,8 @@ import { MALATTIE, malattiaHref } from "@/content/malattie";
 import { AUTOVALUTAZIONI, SONNO_PAGINE } from "@/content/sonno";
 import { GLOSSARY_UPDATED, PAGES_UPDATED, absoluteUrl, glossaryIndexable, guideIndexable, indexingEnabled, integratoreIndexable, malattiaIndexable, valoreIndexable } from "@/lib/seo";
 import { VALORI, valoreHref } from "@/content/valori";
+import { REGIONI } from "@/content/regioni";
+import { CATEGORIE_MARKET } from "@/content/market";
 import { puntoDiPartenzaEnabled } from "@/lib/feature-flags";
 import { DOMICILIO_PATHS, VIDEO_PATHS, domicilioEnabled, isDoctorPath, mediciEnabled, videoconsultoEnabled } from "@/lib/medici";
 
@@ -16,7 +18,7 @@ const pdpReviewed = () => AREAS.every((a) => a.reviewStatus === "revisionato");
  * 17/11/2026 (20 interventi, punti 1 e 13): le tre sezioni per prime; fuori le pagine confluite (/referti, /servizi
  * senza medici, /servizi/prevenzione, /con-un-medico); dentro Strumenti e l'elenco degli integratori.
  */
-const PUBLIC = ["/", "/prenditi-cura-di-te", "/prevenzione", "/prevenzione/esami-di-base", "/prevenzione/intestino-e-microbiota", "/prevenzione/alimentazione", "/prevenzione/screening", "/vicino-a-te", "/market", "/regala", "/lettura-referti", "/medici", "/prezzi", "/guide", "/integratori", "/glossario", "/strumenti", "/strumenti/preparati-alla-visita", "/strumenti/domande-per-il-medico", "/malattie", "/valori", "/come-scriviamo", "/recensioni", "/diari", "/diari/pressione", "/diari/glicemia", "/diari/cefalea", "/diari/sonno", "/diari/peso", "/diari/respiro", "/punto-di-partenza", "/referti/esempio", "/famiglia", "/come-funziona", "/domande-frequenti", "/inizia", "/chi-siamo", "/cura-privata-o-un-ai-gratuita", "/famiglia/segui-un-genitore", "/contatti", "/sicurezza-e-privacy", "/accessibilita", "/stato-del-progetto", "/per-le-strutture", "/servizi", "/servizi/visita-a-domicilio", "/servizi/parla-con-un-medico", "/servizi/secondo-parere", "/per-i-medici", "/prevenzione/calendario", "/prevenzione/prenota-esami", "/referto-nella-tua-lingua", "/per-le-aziende", "/farmacie-amiche", "/per-i-partner"];
+const PUBLIC = ["/", "/prenditi-cura-di-te", "/prevenzione", "/prevenzione/esami-di-base", "/prevenzione/intestino-e-microbiota", "/prevenzione/alimentazione", "/prevenzione/screening", "/vicino-a-te", "/market", "/regala", "/lettura-referti", "/medici", "/prezzi", "/guide", "/integratori", "/glossario", "/strumenti", "/strumenti/preparati-alla-visita", "/strumenti/domande-per-il-medico", "/malattie", "/valori", "/come-scriviamo", "/recensioni", "/diari", "/diari/pressione", "/diari/glicemia", "/diari/cefalea", "/diari/sonno", "/diari/peso", "/diari/respiro", "/diari/intestino", "/prenditi-cura-di-te/movimento", "/prenditi-cura-di-te/stress", "/la-mia-scheda", "/punto-di-partenza", "/referti/esempio", "/famiglia", "/come-funziona", "/domande-frequenti", "/inizia", "/chi-siamo", "/cura-privata-o-un-ai-gratuita", "/famiglia/segui-un-genitore", "/contatti", "/sicurezza-e-privacy", "/accessibilita", "/stato-del-progetto", "/per-le-strutture", "/servizi", "/servizi/visita-a-domicilio", "/servizi/parla-con-un-medico", "/servizi/secondo-parere", "/per-i-medici", "/prevenzione/calendario", "/prevenzione/prenota-esami", "/referto-nella-tua-lingua", "/per-le-aziende", "/farmacie-amiche", "/per-i-partner"];
 
 /**
  * Sitemap vuota finché l'indicizzazione è spenta: nessun URL viene proposto ai motori.
@@ -41,6 +43,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...[...SONNO_PAGINE, ...AUTOVALUTAZIONI].filter((p) => malattiaIndexable(p)).map((p) => ({ url: absoluteUrl(`/prenditi-cura-di-te/sonno/${p.slug}`), lastModified: new Date(p.aggiornato), changeFrequency: "monthly" as const, priority: 0.6 })),
     // 5/12/2026: le pagine per valore, solo dopo la revisione medica.
     ...VALORI.filter((v) => valoreIndexable(v)).map((v) => ({ url: absoluteUrl(valoreHref(v.slug)), lastModified: new Date(v.aggiornato), changeFrequency: "monthly" as const, priority: 0.7 })),
+    // 5/12/2026 («60 miglioramenti»): una pagina per Regione e una «Come scegliere» per categoria del Market.
+    ...REGIONI.map((r) => ({ url: absoluteUrl(`/vicino-a-te/${r.slug}`), lastModified: pages, changeFrequency: "monthly" as const, priority: 0.6 })),
+    ...CATEGORIE_MARKET.map((c) => ({ url: absoluteUrl(`/market/${c.id}`), lastModified: pages, changeFrequency: "monthly" as const, priority: 0.5 })),
     ...(glossaryIndexable() ? GLOSSARY : []).map((e) => ({ url: absoluteUrl(`/glossario/${e.slug}`), lastModified: new Date(GLOSSARY_UPDATED), changeFrequency: "monthly" as const, priority: 0.4 })),
   ];
 }

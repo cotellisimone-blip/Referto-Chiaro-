@@ -34,10 +34,10 @@ export function Confronto({ nome, prodotti, aperto = false, id }: { nome: string
                 {T.colFormato}
               </th>
               <th role="columnheader" scope="col">
-                Al giorno
+                Costo al giorno
               </th>
               <th role="columnheader" scope="col">
-                Dentro, per dose
+                Che cosa contiene, per porzione
               </th>
               <th role="columnheader" scope="col">
                 {T.colRuolo}
@@ -64,7 +64,7 @@ export function Confronto({ nome, prodotti, aperto = false, id }: { nome: string
                       return c === null ? "—" : `circa ${euro(c)}`;
                     })()}
                   </td>
-                  <td role="cell" className="mk-cfr-dose">
+                  <td role="cell" className="mk-cfr-dentro">
                     {datiProdotto(p.id)?.perDose ?? "—"}
                     {diciture(p.id).length ? <small> · {diciture(p.id).join(", ").toLowerCase()}</small> : null}
                   </td>

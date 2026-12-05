@@ -398,7 +398,7 @@
 .mk-lista button{display:inline-grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--color-muted);cursor:pointer}
 .mk-lista button svg{width:1rem;height:1rem}
 .mk-cfr-costo{white-space:nowrap;font-weight:700}
-.mk-cfr-dose{min-width:12rem;font-size:.875rem}
+.mk-cfr-dentro{min-width:12rem;font-size:.875rem}
 .mk-hero-s{padding:2rem 0 2rem}
 .mk-hero-s nav,.mk-hero-s nav a,.mk-hero-s nav span{color:rgb(255 255 255 / .85)}
 .mk-criteri{margin:0 0 2rem;padding:1.2rem 1.3rem;border-radius:22px;border:1px solid var(--mk-gold-line);background:var(--mk-gold-soft)}

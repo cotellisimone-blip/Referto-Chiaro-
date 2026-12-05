@@ -1,0 +1,32 @@
+/* «Vicino a te», sezione 3 dei 60 miglioramenti (5/12/2026) */
+.vt-reg{margin-top:1rem;display:grid;gap:.8rem}
+.vt-reg-l{list-style:none;margin:0;padding:0;display:grid;gap:.6rem}
+.vt-reg-l li{display:grid;gap:.2rem;padding:.75rem .9rem;border-radius:14px;border:1px solid var(--color-line);background:var(--color-paper)}
+.vt-reg-l a{display:inline-flex;align-items:center;gap:.35rem;font-weight:700;color:var(--color-teal-deep);min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.vt-reg-l a svg{width:1rem;height:1rem;flex:none}
+.vt-reg-l small{color:var(--color-muted);font-size:.9375rem;line-height:1.5}
+.vt-go{display:inline-flex;align-items:center;gap:.4rem;font-weight:800;color:var(--color-teal-deep);min-height:44px}
+.vt-go svg{width:1.1rem;height:1.1rem}
+.vt-mappa{list-style:none;margin:0;padding:0;display:grid;gap:.5rem;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));max-width:60rem}
+.vt-mappa a{display:flex;gap:.7rem;align-items:flex-start;padding:.8rem .9rem;border-radius:16px;border:1px solid var(--color-line);background:var(--color-paper);color:var(--color-ink);text-decoration:none;min-height:44px}
+.vt-mappa a:hover{border-color:var(--color-teal)}
+.vt-mappa svg{width:1.3rem;height:1.3rem;flex:none;color:var(--color-teal-deep);margin-top:.1rem}
+.vt-mappa span{display:grid;gap:.15rem}
+.vt-mappa small{color:var(--color-muted);font-size:.9375rem;line-height:1.45}
+.vt-codici,.vt-triage{list-style:none;margin:0;padding:0;display:grid;gap:.5rem;max-width:52rem}
+.vt-codici li,.vt-triage li{display:grid;grid-template-columns:3.2rem minmax(0,1fr);gap:.8rem;align-items:center;padding:.7rem .9rem;border-radius:14px;border:1px solid var(--color-line);line-height:1.5}
+.vt-cod{display:grid;place-items:center;min-height:2.6rem;border-radius:12px;background:color-mix(in srgb,var(--color-teal) 14%,transparent);color:var(--color-teal-deep);font-weight:800;font-size:1.05rem}
+.vt-triage li[data-n="1"] .vt-cod{background:#c8312b;color:#fff}
+.vt-triage li[data-n="2"] .vt-cod{background:#e57a1f;color:#1d1206}
+.vt-triage li[data-n="3"] .vt-cod{background:#2f8fd6;color:#fff}
+.vt-triage li[data-n="4"] .vt-cod{background:#2e9d58;color:#fff}
+.vt-triage li[data-n="5"] .vt-cod{background:#fff;color:#20302f;border:1.5px solid var(--color-line)}
+.vt-due{display:grid;gap:1rem;margin-top:1rem;max-width:60rem}
+@media (min-width:760px){.vt-due{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.vt-due > div{padding:1rem 1.1rem;border-radius:18px;border:1px solid var(--color-line);background:var(--color-paper)}
+.vt-due h3{margin:0 0 .4rem;font-size:1.0625rem}
+.vt-due p,.vt-due ul{margin:0;line-height:1.6}
+.vt-due ul{padding-left:1.15rem;display:grid;gap:.3rem}
+.vt-domande,.vt-passi{margin:.3rem 0 .6rem;padding-left:1.4rem;display:grid;gap:.45rem;line-height:1.55;max-width:52rem}
+.vt-ic{display:none}
+.vt-fonte{margin-top:1rem}

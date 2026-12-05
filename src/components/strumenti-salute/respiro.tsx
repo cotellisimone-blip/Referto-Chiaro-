@@ -23,6 +23,7 @@ export function Respiro() {
     };
   }, [on]);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fine dei due minuti
     if (t >= DURATA) setOn(false);
   }, [t]);
   const ciclo = t % (DENTRO + FUORI);

@@ -69,12 +69,8 @@ export function ProdottoCard({ p, economico = false }: { p: ProdottoScaffale; ec
               </dd>
             </div>
             <div>
-              <dt>Dentro, per dose</dt>
+              <dt>Che cosa contiene, per porzione</dt>
               <dd>{dati.perDose}</dd>
-            </div>
-            <div>
-              <dt>Dose sulla confezione</dt>
-              <dd>{dati.doseGiorno}</dd>
             </div>
             {dati.avvertenze ? (
               <div className="mk-dati-att">

@@ -10,6 +10,8 @@ export function useLocale<T>(chiave: string, iniziale: T): [T, (v: T) => void, b
   const [v, setV] = useState<T>(iniziale);
   const [pronto, setPronto] = useState(false);
   useEffect(() => {
+    // Lettura una tantum da localStorage dopo il primo disegno (sul server non c'è).
+    /* eslint-disable react-hooks/set-state-in-effect */
     try {
       const raw = localStorage.getItem(chiave);
       if (raw !== null) setV(JSON.parse(raw) as T);
@@ -17,6 +19,7 @@ export function useLocale<T>(chiave: string, iniziale: T): [T, (v: T) => void, b
       /* niente */
     }
     setPronto(true);
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, [chiave]);
   const scrivi = (x: T) => {
     setV(x);

@@ -770,7 +770,7 @@ export function HomeB() {
               <TesseraPersonale tipo="promemoria" />
               <ul className="hb-tl" aria-label="Da leggere">
                 <li>
-                  <Link href="/area-personale/nel-tempo#foglio">La tua salute in una pagina</Link>
+                  <Link href="/la-mia-scheda">La tua salute in una pagina</Link>
                 </li>
                 <li>
                   <Link href="/vicino-a-te#fascicolo">Dal Fascicolo sanitario al tuo spazio</Link>
