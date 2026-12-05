@@ -17,10 +17,10 @@ const POS = {
   "not-comparable": { label: "Non confrontabile con l'intervallo stampato", Icon: Minus, cls: "text-muted" },
 } as const;
 
-export function AnteprimaGratis({ anteprima: a }: { anteprima: Anteprima }) {
+export function AnteprimaGratis({ anteprima: a, className = "" }: { anteprima: Anteprima; className?: string }) {
   useEffect(() => track("anteprima-vista"), []);
   return (
-    <section aria-labelledby="anteprima-titolo" className="mt-5 max-w-[42rem] rounded-[var(--radius-lg)] border border-line bg-paper p-5 sm:mt-7 sm:p-6" data-testid="anteprima-gratis">
+    <section aria-labelledby="anteprima-titolo" className={`max-w-[42rem] rounded-[var(--radius-lg)] border border-line bg-paper p-5 sm:p-6 ${className}`} data-testid="anteprima-gratis">
       <h2 id="anteprima-titolo" className="flex items-center gap-2 text-lg font-extrabold text-ink">
         <Gift aria-hidden className="h-5 w-5 text-teal" /> Gratis, già adesso
       </h2>

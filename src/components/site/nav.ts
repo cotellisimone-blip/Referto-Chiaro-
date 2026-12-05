@@ -87,7 +87,6 @@ const FOOTER_NAV_ALL = {
     { href: "/domande-frequenti", label: "Domande frequenti" },
     { href: "/chi-siamo", label: "Chi siamo" },
     { href: "/come-scriviamo", label: "Come scriviamo" },
-    { href: "/recensioni", label: "Recensioni" },
     { href: "/contatti", label: "Contatti" },
   ],
 } as const;

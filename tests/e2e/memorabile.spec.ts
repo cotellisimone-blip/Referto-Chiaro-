@@ -148,7 +148,8 @@ test.describe("home chiara e scura", () => {
     const h = await page.evaluate(() => document.documentElement.scrollHeight / window.innerHeight);
     // 27/11/2026: +1 riga nel piè di pagina («Cura Privata o un’AI gratuita?»); la home è invariata.
     // 3/12/2026: +2 voci nel piè di pagina (Il Market, Regala referti spiegati); la home è invariata.
-    expect(h, "schermate").toBeLessThan(isMobile ? 9.3 : 6.2);
+    // 5/12/2026 (venti punti): + la striscia «Questo mese» (una riga di titolo e due collegamenti) e 2 voci nel piè di pagina.
+    expect(h, "schermate").toBeLessThan(isMobile ? 9.3 : 6.35);
     await expectAccessible(page);
   });
 

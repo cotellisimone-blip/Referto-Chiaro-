@@ -13,7 +13,7 @@ import { dataItaliana, revisioneContenuti } from "@/content/revisione-medica";
  */
 export const metadata: Metadata = {
   title: pageTitle("Come scriviamo le pagine sulla salute"),
-  description: "Da dove vengono le nostre spiegazioni, quali fonti usiamo, chi le rilegge e ogni quanto. Che cosa le nostre pagine non fanno: diagnosi, terapie, consigli su misura.",
+  description: "Da dove vengono le nostre spiegazioni, quali fonti usiamo, chi le rilegge e ogni quanto. Che cosa non fanno: diagnosi, terapie, consigli su misura.",
   alternates: { canonical: "/come-scriviamo" },
 };
 

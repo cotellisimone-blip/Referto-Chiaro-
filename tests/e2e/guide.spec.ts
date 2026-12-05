@@ -27,7 +27,8 @@ test.describe("guide e glossario", () => {
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/guide\/come-leggere-un-referto-di-laboratorio$/);
     const ld = await page.locator('script[type="application/ld+json"]').first().textContent();
     const parsed = JSON.parse(ld ?? "[]") as { "@type": string }[];
-    expect(parsed.map((x) => x["@type"])).toEqual(["Article", "FAQPage", "BreadcrumbList"]);
+    // 5/12/2026 (venti punti, punto 2): la guida è anche una MedicalWebPage, con la revisione medica quando c'è.
+    expect(parsed.map((x) => x["@type"])).toEqual([["Article", "MedicalWebPage"], "FAQPage", "BreadcrumbList"]);
     await expectAccessible(page);
   });
 

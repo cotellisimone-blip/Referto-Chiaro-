@@ -426,10 +426,9 @@ export function DocumentWorkflow({ documentId, paidNote = "none" }: { documentId
           <h1 id="step-titolo" ref={headingRef} tabIndex={-1} className="area-title max-w-2xl outline-none">
             Rendi chiaro il tuo referto.
           </h1>
-          {anteprima && anteprima.voci.length ? <AnteprimaGratis anteprima={anteprima} /> : null}
           <div className="mt-5 grid gap-6 sm:mt-8 lg:grid-cols-[minmax(0,42rem)_minmax(0,1fr)] lg:items-start lg:gap-10">
             {/* Prezzo e comando per primi: su telefono stanno nella prima schermata. Il dettaglio di che cosa si riceve viene dopo. */}
-            <div className="form-card form-card-accent" data-testid="capisci-offerta">
+            <div className="form-card form-card-accent lg:row-start-2" data-testid="capisci-offerta">
               <p className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <span className="form-card-title">{CAPISCI.name}</span>
                 <span className="flex items-baseline gap-2">
@@ -481,7 +480,9 @@ export function DocumentWorkflow({ documentId, paidNote = "none" }: { documentId
               </ul>
               <p className="mt-5 border-t border-line pt-4 text-base text-muted">{INFORMATIVE_NOTE} {MEDICI ? "Nessun medico rivede questo report: se vuoi parlarne con un medico, dopo puoi farlo senza ricaricare il documento." : "Nessun medico rivede questo report: serve a parlarne meglio con il tuo."}</p>
             </div>
-            <aside aria-labelledby="dopo-titolo" className="side-card lg:mt-2">
+            {/* L'anteprima gratis: su computer sopra l'offerta (prima riga), su telefono subito sotto, perché il comando per pagare resti nella prima schermata. */}
+            {anteprima && anteprima.voci.length ? <AnteprimaGratis anteprima={anteprima} className="lg:col-span-2 lg:row-start-1" /> : null}
+            <aside aria-labelledby="dopo-titolo" className="side-card lg:row-start-2 lg:mt-2">
               <h2 id="dopo-titolo" className="side-card-title">
                 Dopo il pagamento
               </h2>

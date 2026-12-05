@@ -14,13 +14,13 @@ export function TemaDelMese({ iniziale }: { iniziale: number }) {
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setT(temaDelMese()), []);
   return (
-    <section className="hb-sec" id="questo-mese" aria-labelledby="hb-mese-titolo" data-testid="tema-del-mese">
-      <div className="hb-wrap">
-        <div className="hb-sec-h">
-          <p className="hb-kicker">Questo mese</p>
-          <h2 id="hb-mese-titolo">{t.titolo}</h2>
-        </div>
-        <p className="hb-mese-testo">{t.testo}</p>
+    <section className="hb-mese" id="questo-mese" aria-labelledby="hb-mese-titolo" data-testid="tema-del-mese">
+      {/* Una striscia compatta: la home resta corta (budget delle schermate nelle prove); il testo lungo va nell'email del mese. */}
+      <div className="hb-wrap hb-mese-box">
+        <p className="hb-kicker">Questo mese</p>
+        <h2 id="hb-mese-titolo" className="hb-mese-titolo">
+          {t.titolo}
+        </h2>
         <p className="hb-mese-link">
           {t.link.map((l) => (
             <Link key={l.href} href={l.href} prefetch={false}>
