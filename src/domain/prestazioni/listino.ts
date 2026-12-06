@@ -69,13 +69,13 @@ export const PRESTAZIONI: Record<PrestazioneKind, PrestazioneInfo> = {
     title: "Secondo parere specialistico",
     short: "Secondo parere",
     mode: "Documenti e risposta scritta",
-    href: "/servizi/secondo-parere",
-    startHref: "/richiedi/secondo-parere",
+    href: "/secondo-parere",
+    startHref: "/secondo-parere/richiedi",
     includes: [
-      "Per un quesito clinico circoscritto, accettato dallo specialista",
-      "Esame della documentazione pertinente",
-      "Una risposta scritta e firmata dallo specialista, entro 5 giorni lavorativi",
-      "Un'email ti avvisa quando è pronta: la leggi e la scarichi nella tua area protetta",
+      "Racconto guidato, fino a tre domande e tutti i documenti che servono",
+      "Un parere scritto in cinque parti, firmato da uno specialista verificato",
+      "Entro la data che vedi prima di pagare, al massimo 5 giorni lavorativi",
+      "Un'email ti avvisa quando è pronto: lo leggi e lo scarichi nella tua area protetta",
     ],
     durationLabel: "documenti e risposta scritta, senza video",
   },
@@ -83,7 +83,8 @@ export const PRESTAZIONI: Record<PrestazioneKind, PrestazioneInfo> = {
 
 export const PRESTAZIONI_ORDER: PrestazioneKind[] = ["domicilio", "video", "parere"];
 
-export const prestazionePrice = (kind: PrestazioneKind, env: Env = process.env) => formatEuro(prestazioneCents(kind, env));
+/** 6/12/2026: il secondo parere ha un prezzo «da» (onorario scelto dallo specialista + quota di servizio). */
+export const prestazionePrice = (kind: PrestazioneKind, env: Env = process.env) => `${kind === "parere" ? "da " : ""}${formatEuro(prestazioneCents(kind, env))}`;
 
 /** Numeri utili per la Lombardia, mostrati nel percorso domiciliare (fonte: Regione Lombardia). */
 export const NUMERI_UTILI = {

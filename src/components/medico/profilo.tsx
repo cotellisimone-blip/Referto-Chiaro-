@@ -53,6 +53,7 @@ export function ProfiloMedico() {
     });
   }
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- caricamento iniziale dal server
     load().catch((e) => setError(e.message));
   }, []);
 

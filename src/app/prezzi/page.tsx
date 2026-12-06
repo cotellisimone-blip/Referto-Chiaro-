@@ -108,10 +108,10 @@ export default function PrezziPage() {
     { id: "parola", chi: "Voglio sapere che cosa misura un esame", cosa: "Guide e glossario", prezzo: "gratis", nota: `${EXAM_GUIDE_COUNT} esami spiegati e le parole dei referti.`, href: "/guide", azione: "Apri le guide" },
     { id: "referto", chi: "Ho un referto e voglio capire i miei valori", cosa: "Capisci il referto", prezzo: capisciPrezzo, nota: "Ogni valore con la sua riga, le domande per il medico e la guida personale. Paghi dopo aver visto il prezzo.", href: "/lettura-referti", azione: "Carica un referto" },
     medici && !videoconsultoEnabled()
-      ? { id: "medico", chi: "Voglio un altro parere su un referto", cosa: "Un secondo parere scritto", prezzo: secondoParereEnabled() ? (prices ? `${prestazionePrice("parere")}, prezzo fisso` : "prezzo fisso") : "in arrivo", nota: "Un medico legge i tuoi documenti e ti risponde per iscritto. Paghi solo se accetta il caso.", href: "/medici", azione: "Vedi come funziona" }
+      ? { id: "medico", chi: "Voglio un altro parere su un referto", cosa: "Un secondo parere scritto", prezzo: secondoParereEnabled() ? (prices ? `${prestazionePrice("parere")}, tutto compreso` : "onorario + servizio") : "in arrivo", nota: "Uno specialista verificato legge i tuoi documenti e ti risponde per iscritto. Paghi solo se accetta il caso.", href: "/secondo-parere", azione: "Vedi come funziona" }
       : medici
-      ? { id: "medico", chi: "Voglio parlarne con un medico", cosa: "Un medico in video", prezzo: prices ? `${prestazionePrice("video")}, prezzo fisso` : "prezzo fisso", nota: "Paghi solo dopo che il medico ha confermato l’orario. Non per le urgenze.", href: "/medici", azione: "Vedi i medici" }
-      : { id: "medico", chi: "Voglio parlarne con un medico", cosa: "Un medico", prezzo: "in arrivo", nota: "Il servizio non è ancora attivo: ti avvisiamo quando parte.", href: "/medici", azione: "Avvisami" },
+      ? { id: "medico", chi: "Voglio parlarne con un medico", cosa: "Un medico in video", prezzo: prices ? `${prestazionePrice("video")}, prezzo fisso` : "prezzo fisso", nota: "Paghi solo dopo che il medico ha confermato l’orario. Non per le urgenze.", href: "/secondo-parere", azione: "Vedi i medici" }
+      : { id: "medico", chi: "Voglio parlarne con un medico", cosa: "Un medico", prezzo: "in arrivo", nota: "Il servizio non è ancora attivo: ti avvisiamo quando parte.", href: "/secondo-parere", azione: "Avvisami" },
   ];
   return (
     <>
@@ -216,7 +216,7 @@ export default function PrezziPage() {
                 </li>
                 {medici && !videoconsultoEnabled() ? (
                   <li>
-                    <b>Passo 4 · Un secondo parere scritto</b>: {secondoParereEnabled() ? (prices ? `${prestazionePrice("parere")}, prezzo fisso` : "prezzo fisso") : "in arrivo"}
+                    <b>Passo 4 · Un secondo parere scritto</b>: {secondoParereEnabled() ? (prices ? `${prestazionePrice("parere")}: onorario dello specialista + servizio` : "onorario dello specialista + servizio") : "in arrivo"}
                   </li>
                 ) : medici ? (
                   <li>

@@ -20,7 +20,7 @@ const SERVIZI = mediciEnabled() ? SERVIZI_TUTTI : SERVIZI_TUTTI.filter((s) => s.
 /** Il servizio provato si ricava dalla pagina: appuntamenti → medico, pareri → secondo parere, il resto → Capisci. */
 export function servizioDaPercorso(path: string): Servizio {
   if (path.startsWith("/area-personale/appuntamenti") || path.startsWith("/richiedi/videoconsulto")) return "parla-con-un-medico";
-  if (path.startsWith("/richiedi/secondo-parere")) return "secondo-parere";
+  if (path.startsWith("/richiedi/secondo-parere") || path.startsWith("/secondo-parere")) return "secondo-parere";
   if (path.startsWith("/richiedi/domicilio") || path.startsWith("/richieste")) return "domicilio";
   if (path.startsWith("/area-personale/secondo-parere")) return "secondo-parere";
   return "capisci";

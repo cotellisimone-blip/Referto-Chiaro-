@@ -1,4 +1,8 @@
-import { formatEuro } from "@/domain/offerta";
+/** Come formatEuro di src/domain/offerta.ts, ripetuto qui perché l'offerta legge i prezzi da questo file. */
+function formatEuro(cents: number): string {
+  const whole = cents % 100 === 0;
+  return new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: 2 }).format(cents / 100);
+}
 
 type Env = Record<string, string | undefined>;
 

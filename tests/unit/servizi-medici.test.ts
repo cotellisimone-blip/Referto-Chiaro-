@@ -24,21 +24,25 @@ describe("secondo parere e videoconsulto: pagamento prima del medico", () => {
     doc = await withUser(alice, async (tx) => (await tx.query<{ id: string }>("INSERT INTO documents(id, user_id, title, source_kind, source_ref, status) VALUES (gen_random_uuid(), $1, 'Doc', 'synthetic', 'demo-referto-lab-001', 'verified') RETURNING id", [alice])).rows[0].id);
   });
 
-  it("B: il caso non pagato è invisibile al medico; dopo il pagamento sì; il rifiuto rimborsa", async () => {
-    const c = await createCase(alice, { documentId: doc, specialty: "Medicina interna", question: "Vorrei un parere sui valori fuori intervallo del referto.", isSimulated: true });
+  // 6/12/2026: il secondo parere si paga DOPO il sì dello specialista; il rifiuto prima del pagamento non costa nulla.
+  it("B: lo specialista vede la richiesta, accetta, il paziente paga; il rifiuto dopo il pagamento rimborsa", async () => {
+    await withSystem((tx) => tx.query("UPDATE physicians SET kind = 'specialist', specialty_slug = 'cardiologia', fee_cents = 12000, response_days = 3 WHERE id = $1", [physician]));
+    const story = { detto: "Mi hanno detto che i valori sono alterati.", proposto: "", farmaci: "", domande: ["Vorrei un parere sui valori fuori intervallo."] };
+    const c = await createCase(alice, { specialtySlug: "cardiologia", story, physicianId: physician, documentIds: [doc], exampleKeys: [], isSimulated: true });
     if ("error" in c) throw new Error(c.error);
-    expect(await listPhysicianCases(doctorUser, physician)).toHaveLength(0);
-    expect(await getPhysicianCase(doctorUser, physician, c.id)).toBeNull();
-    expect(await physicianAct(doctorUser, physician, c.id, { kind: "accept" })).toEqual({ ok: false, error: "not-found" });
+    expect(await listPhysicianCases(doctorUser, physician)).toHaveLength(1);
+    expect((await physicianAct(doctorUser, physician, c.id, { kind: "accept", responseDays: 2 })).ok).toBe(true);
+    // Accettato ma non pagato: niente parere.
+    expect(await physicianAct(doctorUser, physician, c.id, { kind: "answer", answer: "x".repeat(100) })).toEqual({ ok: false, error: "not-paid" });
 
     const o = await createServiceOrder(alice, { service: "secondo-parere", refId: c.id, documentIds: [doc], provider: "simulated" });
     expect(o.amountCents).toBe(14900);
     expect(o.refId).toBe(c.id);
     expect(await markOrderPaid(o.id)).toBe(true);
-    expect(await listPhysicianCases(doctorUser, physician)).toHaveLength(1);
 
     expect((await physicianAct(doctorUser, physician, c.id, { kind: "decline", reason: "Serve una visita in presenza per valutare." })).ok).toBe(true);
     expect((await getOrderForRef(alice, c.id))?.status).toBe("refunded");
+    expect(await getPhysicianCase(doctorUser, physician, randomUUID())).toBeNull();
   });
 
   // 27/11/2026 (fase 4): si paga DOPO la conferma del medico, come promettono /prezzi e /richiedi.

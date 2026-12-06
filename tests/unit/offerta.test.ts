@@ -21,17 +21,17 @@ describe("offerta: tre servizi, prezzi da un'unica fonte", () => {
     expect(CORE_SERVICES.map((s) => s.level.n)).toEqual([1, 2, 3]);
   });
 
-  it("listino 12/11: primo referto 2,90 €, poi 7,90 € · videoconsulto 69 € · secondo parere 149 € fisso", () => {
-    expect(PRICES).toEqual({ CAPISCI_STANDARD: 790, CAPISCI_FIRST: 290, MEDICO_GENERALISTA: 6900, SECONDO_PARERE_BASE: 14900 });
+  it("listino: primo referto 2,90 €, poi 7,90 € · videoconsulto 69 € · secondo parere da 99 € (6/12/2026)", () => {
+    expect(PRICES).toEqual({ CAPISCI_STANDARD: 790, CAPISCI_FIRST: 290, MEDICO_GENERALISTA: 6900, SECONDO_PARERE_BASE: 9900 });
     expect(priceCents("capisci", {})).toBe(790);
-    expect(priceCents("secondo-parere", {})).toBe(14900);
+    expect(priceCents("secondo-parere", {})).toBe(9900);
     expect(priceCents("parla-con-un-medico", {})).toBe(6900);
     expect(capisciPriceCents(true, {})).toBe(290);
     expect(capisciPriceCents(false, {})).toBe(790);
     const sp = (x: string) => x.replace(/\s/g, " ");
     expect(sp(priceLabel("capisci", {}))).toBe("Primo referto 2,90 €, poi 7,90 € per referto");
     expect(sp(priceLabel("parla-con-un-medico", {}))).toBe("69 €");
-    expect(sp(priceLabel("secondo-parere", {}))).toBe("149 €");
+    expect(sp(priceLabel("secondo-parere", {}))).toBe("da 99 €");
     expect(sp(entryPriceLabel({}))).toBe("2,90 €");
     expect(sp(formatEuro(990))).toBe("9,90 €");
   });

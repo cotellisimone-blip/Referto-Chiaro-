@@ -47,7 +47,7 @@ describe("prezzi e garanzie (puro)", () => {
   it("S2: il videoconsulto «breve» costa 39 €, quello standard il listino", () => {
     expect(requestPriceCents({ kind: "video", formato: "breve" })).toBe(3900);
     expect(requestPriceCents({ kind: "video" })).toBe(6900);
-    expect(requestPriceCents({ kind: "parere", formato: "breve" })).toBe(14900);
+    expect(requestPriceCents({ kind: "parere", formato: "breve" })).toBe(9900);
     expect(typeof createRequest).toBe("function");
   });
 

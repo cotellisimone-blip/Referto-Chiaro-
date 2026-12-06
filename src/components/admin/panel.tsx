@@ -367,7 +367,8 @@ export function AdminCases() {
     reload();
   };
   const verified = (phys.data?.physicians ?? []).filter((p) => p.status === "verified" && p.kind === "specialist" && !p.paused);
-  const late = (c: { status: string; awaitingPayment: boolean; dueAt: string | null }) => c.status === "accepted" && !c.awaitingPayment && c.dueAt && new Date(c.dueAt).getTime() < Date.now();
+  const [now] = useState(() => Date.now());
+  const late = (c: { status: string; awaitingPayment: boolean; dueAt: string | null }) => c.status === "accepted" && !c.awaitingPayment && c.dueAt && new Date(c.dueAt).getTime() < now;
   return (
     <Frame title="Casi di secondo parere" lead="Il racconto, i documenti e il parere non sono mostrati qui: restano fra la persona e i medici del caso. In rosso i pareri oltre la data promessa (rimborso)." error={error}>
       <Table

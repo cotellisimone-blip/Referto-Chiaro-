@@ -161,10 +161,10 @@ export function HomeB() {
                 <Ic id="me" />
               </span>
               <span>
-                <b>{video ? "Un medico in video, o un secondo parere" : "Un secondo parere, per iscritto"}</b>
+                <b>{video ? "Un medico in video, o un secondo parere" : "Un secondo parere, da uno specialista"}</b>
                 <small>
                   <i className="hb-lamp" />
-                  {!attivo ? "In arrivo · lascia la tua email" : video ? (prices ? `Da ${prestazionePrice("video")} · scegli giorno e ora` : "Scegli giorno e ora") : prices && parere ? `${prestazionePrice("parere")} · ti avvisiamo per email` : "Ti avvisiamo per email"}
+                  {!attivo ? "In arrivo · lascia la tua email" : video ? (prices ? `Da ${prestazionePrice("video")} · scegli giorno e ora` : "Scegli giorno e ora") : prices && parere ? `${prestazionePrice("parere").replace(/^da/, "Da")} · specialisti verificati` : "Specialisti verificati"}
                 </small>
               </span>
               <Ic id="go" className="hb-ic hb-go" />
@@ -354,7 +354,7 @@ export function HomeB() {
             <div className="hb-doc-head">
               <p className="hb-kicker">
                 <span className="hb-chip hb-doc-state">{attivo ? (domicilioEnabled() ? "Medici a Brescia" : video ? "In video da tutta Italia" : "Per iscritto, da tutta Italia") : "In arrivo"}</span>
-                <span>Passo 4 · Un medico</span>
+                <span>Passo 4 · {video ? "Un medico" : "Un secondo parere"}</span>
               </p>
               <h2 id="hb-medico-titolo">
                 {video ? (
@@ -363,14 +363,14 @@ export function HomeB() {
                   </>
                 ) : (
                   <>
-                    Un secondo parere. <em>Per iscritto.</em>
+                    Un altro specialista. <em>Per iscritto.</em>
                   </>
                 )}
               </h2>
               <p className="hb-lead">
                 {video
                   ? "Quando vuoi parlarne con una persona. Il medico ha già davanti i tuoi esami e la tua guida."
-                  : "Quando vuoi un’altra opinione su un referto o una diagnosi. Un medico legge i tuoi documenti e ti risponde per iscritto, nel tuo spazio."}
+                  : "Una diagnosi che non ti convince, un intervento proposto, una cura su cui hai un dubbio. Scegli uno specialista verificato: legge i tuoi documenti e risponde alle tue domande con un parere firmato."}
               </p>
             </div>
             <div className={`hb-doc-opts${video ? "" : " hb-doc-opts-1"}`}>
@@ -415,13 +415,13 @@ export function HomeB() {
                     <Ic id="pa" />
                   </span>
                   <h3>Secondo parere</h3>
-                  <p>{parere ? "Uno specialista rilegge i tuoi esami e ti scrive." : "Un altro medico rilegge i tuoi esami e ti scrive. In arrivo: stiamo cercando lo specialista."}</p>
+                  <p>{parere ? "Cardiologia, endocrinologia, oncologia, ortopedia, gastroenterologia. Paghi solo dopo il sì dello specialista." : "Uno specialista rilegge i tuoi esami e ti scrive. In arrivo: stiamo scegliendo gli specialisti."}</p>
                   {attivo ? (
                     <>
                       {prices && parere ? <span className="hb-price">{prestazionePrice("parere")}</span> : !parere ? <span className="hb-price hb-price-soon">In arrivo</span> : null}
                       {parere ? (
-                        <Link className="hb-btn" href={PRESTAZIONI.parere.startHref} data-track="home-richiedi-parere">
-                          Richiedi<span className="sr-only"> il secondo parere</span>
+                        <Link className="hb-btn" href={PARERE_HREF} data-track="home-richiedi-parere">
+                          Scopri<span className="sr-only"> il secondo parere</span>
                         </Link>
                       ) : (
                         <Link className="hb-btn" href={PARERE_HREF} data-track="home-avvisami-parere">
@@ -444,23 +444,23 @@ export function HomeB() {
                   </>
                 ) : (
                   <>
-                    <li>Carichi i documenti e scrivi la domanda</li>
-                    <li>Il medico accetta e ti dice entro quando</li>
-                    <li>Ricevi il parere scritto: ti avvisiamo per email</li>
+                    <li>Racconti il caso, carichi i documenti, fai le tue domande</li>
+                    <li>Lo specialista accetta e ti dice entro quando: solo allora paghi</li>
+                    <li>Ricevi il parere firmato: ti avvisiamo per email</li>
                   </>
                 )}
               </ol>
             </div>
             {attivo ? (
               <p className="hb-doc-chi">
-                <Link href="/medici#i-medici">Chi sono i medici: Sara, Elena e Riccardo, medici di medicina generale</Link>
+                <Link href={video ? "/secondo-parere" : "/secondo-parere/specialisti"}>{video ? "Chi sono i medici" : "Gli specialisti, con nome, curriculum e prezzo"}</Link>
               </p>
             ) : (
               <div className="hb-doc-wait" id="avvisami">
                 <p>
                   <b>Stiamo scegliendo i medici.</b> Lascia la tua email: ti scriviamo quando parte.
                 </p>
-                <WaitlistForm interest="visite" compact />
+                <WaitlistForm interest={video ? "visite" : "secondo-parere"} compact />
               </div>
             )}
             <p className="hb-doc-112">
