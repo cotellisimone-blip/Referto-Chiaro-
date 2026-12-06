@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ArrowRight, Loader2 } from "lucide-react";
+import { api } from "@/components/area/api";
 
 export function BetaIngresso() {
   const [codice, setCodice] = useState("");
@@ -15,9 +16,7 @@ export function BetaIngresso() {
         setBusy(true);
         setErr(null);
         try {
-          const res = await fetch("/api/v1/public/beta", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ codice }) });
-          const d = (await res.json().catch(() => ({}))) as { message?: string };
-          if (!res.ok) throw new Error(d.message ?? "Codice non valido.");
+          await api("/api/v1/public/beta", { method: "POST", body: { codice } });
           const da = new URLSearchParams(window.location.search).get("da");
           window.location.assign(da && da.startsWith("/") && !da.startsWith("//") ? da : "/");
         } catch (e) {

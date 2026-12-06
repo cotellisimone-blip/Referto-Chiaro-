@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Check, Loader2, MessageSquareWarning, X } from "lucide-react";
 import { SEGNALAZIONE_TIPI, type SegnalazioneTipo } from "@/lib/beta";
+import { api } from "@/components/area/api";
 
 /**
  * Beta chiusa (6/12/2026): una riga sottile sotto la barra della versione dimostrativa, con «Segnala». Si apre una
@@ -23,13 +24,7 @@ export function BetaSegnala() {
     setStato("busy");
     setErr(null);
     try {
-      const res = await fetch("/api/v1/public/segnalazioni", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ kind, message: msg, page: pathname || "/", viewport: `${window.innerWidth}x${window.innerHeight}` }),
-      });
-      const d = (await res.json().catch(() => ({}))) as { message?: string };
-      if (!res.ok) throw new Error(d.message ?? "Non riuscito.");
+      await api("/api/v1/public/segnalazioni", { method: "POST", body: { kind, message: msg, page: pathname || "/", viewport: `${window.innerWidth}x${window.innerHeight}` } });
       setStato("ok");
       setMsg("");
     } catch (e) {
@@ -41,7 +36,7 @@ export function BetaSegnala() {
   return (
     <div className="beta-bar no-print" data-testid="beta-bar">
       <p className="container-rc flex min-h-9 items-center justify-center gap-2 py-1 text-center">
-        <span>Versione di prova: ogni tua impressione ci aiuta.</span>
+        <span>Versione di prova: dicci che cosa non va.</span>
         <button
           type="button"
           className="beta-bar-btn"
