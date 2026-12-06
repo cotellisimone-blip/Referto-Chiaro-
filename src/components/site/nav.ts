@@ -19,7 +19,7 @@ export const PERCORSO: readonly PassoPercorso[] = [
   { n: 1, href: "/punto-di-partenza", label: "Inizia da te", short: "Inizia", desc: "Poche domande, gratis: la tua mappa", icon: "userCheck" },
   { n: 2, href: "/prevenzione", label: "Gli esami per te", short: "Esami", desc: "Gli esami da conoscere, per la tua età", icon: "heart" },
   { n: 3, href: "/lettura-referti", label: "Capisci il referto", short: "Referti", desc: "Il referto spiegato riga per riga", icon: "file" },
-  { n: 4, href: "/medici", label: "Un medico", short: "Medico", desc: videoconsultoEnabled() ? "In video, o un secondo parere" : "Un secondo parere, per iscritto", icon: "stethoscope" },
+  { n: 4, href: "/secondo-parere", label: "Un secondo parere", short: "Parere", desc: videoconsultoEnabled() ? "In video, o un secondo parere" : "Uno specialista ti risponde per iscritto", icon: "stethoscope" },
   { n: 5, href: "/prenditi-cura-di-te", label: "Prenditi cura di te", short: "Cura di te", desc: "Sonno, alimentazione, intestino, integratori", icon: "leaf", cuore: true },
 ];
 /** Da consultare, gratis: non sono passi, ma ogni passo ci porta. */
@@ -56,7 +56,7 @@ const FOOTER_NAV_ALL = {
     { href: "/punto-di-partenza", label: "1 · Inizia da te" },
     { href: "/prevenzione", label: "2 · Gli esami per te" },
     { href: "/lettura-referti", label: "3 · Capisci il referto" },
-    { href: "/medici", label: "4 · Un medico" },
+    { href: "/secondo-parere", label: "4 · Un secondo parere" },
     { href: "/prenditi-cura-di-te", label: "5 · Prenditi cura di te" },
     { href: "/market", label: "Il Market" },
     { href: "/regala", label: "Regala referti spiegati" },

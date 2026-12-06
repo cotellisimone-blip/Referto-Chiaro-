@@ -15,7 +15,8 @@ import "@/components/sezioni/sezioni.css";
 
 export const PREVENZIONE_HREF = "/prevenzione";
 export const REFERTI_HREF = "/lettura-referti";
-export const MEDICI_HREF = "/medici";
+// 6/12/2026: il passo 4 è il secondo parere di uno specialista (piattaforma); /medici rimanda qui.
+export const MEDICI_HREF = "/secondo-parere";
 export const CURA_HREF = "/prenditi-cura-di-te";
 
 /** Etichetta dei medici: «Versione di prova» con i medici accesi, «In arrivo» (o «Medici in arrivo») spenti. */
@@ -237,7 +238,7 @@ export function PercorsoSezioni({ current }: { current?: Passo | null }) {
     { n: 1, href: "/punto-di-partenza", t: "Inizia da te", s: "Inizia" },
     { n: 2, href: PREVENZIONE_HREF, t: "Gli esami per te", s: "Esami" },
     { n: 3, href: REFERTI_HREF, t: "Capisci il referto", s: "Referti" },
-    { n: 4, href: MEDICI_HREF, t: "Un medico", s: "Medico" },
+    { n: 4, href: MEDICI_HREF, t: "Un secondo parere", s: "Parere" },
     { n: 5, href: CURA_HREF, t: "Prenditi cura di te", s: "Cura di te" },
   ] as const;
   const c = current ?? 0;

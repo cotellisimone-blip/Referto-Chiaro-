@@ -31,7 +31,7 @@ const NO_RESULT_LINKS = [
   { href: "/punto-di-partenza", label: "1 · Inizia da te: poche domande su di te", Icon: Compass },
   { href: "/prevenzione", label: "2 · Gli esami per te", Icon: HeartPulse },
   { href: "/lettura-referti", label: "3 · Capisci il referto", Icon: FileText },
-  ...(mediciEnabled() ? [{ href: "/medici", label: videoconsultoEnabled() ? "4 · Un medico, in video" : "4 · Un medico, per un secondo parere", Icon: Stethoscope }] : []),
+  ...(mediciEnabled() ? [{ href: "/secondo-parere", label: videoconsultoEnabled() ? "4 · Un medico, in video" : "4 · Un secondo parere, da uno specialista", Icon: Stethoscope }] : []),
   { href: "/prenditi-cura-di-te", label: "5 · Prenditi cura di te: sonno, alimentazione", Icon: Leaf },
 ];
 

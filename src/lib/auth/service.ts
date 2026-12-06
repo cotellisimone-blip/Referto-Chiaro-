@@ -1,4 +1,6 @@
 import "server-only";
+import { ensureExamplePhysicians } from "@/domain/physicians/repository";
+import { EMAIL_SMISTAMENTO_ESEMPIO } from "@/domain/secondo-parere/esempi";
 import { safeAreaNext } from "@/lib/auth/next-path";
 import { randomUUID } from "node:crypto";
 import { audit, withSystem, withUser } from "@/db/client";
@@ -181,9 +183,12 @@ export const DEMO_ADMIN_EMAIL = "admin-demo@esempio.cura-privata.invalid";
  * Account di servizio dimostrativi (solo DEMO_MODE): un «medico» e un «admin» con 2FA.
  * Il medico dimostrativo NON è un medico reale e il suo nome lo dice.
  */
-export async function loginDemoRole(role: "physician" | "admin"): Promise<{ ok: true; sessionToken: string; user: User } | { ok: false }> {
+export async function loginDemoRole(asRole: "physician" | "admin" | "triage"): Promise<{ ok: true; sessionToken: string; user: User } | { ok: false }> {
   if (!readFlags().demoMode) return { ok: false };
-  const email = role === "physician" ? DEMO_PHYSICIAN_EMAIL : DEMO_ADMIN_EMAIL;
+  // 6/12/2026: il medico dimostrativo è la cardiologa di esempio; «triage» è il medico di esempio che smista i casi.
+  if (asRole !== "admin") await ensureExamplePhysicians();
+  const role: "physician" | "admin" = asRole === "admin" ? "admin" : "physician";
+  const email = asRole === "triage" ? EMAIL_SMISTAMENTO_ESEMPIO : role === "physician" ? DEMO_PHYSICIAN_EMAIL : DEMO_ADMIN_EMAIL;
   return withSystem(async (tx) => {
     let u = await tx.query("SELECT * FROM users WHERE email = $1", [email]);
     if (!u.rows[0]) {
@@ -201,6 +206,13 @@ export async function loginDemoRole(role: "physician" | "admin"): Promise<{ ok: 
       }
       await audit(tx, { userId: id, actor: "system", action: "demo-service-account-created", target: role });
       u = await tx.query("SELECT * FROM users WHERE id = $1", [id]);
+    }
+    // I profili di esempio nascono senza consensi: l'account di prova li riceve al primo accesso, come gli altri.
+    const hasConsents = await tx.query("SELECT 1 FROM consents WHERE user_id = $1 LIMIT 1", [u.rows[0].id]);
+    if (!hasConsents.rows[0]) {
+      for (const k of Object.keys(CONSENT_VERSIONS) as ConsentKind[]) {
+        await tx.query("INSERT INTO consents(id, user_id, kind, version, granted) VALUES (gen_random_uuid(), $1, $2, $3, true)", [u.rows[0].id, k, CONSENT_VERSIONS[k]]);
+      }
     }
     const sessionToken = await openSession(tx, String(u.rows[0].id));
     return { ok: true as const, sessionToken, user: rowToUser(u.rows[0]) };

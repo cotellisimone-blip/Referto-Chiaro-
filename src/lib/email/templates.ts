@@ -77,6 +77,29 @@ export function opinionReadyEmail(to: string, areaUrl: string): EmailMessage {
   };
 }
 
+/**
+ * Secondo parere (6/12/2026): ogni passaggio che chiede qualcosa arriva per email, senza dati sanitari. Né la
+ * specialità, né la domanda, né il nome del medico: solo che c'è una novità e il link all'area protetta.
+ */
+const CASE_UPDATE: Record<"accettato" | "integrazione" | "rifiutato" | "chiarimento" | "medico", { subject: string; title: string; text: string; cta: string }> = {
+  accettato: { subject: "Lo specialista ha accettato la tua richiesta", title: "La tua richiesta è stata accettata", text: "Lo specialista ha letto la tua richiesta e l'ha accettata. Nella tua area trovi il prezzo e la data entro cui risponde: paghi solo ora.", cta: "Vedi e conferma" },
+  integrazione: { subject: "Lo specialista ti chiede un'informazione", title: "Serve un'informazione in più", text: "Lo specialista ha letto la tua richiesta e ti chiede un'informazione o un documento in più. La domanda è nella tua area.", cta: "Rispondi" },
+  rifiutato: { subject: "Aggiornamento sulla tua richiesta", title: "Aggiornamento sulla tua richiesta", text: "Lo specialista non può accettare questa richiesta. Nella tua area trovi il motivo. Non ti è stato addebitato nulla, o ti rimborsiamo quanto pagato.", cta: "Apri la richiesta" },
+  chiarimento: { subject: "La risposta alla tua domanda di chiarimento", title: "Lo specialista ti ha risposto", text: "Lo specialista ha risposto alla tua domanda di chiarimento. La trovi nella tua area.", cta: "Leggi la risposta" },
+  medico: { subject: "Una richiesta di secondo parere ti aspetta", title: "Una richiesta ti aspetta", text: "C'è una richiesta di secondo parere da leggere, o una risposta del paziente. Per riservatezza non mettiamo dettagli nell'email.", cta: "Apri l'area del medico" },
+};
+
+export function caseUpdateEmail(to: string, url: string, kind: keyof typeof CASE_UPDATE): EmailMessage {
+  const c = CASE_UPDATE[kind];
+  return {
+    to,
+    tag: `case-${kind}`,
+    subject: `${c.subject} — Cura Privata`,
+    text: `${c.text}\n${url}\n\nCura Privata`,
+    html: layout(c.title, `<p style="margin:0">${esc(c.text)}</p>${button(url, c.cta)}`),
+  };
+}
+
 /** Promemoria (13/11/2026): solo che c'è un promemoria e quando. Niente titolo, niente persona, niente esami. */
 export function reminderEmail(to: string, areaUrl: string, whenText: string): EmailMessage {
   return {

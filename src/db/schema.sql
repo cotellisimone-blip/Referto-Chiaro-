@@ -639,3 +639,109 @@ INSERT INTO schema_migrations(version) VALUES (14) ON CONFLICT DO NOTHING;
 ALTER TABLE diary_entries DROP CONSTRAINT IF EXISTS diary_entries_diary_check;
 ALTER TABLE diary_entries ADD CONSTRAINT diary_entries_diary_check CHECK (diary IN ('pressione', 'glicemia', 'cefalea', 'sonno', 'peso', 'respiro', 'intestino'));
 INSERT INTO schema_migrations(version) VALUES (15) ON CONFLICT DO NOTHING;
+
+-- ---------------------------------------------------------------------------
+-- Schema v16 (6/12/2026, Simone: «una piattaforma pazzesca di second opinion», tutto per email):
+--  * medici: profilo pubblico dello specialista (curriculum, foto caricata dal medico, onorario, tempi, capacità),
+--    candidatura dal sito (status 'pending' finché l'amministrazione non verifica Ordine e assicurazione),
+--    ruolo 'triage' per i medici che smistano i casi («Scegliete voi»);
+--  * casi: racconto guidato, più documenti (case_attachments), richiesta di integrazioni, onorario + quota servizio,
+--    data entro cui arriva il parere, parere in cinque parti, una domanda di chiarimento, consenso alla pubblicazione;
+--  * domande e risposte: versioni anonime dei pareri chiusi, con il consenso del paziente e la firma dello specialista.
+-- ---------------------------------------------------------------------------
+ALTER TABLE physicians ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 'specialist';
+ALTER TABLE physicians DROP CONSTRAINT IF EXISTS physicians_kind_check;
+ALTER TABLE physicians ADD CONSTRAINT physicians_kind_check CHECK (kind IN ('specialist', 'triage'));
+ALTER TABLE physicians ADD COLUMN IF NOT EXISTS slug text;
+ALTER TABLE physicians ADD COLUMN IF NOT EXISTS title text;
+ALTER TABLE physicians ADD COLUMN IF NOT EXISTS specialty_slug text;
+ALTER TABLE physicians ADD COLUMN IF NOT EXISTS ordine text;
+ALTER TABLE physicians ADD COLUMN IF NOT EXISTS workplace text;
+ALTER TABLE physicians ADD COLUMN IF NOT EXISTS city text;
+ALTER TABLE physicians ADD COLUMN IF NOT EXISTS years_experience integer CHECK (years_experience IS NULL OR years_experience BETWEEN 0 AND 60);
+ALTER TABLE physicians ADD COLUMN IF NOT EXISTS bio text CHECK (bio IS NULL OR char_length(bio) <= 900);
+-- Curriculum: { formazione: string[], esperienze: string[], temi: string[] } (righe brevi scritte dal medico).
+ALTER TABLE physicians ADD COLUMN IF NOT EXISTS cv jsonb NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE physicians ADD COLUMN IF NOT EXISTS fee_cents integer;
+ALTER TABLE physicians ADD COLUMN IF NOT EXISTS response_days integer NOT NULL DEFAULT 5 CHECK (response_days BETWEEN 1 AND 5);
+ALTER TABLE physicians ADD COLUMN IF NOT EXISTS weekly_capacity integer NOT NULL DEFAULT 5 CHECK (weekly_capacity BETWEEN 1 AND 50);
+ALTER TABLE physicians ADD COLUMN IF NOT EXISTS paused boolean NOT NULL DEFAULT false;
+ALTER TABLE physicians ADD COLUMN IF NOT EXISTS vat_number text;
+ALTER TABLE physicians ADD COLUMN IF NOT EXISTS insurance text;
+ALTER TABLE physicians ADD COLUMN IF NOT EXISTS phone text;
+-- Verifiche dell'amministrazione, una per voce: { albo: iso, assicurazione: iso, contratto: iso }.
+ALTER TABLE physicians ADD COLUMN IF NOT EXISTS checks jsonb NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE physicians ADD COLUMN IF NOT EXISTS is_example boolean NOT NULL DEFAULT false;
+ALTER TABLE physicians ADD COLUMN IF NOT EXISTS photo bytea;
+ALTER TABLE physicians ADD COLUMN IF NOT EXISTS photo_mime text CHECK (photo_mime IS NULL OR photo_mime IN ('image/jpeg', 'image/png', 'image/webp'));
+ALTER TABLE physicians ADD COLUMN IF NOT EXISTS photo_updated_at timestamptz;
+CREATE UNIQUE INDEX IF NOT EXISTS physicians_slug_idx ON physicians(slug) WHERE slug IS NOT NULL;
+
+ALTER TABLE cases DROP CONSTRAINT IF EXISTS cases_status_check;
+ALTER TABLE cases ADD CONSTRAINT cases_status_check CHECK (status IN ('triage', 'submitted', 'info-requested', 'accepted', 'declined', 'answered', 'closed'));
+-- Racconto guidato: { detto, proposto, farmaci, domande: string[] }.
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS story jsonb;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS chosen_by text NOT NULL DEFAULT 'patient' CHECK (chosen_by IN ('patient', 'triage'));
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS triage_physician_id uuid REFERENCES physicians(id) ON DELETE SET NULL;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS triage_note text;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS fee_cents integer;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS service_fee_cents integer;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS response_days integer CHECK (response_days IS NULL OR response_days BETWEEN 1 AND 5);
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS accepted_at timestamptz;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS due_at timestamptz;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS info_request text;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS info_reply text;
+-- Parere in cinque parti: { domanda, documenti, valutazione, perIlTuoMedico, limiti }. `answer` resta il testo intero firmato.
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS opinion jsonb;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS followup_question text;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS followup_asked_at timestamptz;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS followup_answer text;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS followup_answered_at timestamptz;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS publish_consent boolean NOT NULL DEFAULT false;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS rating integer CHECK (rating IS NULL OR rating BETWEEN 1 AND 5);
+CREATE INDEX IF NOT EXISTS cases_triage_idx ON cases(triage_physician_id, created_at DESC);
+
+-- Il medico vede i casi assegnati a lui come specialista o come medico che smista.
+DROP POLICY IF EXISTS cases_physician ON cases;
+CREATE POLICY cases_physician ON cases USING (
+  (physician_id IS NOT NULL AND physician_id = NULLIF(current_setting('app.physician_id', true), '')::uuid)
+  OR (triage_physician_id IS NOT NULL AND triage_physician_id = NULLIF(current_setting('app.physician_id', true), '')::uuid)
+);
+
+-- Documenti di un caso: un referto dell'archivio (document_id) o un allegato descritto dal paziente.
+-- Nella versione dimostrativa gli allegati sono solo esempi inventati (synthetic = true, nessun file).
+CREATE TABLE IF NOT EXISTS case_attachments (
+  id uuid PRIMARY KEY,
+  case_id uuid NOT NULL REFERENCES cases(id) ON DELETE CASCADE,
+  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  document_id uuid REFERENCES documents(id) ON DELETE SET NULL,
+  title text NOT NULL CHECK (char_length(title) BETWEEN 2 AND 140),
+  kind text NOT NULL CHECK (kind IN ('referto', 'lettera', 'immagine', 'altro')),
+  summary text CHECK (summary IS NULL OR char_length(summary) <= 2000),
+  synthetic boolean NOT NULL DEFAULT true,
+  added_after_request boolean NOT NULL DEFAULT false,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS case_attachments_case_idx ON case_attachments(case_id, created_at);
+GRANT SELECT, INSERT ON case_attachments TO app_rls;
+ALTER TABLE case_attachments ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS case_attachments_visible ON case_attachments;
+CREATE POLICY case_attachments_visible ON case_attachments USING (EXISTS (SELECT 1 FROM cases c WHERE c.id = case_attachments.case_id)) WITH CHECK (user_id = NULLIF(current_setting('app.user_id', true), '')::uuid);
+
+-- Domande e risposte pubbliche: solo sistema (l'amministrazione prepara, lo specialista approva e firma).
+CREATE TABLE IF NOT EXISTS qa_entries (
+  id uuid PRIMARY KEY,
+  slug text NOT NULL UNIQUE,
+  case_id uuid REFERENCES cases(id) ON DELETE SET NULL,
+  physician_id uuid REFERENCES physicians(id) ON DELETE SET NULL,
+  specialty_slug text NOT NULL,
+  title text NOT NULL CHECK (char_length(title) BETWEEN 10 AND 160),
+  question text NOT NULL CHECK (char_length(question) BETWEEN 20 AND 1200),
+  answer text NOT NULL CHECK (char_length(answer) BETWEEN 40 AND 4000),
+  status text NOT NULL CHECK (status IN ('draft', 'approved', 'published', 'withdrawn')),
+  approved_at timestamptz,
+  published_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE qa_entries ENABLE ROW LEVEL SECURITY;
+INSERT INTO schema_migrations(version) VALUES (16) ON CONFLICT DO NOTHING;
