@@ -36,7 +36,7 @@ describe("punto 1: la ricerca capisce come si scrive davvero", () => {
     ["psa", "/guide/psa"],
     ["ves", "/guide/ves"],
     ["holter", "/guide/holter-ecg"],
-    ["medico a casa", "/medici"],
+    ["secondo parere cardiologo", "/secondo-parere"],
     ["privacy", "/privacy-policy"],
     ["esami del sangue", "/guide/emocromo"],
   ])("«%s» trova %s", (q, href) => {

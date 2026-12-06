@@ -72,8 +72,8 @@ export const DOMICILIO_PATHS = ["/servizi/visita-a-domicilio", "/richiedi/domici
 
 /** Indirizzi del secondo parere che esistono solo con il suo interruttore acceso (spento portano alla sua pagina). */
 // 27/11/2026 (fase 1): anche la richiesta dall'area personale, che prima si poteva pagare con il parere «In arrivo».
-export const PARERE_PATHS = ["/richiedi/secondo-parere", "/prova/paziente/secondo-parere", "/area-personale/secondo-parere"] as const;
-export const PARERE_HREF = "/servizi/secondo-parere";
+export const PARERE_PATHS = ["/secondo-parere/richiedi", "/area-personale/secondo-parere"] as const;
+export const PARERE_HREF = "/secondo-parere";
 
 /** Indirizzi che esistono solo con i medici accesi: spenti, portano alla sezione Medici («In arrivo», lista d'attesa). */
 export const DOCTOR_PATHS = [
@@ -87,13 +87,23 @@ export const DOCTOR_PATHS = [
   "/per-i-medici",
   "/area-personale/appuntamenti",
   "/area-personale/secondo-parere",
+  // 6/12/2026: le pagine del secondo parere oltre alla sua presentazione (che spenta dice «In arrivo»).
+  "/secondo-parere/richiedi",
+  "/secondo-parere/prova",
+  "/secondo-parere/specialisti",
+  "/secondo-parere/domande-e-risposte",
+  "/secondo-parere/cardiologia",
+  "/secondo-parere/endocrinologia",
+  "/secondo-parere/oncologia",
+  "/secondo-parere/ortopedia",
+  "/secondo-parere/gastroenterologia",
 ] as const;
 
 /**
  * Endpoint che esistono solo con i medici accesi: spenti, il proxy risponde 404 prima di arrivare alla rotta.
  * L'amministrazione (elenco dei medici, casi) resta raggiungibile: serve a preparare i medici prima di riaccendere.
  */
-export const DOCTOR_API = ["/api/v1/medico", "/api/v1/area/appuntamenti", "/api/v1/area/casi", "/api/v1/area/medici"] as const;
+export const DOCTOR_API = ["/api/v1/medico", "/api/v1/area/appuntamenti", "/api/v1/area/casi", "/api/v1/area/medici", "/api/v1/public/medici"] as const;
 
 export function isDoctorApi(pathname: string): boolean {
   return DOCTOR_API.some((p) => pathname === p || pathname.startsWith(`${p}/`));
@@ -113,4 +123,4 @@ export function withoutDoctors<T extends { href: string }>(items: readonly T[]):
  * 17/11/2026 (20 interventi, punto 1): la vecchia pagina «Presto anche con un medico» è confluita nella sezione Medici,
  * che spenta mostra «In arrivo» e la lista d'attesa. /con-un-medico reindirizza lì (next.config.ts).
  */
-export const CON_UN_MEDICO_HREF = "/medici";
+export const CON_UN_MEDICO_HREF = "/secondo-parere";

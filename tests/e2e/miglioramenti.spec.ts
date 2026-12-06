@@ -13,7 +13,7 @@ test("home: fascia «Perché fidarsi» con segnaposto finché mancano i dati del
 
 test("barra dei cinque passi: indica il passo corrente e porta agli altri", async ({ page }) => {
   // 22/11/2026: il percorso è in cinque passi.
-  for (const [path, n] of [["/punto-di-partenza", 1], ["/prevenzione", 2], ["/lettura-referti", 3], ["/medici", 4], ["/prenditi-cura-di-te", 5]] as const) {
+  for (const [path, n] of [["/punto-di-partenza", 1], ["/prevenzione", 2], ["/lettura-referti", 3], ["/secondo-parere", 4], ["/prenditi-cura-di-te", 5]] as const) {
     await page.goto(path);
     const bar = page.locator("nav.ds-path:visible");
     await expect(bar).toHaveClass(new RegExp(`ds-path-on-${n}`));

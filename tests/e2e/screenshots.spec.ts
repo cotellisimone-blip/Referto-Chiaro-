@@ -9,7 +9,7 @@ const SHOTS = [
   ["cp-01-home", "/"],
   ["cp-02-referti", "/lettura-referti"],
   ["cp-03-servizi", "/prezzi"],
-  ["cp-04-secondo-parere", "/servizi/secondo-parere"],
+  ["cp-04-secondo-parere", "/secondo-parere"],
   ["cp-05-famiglia", "/famiglia"],
   ["cp-06-parla-con-un-medico", "/servizi/parla-con-un-medico"],
   ["cp-18-prezzi", "/prezzi"],

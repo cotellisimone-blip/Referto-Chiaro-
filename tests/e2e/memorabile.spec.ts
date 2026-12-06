@@ -76,14 +76,17 @@ test.describe("il servizio e i percorsi pubblici", () => {
     const next = page.getByRole("complementary", { name: "Se ti serve un passo in più" });
     await expect(next).toContainText("Hai fatto questo esame? Prepara le domande per il tuo medico.");
     await expect(next.getByRole("link", { name: /Domande per il medico/ })).toHaveAttribute("href", "/strumenti/domande-per-il-medico?esami=risonanza-magnetica");
-    await expect(page.getByText(/secondo parere/i)).toHaveCount(0);
+    // 6/12/2026: il passo 4 del percorso si chiama «Un secondo parere»; la guida però non lo propone.
+    await expect(page.locator("main").getByText(/secondo parere/i)).toHaveCount(1);
+    await expect(page.getByRole("navigation", { name: "Il percorso in cinque passi" }).getByText(/secondo parere/i)).toHaveCount(1);
+    await expect(next).not.toContainText(/secondo parere/i);
   });
 
   test("mobile: nessuno scorrimento orizzontale sulle pagine nuove (320–430 px)", async ({ page, isMobile }) => {
     test.skip(!isMobile, "solo mobile");
     for (const width of [320, 375, 390, 430]) {
       await page.setViewportSize({ width, height: 800 });
-      for (const path of ["/", "/prezzi", "/lettura-referti", "/medici", "/inizia", "/strumenti/preparati-alla-visita"]) {
+      for (const path of ["/", "/prezzi", "/lettura-referti", "/secondo-parere", "/inizia", "/strumenti/preparati-alla-visita"]) {
         await page.goto(path);
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         expect(overflow, `${path} @${width}`).toBeLessThanOrEqual(0);
@@ -218,7 +221,7 @@ test.describe("sezioni e integratori", () => {
     await page.goto("/online");
     await expect(page).toHaveURL(/\/prevenzione$/);
     await page.goto("/a-domicilio");
-    await expect(page).toHaveURL(/\/medici$/);
+    await expect(page).toHaveURL(/\/secondo-parere$/);
     await expect(page.locator("main")).toContainText("In arrivo");
     await expect(page.locator("main .ds-doc")).toHaveCount(0);
     await expect(page.locator("main")).not.toContainText("149");
@@ -268,7 +271,7 @@ test.describe("percorsi A e D", () => {
     // Le pagine dei servizi con un medico, anche dentro l'area, portano alla sezione Medici, «In arrivo».
     for (const path of ["/area-personale/secondo-parere", "/area-personale/appuntamenti"]) {
       await page.goto(path);
-      await expect(page).toHaveURL(/\/medici$/);
+      await expect(page).toHaveURL(/\/secondo-parere$/);
     }
     await ctx.close();
   });

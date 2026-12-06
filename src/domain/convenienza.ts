@@ -1,4 +1,5 @@
 import { formatEuro, priceCents } from "@/domain/offerta";
+import { forchettaLabel, quotaCents } from "@/domain/secondo-parere/prezzi";
 
 /**
  * «Battere i concorrenti con prezzo e servizi» (2/12/2026): le 15 proposte approvate da Simone («sì a tutto»).
@@ -107,7 +108,7 @@ export const GARANZIA_MEDICO = `Se nessun medico conferma entro ${GARANZIA_MEDIC
 export const GARANZIA_MEDICO_BREVE = `Medico entro ${GARANZIA_MEDICO_ORE} ore o non paghi`;
 
 export const PARERE_GIORNI = 5;
-export const PARERE_TEMPI = `Sintesi scritta entro ${PARERE_GIORNI} giorni lavorativi da quando lo specialista accetta, con la documentazione completa.`;
+export const PARERE_TEMPI = `Parere scritto entro la data che lo specialista ti indica prima di pagare, al massimo ${PARERE_GIORNI} giorni lavorativi. Se non arriva, ti rimborsiamo tutto.`;
 
 // ---------- P5 · Primo referto rimborsato ----------
 
@@ -140,7 +141,7 @@ export function confrontoEnabled(env: Env = process.env): boolean {
 export const CONFRONTO = {
   referto: { mercato: "Le app che leggono le analisi chiedono spesso circa 10 € a referto.", noi: (env: Env = process.env) => `Da noi il primo ${formatEuro(Math.min(priceCents("capisci", env), envCents(env, "PRICE_CAPISCI_FIRST_CENTS", 290)))}, poi ${formatEuro(priceCents("capisci", env))}.` },
   video: { mercato: "Un videoconsulto privato costa di solito tra 50 e 100 €, e il prezzo cambia da medico a medico.", noi: (env: Env = process.env) => `Da noi ${formatEuro(priceCents("parla-con-un-medico", env))}, prezzo fisso.` },
-  parere: { mercato: "Un secondo parere privato costa spesso 150–200 €; nei grandi centri anche 350–500 €.", noi: (env: Env = process.env) => `Da noi ${formatEuro(priceCents("secondo-parere", env))}, con un parere scritto e firmato.` },
+  parere: { mercato: "Un secondo parere privato costa spesso 150–200 €; nei grandi centri anche 350–500 €.", noi: (env: Env = process.env) => `Da noi ${forchettaLabel(env)}, tutto compreso: l’onorario lo sceglie lo specialista, il servizio è ${formatEuro(quotaCents(env))} per tutti.` },
 } as const;
 
 // ---------- P7 · Codici partner ----------

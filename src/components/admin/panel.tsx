@@ -13,8 +13,9 @@ import { CaseChip } from "@/components/area/cases";
 const NAV = [
   ["/admin", "Panoramica"],
   ["/admin/lista-attesa", "Lista d'attesa"],
-  ["/admin/medici", "Medici"],
+  ["/admin/medici", "Specialisti"],
   ["/admin/casi", "Casi"],
+  ["/admin/domande", "Domande e risposte"],
   ["/admin/ordini", "Ordini"],
   ["/admin/recensioni", "Recensioni"],
   ["/admin/registro", "Registro"],
@@ -259,76 +260,249 @@ export function AdminWaitlist() {
   );
 }
 
+type AdminPhysician = { id: string; displayName: string; specialty: string; kind: "specialist" | "triage"; email: string; registrationRef: string | null; status: string; openCases: number; isExample: boolean; feeCents: number; responseDays: number; paused: boolean; slug: string; checks: Partial<Record<string, string>>; createdAt: string };
+
+/**
+ * 6/12/2026: uno specialista vero compare sul sito solo dopo tre verifiche spuntate qui (Albo FNOMCeO, assicurazione,
+ * contratto firmato). Ogni spunta è registrata con data e autore.
+ */
 export function AdminPhysicians() {
-  const { data, error, reload } = useLoad<{ physicians: { id: string; fullName: string; specialty: string; email: string; registrationRef: string | null; status: string; openCases: number }[] }>("/api/v1/admin/medici");
+  const { data, error, reload } = useLoad<{ physicians: AdminPhysician[]; checks: { key: string; label: string }[] }>("/api/v1/admin/medici");
+  const [msg, setMsg] = useState<string | null>(null);
   const set = async (id: string, status: string) => {
-    await api(`/api/v1/admin/medici/${id}`, { method: "POST", body: { status } });
+    setMsg(null);
+    try {
+      await api(`/api/v1/admin/medici/${id}`, { method: "POST", body: { status } });
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Errore");
+    }
+    reload();
+  };
+  const check = async (id: string, key: string, done: boolean) => {
+    await api(`/api/v1/admin/medici/${id}/verifiche`, { method: "POST", body: { key, done } });
     reload();
   };
   const STATUS: Record<string, string> = { pending: "Da verificare", verified: "Verificato", suspended: "Sospeso" };
+  const list = data?.physicians ?? [];
+  const groups: [string, AdminPhysician[]][] = [
+    ["Candidature da verificare", list.filter((p) => p.status === "pending")],
+    ["Attivi", list.filter((p) => p.status === "verified")],
+    ["Sospesi", list.filter((p) => p.status === "suspended")],
+  ];
   return (
-    <Frame title="Medici" lead="La verifica dell'abilitazione è un atto manuale dell'amministrazione, registrato nel registro." error={error}>
+    <Frame title="Specialisti" lead="Uno specialista compare sul sito solo con le tre verifiche spuntate: iscrizione all'Albo (FNOMCeO), assicurazione professionale, contratto firmato. Ogni spunta resta nel registro." error={error ?? msg}>
+      <div className="space-y-10">
+        {groups.map(([title, rows]) => (
+          <section key={title} aria-label={title}>
+            <h2 className="area-h2">
+              {title} <span className="meta">({rows.length})</span>
+            </h2>
+            {rows.length === 0 ? (
+              <p className="empty-note mt-3">Nessuno.</p>
+            ) : (
+              <ul className="mt-4 grid gap-4 lg:grid-cols-2">
+                {rows.map((p) => (
+                  <li key={p.id} className="card p-5" data-testid="admin-medico">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-lg font-bold">
+                          {p.displayName}
+                          {p.isExample ? <span className="meta font-normal"> · esempio</span> : null}
+                        </p>
+                        <p className="meta">
+                          {p.kind === "triage" ? "Smistamento" : p.specialty} · {p.email}
+                        </p>
+                        <p className="meta">
+                          {p.registrationRef ?? "Iscrizione non indicata"} · onorario {euro(p.feeCents)} · {p.responseDays} gg · casi aperti {p.openCases}
+                          {p.paused ? " · in pausa" : ""}
+                        </p>
+                      </div>
+                      <span className={clsx("chip", p.status === "verified" ? "bg-marker-soft text-teal-deep" : p.status === "suspended" ? "bg-mist text-muted" : "bg-cream text-warn")}>{STATUS[p.status] ?? p.status}</span>
+                    </div>
+                    <fieldset className="mt-4">
+                      <legend className="field-label">Verifiche</legend>
+                      {(data?.checks ?? []).map((c) => (
+                        <label key={c.key} className="field-check">
+                          <input type="checkbox" checked={Boolean(p.checks[c.key])} onChange={(e) => check(p.id, c.key, e.target.checked)} />
+                          <span>
+                            {c.label}
+                            {p.checks[c.key] ? <span className="meta"> · {formatDateTime(p.checks[c.key] as string)}</span> : null}
+                          </span>
+                        </label>
+                      ))}
+                    </fieldset>
+                    <div className="mt-4 flex flex-wrap gap-3">
+                      {p.status !== "verified" ? (
+                        <button type="button" className="btn btn-primary btn-sm" onClick={() => set(p.id, "verified")}>
+                          Pubblica il profilo
+                        </button>
+                      ) : p.slug ? (
+                        <Link href={`/secondo-parere/specialisti/${p.slug}`} className="btn btn-secondary btn-sm">
+                          Profilo pubblico
+                        </Link>
+                      ) : null}
+                      {p.status !== "suspended" ? (
+                        <button type="button" className="danger-link" onClick={() => set(p.id, "suspended")}>
+                          Sospendi
+                        </button>
+                      ) : null}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ))}
+      </div>
+    </Frame>
+  );
+}
+
+export function AdminCases() {
+  const { data, error, reload } = useLoad<{ cases: { id: string; specialty: string; status: string; awaitingPayment: boolean; patientEmail: string; physicianName: string | null; triageName: string | null; createdAt: string; dueAt: string | null; isSimulated: boolean; totalCents: number | null }[] }>("/api/v1/admin/casi");
+  const phys = useLoad<{ physicians: AdminPhysician[] }>("/api/v1/admin/medici");
+  const assign = async (caseId: string, physicianId: string) => {
+    if (!physicianId) return;
+    await api(`/api/v1/admin/casi/${caseId}`, { method: "POST", body: { physicianId } });
+    reload();
+  };
+  const verified = (phys.data?.physicians ?? []).filter((p) => p.status === "verified" && p.kind === "specialist" && !p.paused);
+  const [now] = useState(() => Date.now());
+  const late = (c: { status: string; awaitingPayment: boolean; dueAt: string | null }) => c.status === "accepted" && !c.awaitingPayment && c.dueAt && new Date(c.dueAt).getTime() < now;
+  return (
+    <Frame title="Casi di secondo parere" lead="Il racconto, i documenti e il parere non sono mostrati qui: restano fra la persona e i medici del caso. In rosso i pareri oltre la data promessa (rimborso)." error={error}>
       <Table
-        label="Medici"
-        head={["Nome", "Specialità", "Email", "Iscrizione", "Stato", "Casi aperti", "Azioni"]}
-        rows={(data?.physicians ?? []).map((p) => [
-          p.fullName,
-          p.specialty,
-          p.email,
-          p.registrationRef ?? "—",
-          <span key="s" className={clsx("chip", p.status === "verified" ? "bg-marker-soft text-teal-deep" : p.status === "suspended" ? "bg-mist text-muted" : "bg-cream text-warn")}>
-            {STATUS[p.status] ?? p.status}
-          </span>,
-          String(p.openCases),
-          <span key="a" className="flex flex-wrap gap-2">
-            {p.status !== "verified" ? (
-              <button type="button" className="btn btn-secondary btn-sm" onClick={() => set(p.id, "verified")}>
-                Verifica
-              </button>
-            ) : null}
-            {p.status !== "suspended" ? (
-              <button type="button" className="danger-link" onClick={() => set(p.id, "suspended")}>
-                Sospendi
-              </button>
-            ) : null}
-          </span>,
+        label="Casi"
+        head={["Data", "Specialità", "Persona", "Specialista", "Stato", "Entro", "Totale", "Affida"]}
+        rows={(data?.cases ?? []).map((c) => [
+          formatDateTime(c.createdAt),
+          `${c.specialty}${c.isSimulated ? " (simulazione)" : ""}`,
+          c.patientEmail,
+          c.physicianName ?? (c.triageName ? `Smista: ${c.triageName}` : "—"),
+          <CaseChip key="s" status={c.status} awaitingPayment={c.awaitingPayment} />,
+          c.dueAt ? <span key="d" className={late(c) ? "font-bold text-danger" : undefined}>{formatDateTime(c.dueAt)}</span> : "—",
+          c.totalCents ? euro(c.totalCents) : "—",
+          c.status === "triage" || c.status === "submitted" ? (
+            <label key="a" className="block">
+              <span className="sr-only">Affida il caso a uno specialista</span>
+              <select defaultValue="" onChange={(e) => assign(c.id, e.target.value)} className="field-input mt-0 min-h-11 min-w-[11rem] text-base">
+                <option value="">Scegli…</option>
+                {verified.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.displayName} · {p.specialty}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : (
+            "—"
+          ),
         ])}
       />
     </Frame>
   );
 }
 
-export function AdminCases() {
-  const { data, error, reload } = useLoad<{ cases: { id: string; specialty: string; status: string; patientEmail: string; physicianName: string | null; createdAt: string; isSimulated: boolean }[] }>("/api/v1/admin/casi");
-  const phys = useLoad<{ physicians: { id: string; fullName: string; status: string }[] }>("/api/v1/admin/medici");
-  const assign = async (caseId: string, physicianId: string) => {
-    if (!physicianId) return;
-    await api(`/api/v1/admin/casi/${caseId}`, { method: "POST", body: { physicianId } });
+/**
+ * Domande e risposte (6/12/2026, al posto del forum): da un parere con il permesso della persona si scrive una versione
+ * anonima, lo specialista la approva con il suo nome, poi si pubblica. Si può ritirare in ogni momento.
+ */
+export function AdminQa() {
+  const { data, error, reload } = useLoad<{ entries: { id: string; slug: string; title: string; status: string; physician: { displayName: string } | null; createdAt: string; isExample: boolean }[]; publishable: { id: string; specialty: string; question: string; answeredAt: string | null }[] }>("/api/v1/admin/domande");
+  const [draft, setDraft] = useState<{ caseId: string; title: string; question: string; answer: string } | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const STATUS: Record<string, string> = { draft: "Da approvare (specialista)", approved: "Approvata", published: "Pubblicata", withdrawn: "Ritirata" };
+  const setStatus = async (id: string, status: string) => {
+    setMsg(null);
+    try {
+      await api(`/api/v1/admin/domande/${id}`, { method: "POST", body: { status } });
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Errore");
+    }
     reload();
   };
-  const verified = (phys.data?.physicians ?? []).filter((p) => p.status === "verified");
   return (
-    <Frame title="Casi di secondo parere" lead="Il contenuto della domanda e del parere non è mostrato qui: resta fra la persona e il medico." error={error}>
-      <Table
-        label="Casi"
-        head={["Data", "Specialità", "Persona", "Medico", "Stato", "Assegna"]}
-        rows={(data?.cases ?? []).map((c) => [
-          formatDateTime(c.createdAt),
-          `${c.specialty}${c.isSimulated ? " (simulazione)" : ""}`,
-          c.patientEmail,
-          c.physicianName ?? "—",
-          <CaseChip key="s" status={c.status} />,
-          c.status === "submitted" ? (
-            <label key="a" className="block">
-              <span className="sr-only">Assegna il caso a un medico</span>
-              <select defaultValue="" onChange={(e) => assign(c.id, e.target.value)} className="field-input mt-0 min-h-11 min-w-[11rem] text-base">
-                <option value="">Scegli…</option>
-                {verified.map((p) => <option key={p.id} value={p.id}>{p.fullName}</option>)}
-              </select>
-            </label>
-          ) : "—",
-        ])}
-      />
+    <Frame title="Domande e risposte" lead="Solo pareri con il permesso della persona. Riscrivi togliendo età precise, luoghi, date, nomi e ogni dettaglio raro. Poi lo specialista approva con il suo nome." error={error ?? msg}>
+      <section aria-label="Pareri pubblicabili" className="space-y-4">
+        <h2 className="area-h2">Pareri con il permesso di pubblicare</h2>
+        {(data?.publishable ?? []).length === 0 ? <p className="empty-note">Nessuno, per ora.</p> : null}
+        <ul className="grid gap-3">
+          {(data?.publishable ?? []).map((c) => (
+            <li key={c.id} className="card flex flex-wrap items-center justify-between gap-3 p-4">
+              <span className="min-w-0">
+                <b>{c.specialty}</b> <span className="meta">· {c.answeredAt ? formatDateTime(c.answeredAt) : ""}</span>
+                <span className="block line-clamp-1 text-ink-soft">{c.question}</span>
+              </span>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => setDraft({ caseId: c.id, title: "", question: "", answer: "" })}>
+                Scrivi la versione anonima
+              </button>
+            </li>
+          ))}
+        </ul>
+        {draft ? (
+          <form
+            className="form-card space-y-4"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setMsg(null);
+              try {
+                await api("/api/v1/admin/domande", { method: "POST", body: draft });
+                setDraft(null);
+                reload();
+              } catch (err) {
+                setMsg(err instanceof Error ? err.message : "Errore");
+              }
+            }}
+          >
+            {(
+              [
+                ["title", "Titolo (una domanda chiara)", 1],
+                ["question", "La domanda, anonima", 4],
+                ["answer", "La risposta, generale", 7],
+              ] as const
+            ).map(([k, label, rows]) => (
+              <div key={k}>
+                <label htmlFor={`qa-${k}`} className="field-label">
+                  {label}
+                </label>
+                <textarea id={`qa-${k}`} className="field-input" rows={rows} value={draft[k]} onChange={(e) => setDraft({ ...draft, [k]: e.target.value })} required />
+              </div>
+            ))}
+            <div className="flex flex-wrap gap-3">
+              <button type="submit" className="btn btn-primary">
+                Manda allo specialista per l’approvazione
+              </button>
+              <button type="button" className="btn btn-secondary" onClick={() => setDraft(null)}>
+                Annulla
+              </button>
+            </div>
+          </form>
+        ) : null}
+      </section>
+      <section aria-label="Voci" className="mt-10">
+        <Table
+          label="Voci"
+          head={["Titolo", "Specialista", "Stato", "Data", "Azioni"]}
+          rows={(data?.entries ?? []).map((q) => [
+            `${q.title}${q.isExample ? " (esempio)" : ""}`,
+            q.physician?.displayName ?? "—",
+            STATUS[q.status] ?? q.status,
+            formatDateTime(q.createdAt),
+            <span key="a" className="flex flex-wrap gap-2">
+              {q.status === "approved" || q.status === "withdrawn" ? (
+                <button type="button" className="btn btn-secondary btn-sm" onClick={() => setStatus(q.id, "published")}>
+                  Pubblica
+                </button>
+              ) : null}
+              {q.status === "published" ? (
+                <button type="button" className="danger-link" onClick={() => setStatus(q.id, "withdrawn")}>
+                  Ritira
+                </button>
+              ) : null}
+            </span>,
+          ])}
+        />
+      </section>
     </Frame>
   );
 }

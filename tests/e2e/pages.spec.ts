@@ -78,7 +78,7 @@ test("menu mobile: si apre, intrappola il fuoco e si chiude con Esc", async ({ p
 
 test.describe("Cura Privata: mappa, stati e prezzi", () => {
   test("i vecchi indirizzi rimandano in modo permanente alla nuova mappa", async ({ request }) => {
-    for (const [from, to] of [["/esempio", "/referti/esempio"], ["/secondo-parere", "/servizi/secondo-parere"], ["/servizi-prezzi", "/servizi"], ["/faq", "/domande-frequenti"], ["/sicurezza", "/sicurezza-e-privacy"], ["/privacy", "/privacy-policy"], ["/cookie", "/cookie-policy"], ["/area", "/area-personale"], ["/area/dossier", "/area-personale/dossier"], ["/servizi/visite-e-consulti", "/servizi/parla-con-un-medico"], ["/servizi/archivio", "/famiglia"]]) {
+    for (const [from, to] of [["/esempio", "/referti/esempio"], ["/servizi-prezzi", "/servizi"], ["/faq", "/domande-frequenti"], ["/sicurezza", "/sicurezza-e-privacy"], ["/privacy", "/privacy-policy"], ["/cookie", "/cookie-policy"], ["/area", "/area-personale"], ["/area/dossier", "/area-personale/dossier"], ["/servizi/visite-e-consulti", "/servizi/parla-con-un-medico"], ["/servizi/archivio", "/famiglia"]]) {
       const res = await request.get(from, { maxRedirects: 0 });
       expect(res.status(), from).toBe(308);
       expect(res.headers()["location"], from).toBe(to);
@@ -97,7 +97,7 @@ test.describe("Cura Privata: mappa, stati e prezzi", () => {
   });
 
   test("la sezione in arrivo lo dice e non offre caricamenti, prenotazioni o pagamenti", async ({ page }) => {
-    for (const path of ["/medici"]) {
+    for (const path of ["/secondo-parere"]) {
       await page.goto(path);
       await expect(page.getByText("Non è ancora attivo", { exact: false }).first()).toBeVisible();
       await expect(page.locator("main input[type=file]")).toHaveCount(0);
@@ -122,7 +122,7 @@ test.describe("Cura Privata: mappa, stati e prezzi", () => {
       // 22/11/2026: entra «Malattie»; «Guide» resta nella testata dai 1536 px (sotto: menu, fondo pagina, ricerca, Malattie).
       // 22/11/2026: la testata mostra i cinque passi del percorso, numerati; le pagine da consultare stanno nel menu e nel fondo.
       const voci = menu.map((t) => t.replace(/\s+/g, " "));
-      for (const n of ["Passo 1: Inizia", "Passo 2: Esami", "Passo 3: Referti", "Passo 4: Medico", "Passo 5: Cura di te"]) expect(voci.some((v) => v.includes(n)), n).toBe(true);
+      for (const n of ["Passo 1: Inizia", "Passo 2: Esami", "Passo 3: Referti", "Passo 4: Parere", "Passo 5: Cura di te"]) expect(voci.some((v) => v.includes(n)), n).toBe(true);
       expect(menu, "Carica un referto").toContain("Carica un referto");
       for (const n of ["Videoconsulto", "Secondo parere"]) expect(menu, n).not.toContain(n);
     }
@@ -135,7 +135,7 @@ test.describe("Cura Privata: mappa, stati e prezzi", () => {
   });
 
   test("nessun medico, recensione o metrica inventata nelle pagine dei servizi", async ({ page }) => {
-    for (const path of ["/", "/prezzi", "/medici", "/lettura-referti"]) {
+    for (const path of ["/", "/prezzi", "/secondo-parere", "/lettura-referti"]) {
       await page.goto(path);
       const txt = (await page.locator("main").innerText()).toLowerCase();
       for (const bad of ["dott. ", "dr. ", "iscrizione albo: ", "recensioni", "stelle", "pazienti soddisfatti", "professionisti qualificati", "medici qualificati"]) expect(txt, `${path}: ${bad}`).not.toContain(bad);

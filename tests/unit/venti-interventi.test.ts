@@ -38,7 +38,7 @@ describe("punto 13 · sitemap", () => {
   it("con l'indicizzazione accesa: le tre sezioni, Strumenti e Integratori sì; le pagine unite e le schede non revisionate no", () => {
     vi.stubEnv("ENABLE_INDEXING", "true");
     const urls = sitemap().map((e) => e.url);
-    for (const p of ["/", "/prevenzione", "/lettura-referti", "/medici", "/strumenti", "/integratori"]) expect(urls, p).toContain(absoluteUrl(p));
+    for (const p of ["/", "/prevenzione", "/lettura-referti", "/secondo-parere", "/strumenti", "/integratori"]) expect(urls, p).toContain(absoluteUrl(p));
     for (const p of ["/referti", "/servizi/prevenzione", "/con-un-medico"]) expect(urls, p).not.toContain(absoluteUrl(p));
     // Stessa regola delle guide: una scheda entra solo dopo la revisione.
     for (const i of INTEGRATORI.filter((x) => x.reviewStatus === "draft-needs-clinical-review")) expect(urls, i.slug).not.toContain(absoluteUrl(`/integratori/${i.slug}`));
@@ -55,7 +55,7 @@ describe("punto 8 · ricerca", () => {
   it("non porta più alle pagine unite nelle tre sezioni", () => {
     for (const vecchia of ["/referti", "/servizi/prevenzione", "/con-un-medico", "/servizi"]) expect(index.some((x) => x.href === vecchia), vecchia).toBe(false);
     expect(searchIndex(index, "prevenzione")[0]?.href).toBe("/prevenzione");
-    expect(searchIndex(index, "medico").some((r) => r.href === "/medici")).toBe(true);
+    expect(searchIndex(index, "medico").some((r) => r.href === "/secondo-parere")).toBe(true);
   });
 });
 

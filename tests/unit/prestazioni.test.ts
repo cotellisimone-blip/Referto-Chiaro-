@@ -89,10 +89,10 @@ function book(s: PrestazioniState, input: NewRequestInput) {
 }
 
 describe("listino delle prestazioni con un medico", () => {
-  it("149 € domicilio, 69 € video, 149 € secondo parere, da un'unica fonte", () => {
+  it("149 € domicilio, 69 € video, secondo parere da 99 €, da un'unica fonte", () => {
     expect(prestazioneCents("domicilio", {})).toBe(14900);
     expect(prestazioneCents("video", {})).toBe(6900);
-    expect(prestazioneCents("parere", {})).toBe(14900);
+    expect(prestazioneCents("parere", {})).toBe(9900);
     const sp = (x: string) => x.replace(/\s/g, " ");
     expect(sp(prestazionePrice("video", {}))).toBe("69 €");
     expect(prestazioneCents("domicilio", { PRICE_DOMICILIO_CENTS: "abc" })).toBe(14900);
@@ -333,7 +333,7 @@ describe("secondo parere specialistico", () => {
     s = ok(doctorAct(s, "md-conti", c.id, { type: "accetta", deliveryDays: 5 }, NOW)).state;
     expect(getRequest(s, c.id)).toMatchObject({ status: "proposta", proposal: { start: null, deliveryDays: 5 }, payment: { status: "nessuno" } });
     s = ok(confirmRequest(s, c.id, NOW)).state;
-    expect(getRequest(s, c.id)).toMatchObject({ status: "sintesi", priceCents: 14900, deliveryDays: 5 });
+    expect(getRequest(s, c.id)).toMatchObject({ status: "sintesi", priceCents: 9900, deliveryDays: 5 });
     expect(getRequest(s, c.id)!.video?.state ?? "chiusa").not.toBe("in_corso");
     s = ok(doctorAct(s, "md-conti", c.id, { type: "consegna-sintesi", text: "DOCUMENTO DIMOSTRATIVO. Sintesi." }, NOW)).state;
     expect(getRequest(s, c.id)).toMatchObject({ status: "conclusa", summary: { text: "DOCUMENTO DIMOSTRATIVO. Sintesi." } });

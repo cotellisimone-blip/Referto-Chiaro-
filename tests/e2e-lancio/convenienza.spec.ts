@@ -95,9 +95,9 @@ test("niente videoconsulto al lancio: i suoi indirizzi portano al secondo parere
   for (const p of ["/servizi/parla-con-un-medico", "/richiedi/videoconsulto", "/area-personale/appuntamenti"]) {
     const res = await request.get(p, { maxRedirects: 0 });
     expect(res.status(), p).toBe(307);
-    expect(res.headers()["location"], p).toBe("/servizi/secondo-parere");
+    expect(res.headers()["location"], p).toMatch(/^\/secondo-parere(\/richiedi)?$/);
   }
-  for (const p of ["/", "/medici", "/prezzi"]) {
+  for (const p of ["/", "/secondo-parere", "/prezzi"]) {
     await page.goto(p);
     const actions = (await page.locator("main a, main button").allInnerTexts()).join(" | ");
     expect(actions, p).not.toMatch(/videoconsulto|in video/i);

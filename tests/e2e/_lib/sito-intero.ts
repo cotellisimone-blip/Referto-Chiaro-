@@ -12,7 +12,7 @@ const DESCRIPTION_MAX = 160;
 /** Aree con accesso, API e file: non fanno parte del sito pubblico. */
 const FUORI = /^\/(api|area-personale|medico|admin|accedi|prova|richiedi|richieste|vai|_next)(\/|$)|\.[a-z0-9]{2,5}$/i;
 /** Indirizzi uniti nelle tre sezioni (punto 1): devono rimandare, non esistere. */
-export const RIMANDI: Record<string, string> = { "/referti": "/lettura-referti", "/servizi/prevenzione": "/prevenzione", "/con-un-medico": "/medici" };
+export const RIMANDI: Record<string, string> = { "/referti": "/lettura-referti", "/servizi/prevenzione": "/prevenzione", "/con-un-medico": "/secondo-parere" };
 /** Finché i medici sono «In arrivo» il sito ne parla al futuro (punto 3): queste frasi al presente non devono comparire. */
 const PRESENTE_MEDICI = ["chi viene a casa?", "prima di pagare leggi il suo nome", "paghi solo dopo che il medico", "li vedi prima di pagare", "sai subito se arriviamo da te"];
 
@@ -104,7 +104,7 @@ export function provaSitoIntero({ medici }: { medici: boolean }) {
     test("ogni pagina ha un'immagine di condivisione e, se è una pagina del sito pubblico, i dati strutturati", () => {
       // 18/11/2026 (secondo giro, punti 16 e 17).
       const errori: string[] = [];
-      const SENZA_LD = /^\/(accedi|privacy-policy|cookie-policy|termini|prova|servizi|per-i-medici|medici\/|richiedi|area-personale)/;
+      const SENZA_LD = /^\/(accedi|privacy-policy|cookie-policy|termini|prova|servizi|per-i-medici|medici\/|richiedi|area-personale|secondo-parere\/(richiedi|prova))/;
       for (const p of pagine) {
         if (!/<meta property="og:image" content="[^"]+"/.test(p.html)) errori.push(`${p.path}: senza og:image`);
         if (!SENZA_LD.test(p.path) && !p.html.includes('type="application/ld+json"')) errori.push(`${p.path}: senza dati strutturati`);

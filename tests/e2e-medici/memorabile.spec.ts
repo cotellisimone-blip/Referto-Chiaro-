@@ -20,8 +20,8 @@ async function verifiedDocument(request: APIRequestContext) {
   return id as string;
 }
 
-async function loginPhysician(ctx: BrowserContext) {
-  const r = await (await ctx.request.post("/api/v1/auth/demo-ruolo", { data: { role: "physician" } })).json();
+async function loginPhysician(ctx: BrowserContext, role: "physician" | "triage" = "physician") {
+  const r = await (await ctx.request.post("/api/v1/auth/demo-ruolo", { data: { role } })).json();
   expect(r.ok).toBe(true);
   if (!r.mfaEnabled) {
     const s = await (await ctx.request.post("/api/v1/auth/mfa/setup", { data: {} })).json();
@@ -35,7 +35,6 @@ async function loginPhysician(ctx: BrowserContext) {
 test.describe("i tre servizi e i percorsi pubblici", () => {
   test("le pagine dei servizi con un medico: una frase, tempi, prezzo, un'azione principale; 0 violazioni axe", async ({ page }) => {
     for (const [path, name, cta] of [
-      ["/servizi/secondo-parere", "Quando vuoi un'altra valutazione, da uno specialista.", "Richiedi un secondo parere"],
       ["/servizi/parla-con-un-medico", "Non sai quale specialista ti serve? Parti da un medico.", "Prenota il videoconsulto"],
     ] as const) {
       await page.goto(path);
@@ -73,7 +72,7 @@ test.describe("i tre servizi e i percorsi pubblici", () => {
     test.skip(!isMobile, "solo mobile");
     for (const width of [320, 375, 390, 430]) {
       await page.setViewportSize({ width, height: 800 });
-      for (const path of ["/", "/prezzi", "/servizi", "/servizi/parla-con-un-medico", "/servizi/secondo-parere", "/servizi/visita-a-domicilio", "/inizia"]) {
+      for (const path of ["/", "/prezzi", "/servizi", "/servizi/parla-con-un-medico", "/secondo-parere", "/servizi/visita-a-domicilio", "/inizia"]) {
         await page.goto(path);
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         expect(overflow, `${path} @${width}`).toBeLessThanOrEqual(0);
@@ -97,12 +96,12 @@ test.describe("home chiara e scura, con i medici accesi", () => {
     await expect(medico).toContainText("Medici a Brescia");
     await expect(medico).not.toContainText(/versione di prova|profilo di prova|persona inventata/i);
     await expect(medico).toContainText("69 €");
-    await expect(medico).toContainText("149 €");
+    await expect(medico).toContainText("da 99 €");
     await expect(medico.getByRole("link", { name: "Prenota il videoconsulto" })).toHaveAttribute("href", "/richiedi/videoconsulto");
     // 22/11/2026: in home il passo 4 è il medico in video o il secondo parere; la visita a domicilio non c'è più.
-    await expect(medico.getByRole("link", { name: "Richiedi il secondo parere" })).toHaveAttribute("href", "/richiedi/secondo-parere");
+    await expect(medico.getByRole("link", { name: "Scopri il secondo parere" })).toHaveAttribute("href", "/secondo-parere");
     await expect(medico).not.toContainText("A casa tua");
-    await expect(medico.getByRole("link", { name: /Chi sono i medici: Sara, Elena e Riccardo/ })).toHaveAttribute("href", "/medici#i-medici");
+    await expect(medico.getByRole("link", { name: "Chi sono i medici" })).toHaveAttribute("href", "/secondo-parere#specialisti");
     // Le fotografie del riquadro sono di pazienti, dichiarate: nessuna fotografia di medici.
     for (const f of await medico.locator("figure:has(img)").all()) await expect(f).toContainText("Immagine illustrativa");
     const text = (await main.innerText()).toLowerCase();
@@ -136,18 +135,9 @@ test.describe("home chiara e scura, con i medici accesi", () => {
     await expect(page).toHaveURL(/#medico$/);
     await page.locator("#medico").getByRole("link", { name: "Prenota il videoconsulto" }).click();
     await expect(page).toHaveURL(/\/richiedi\/videoconsulto$/);
-    // 5. Chi sono i medici: la pagina dei medici con le tre schede vere
-    await page.goto("/medici#i-medici");
-    const schede = page.locator("#i-medici > li");
-    await expect(schede).toHaveCount(3);
-    for (const [i, nome] of ["Sara", "Elena", "Riccardo"].entries()) {
-      await expect(schede.nth(i)).toContainText(nome);
-      await expect(schede.nth(i)).toContainText("Medico di medicina generale");
-      await expect(schede.nth(i)).toContainText("Brescia");
-    }
-    // I dati non ancora dati da Simone restano dichiarati «da completare», mai inventati.
-    for (const scheda of await schede.all()) await expect(scheda.locator('[data-segnaposto="medico"]').first()).toBeVisible();
-    await expect(page.locator("#i-medici img")).toHaveCount(0);
+    // 5. Chi sono i medici (6/12/2026): gli specialisti del secondo parere; Sara, Elena e Riccardo smistano le richieste.
+    await page.goto("/secondo-parere#specialisti");
+    await expect(page.locator("#specialisti")).toContainText("Sara, Elena e Riccardo");
   });
 });
 
@@ -157,7 +147,7 @@ test.describe("percorsi A, C, D", () => {
     await signup(patient.request, `c-${Date.now()}@test.invalid`);
     await verifiedDocument(patient.request);
     const doctor = await browser.newContext();
-    await loginPhysician(doctor);
+    await loginPhysician(doctor, "triage"); // 6/12/2026: il videoconsulto va al medico di medicina generale (lo smistamento).
 
     const page = await patient.newPage();
     // 12/11/2026: il pulsante della pagina porta alla prova a fasce (tests/e2e/prestazioni.spec.ts); qui resta provato
@@ -208,7 +198,8 @@ test.describe("percorsi A, C, D", () => {
     expect((await doctor.request.post(`/api/v1/medico/appuntamenti/${id}`, { data: { kind: "complete", summary: "Riepilogo dimostrativo: abbiamo letto insieme i valori e preparato le domande per il medico curante.", confirmResponsibility: true } })).status()).toBe(200);
     await page.reload();
     await expect(page.getByRole("heading", { name: "Riepilogo del medico" })).toBeVisible();
-    await expect(page.getByText(/Firmato da Medico dimostrativo/)).toBeVisible();
+    // 6/12/2026: i videoconsulti vanno al medico di esempio che smista i casi (profilo inventato, segnato come esempio).
+    await expect(page.getByText(/Firmato da .*Anna Moretti/)).toBeVisible();
 
     // Un altro utente non vede l'appuntamento
     const other = await browser.newContext();

@@ -68,7 +68,6 @@ const nextConfig: NextConfig = {
       ["/esempio", "/referti/esempio"],
       // 18/11/2026 (terzo giro, punto 3): l'elenco dei referti è la pagina dell'area; questo indirizzo dava «pagina non trovata».
       ["/area-personale/documenti", "/area-personale"],
-      ["/secondo-parere", "/servizi/secondo-parere"],
       ["/servizi-prezzi", "/servizi"],
       ["/servizi/visite-e-consulti", "/servizi/parla-con-un-medico"],
       ["/videoconsulto", "/servizi/parla-con-un-medico"],
@@ -83,11 +82,16 @@ const nextConfig: NextConfig = {
       ["/servizi/archivio", "/famiglia"],
       // 15/11/2026 sera: da due a tre sezioni (Prevenzione, Lettura referti, Medici).
       ["/online", "/prevenzione"],
-      ["/a-domicilio", "/medici"],
+      ["/a-domicilio", "/secondo-parere"],
       // 17/11/2026 (20 interventi, punto 1): una pagina per ogni cosa. Le pagine nate prima delle tre sezioni confluiscono lì.
       ["/referti", "/lettura-referti"],
       ["/servizi/prevenzione", "/prevenzione"],
-      ["/con-un-medico", "/medici"],
+      ["/con-un-medico", "/secondo-parere"],
+      // 6/12/2026 (Simone: «una piattaforma pazzesca di second opinion»): il passo 4 è il secondo parere di uno specialista.
+      ["/medici", "/secondo-parere"],
+      ["/servizi/secondo-parere", "/secondo-parere"],
+      ["/richiedi/secondo-parere", "/secondo-parere/richiedi"],
+      ["/prova/paziente/secondo-parere", "/secondo-parere/richiedi"],
       // 22/11/2026: il sonno esce da Malattie ed entra nel passo 5, «Prenditi cura di te».
       ["/malattie/sonno", "/prenditi-cura-di-te/sonno"],
     ];
@@ -98,6 +102,17 @@ const nextConfig: NextConfig = {
       { source: "/modelli-home/:path*", destination: "/", permanent: false },
       { source: "/malattie/sonno/:argomento", destination: "/prenditi-cura-di-te/sonno/:argomento", permanent: true },
       { source: "/area", destination: "/area-personale", permanent: true },
+      // 6/12/2026: senza video e senza domicilio la prova nel browser e le sue richieste non servono più: il secondo parere
+      // si prova nel percorso vero (account dimostrativo), con i tre ruoli in /secondo-parere/prova.
+      ...(process.env.ENABLE_MEDICI === "true" && process.env.ENABLE_VIDEOCONSULTO !== "true" && process.env.ENABLE_DOMICILIO !== "true"
+        ? [
+            { source: "/prova", destination: "/secondo-parere/prova", permanent: false },
+            { source: "/prova/:path*", destination: "/secondo-parere/prova", permanent: false },
+            { source: "/richiedi/:path*", destination: "/secondo-parere/richiedi", permanent: false },
+            { source: "/richieste", destination: "/area-personale/secondo-parere", permanent: false },
+            { source: "/richieste/:path*", destination: "/area-personale/secondo-parere", permanent: false },
+          ]
+        : []),
       // 22/11/2026: visita a domicilio spenta (interruttore ENABLE_DOMICILIO): i suoi indirizzi portano alla pagina Medici.
       ...(process.env.ENABLE_MEDICI === "true" && process.env.ENABLE_DOMICILIO !== "true"
         ? DOMICILIO_PATHS.flatMap((p) => [

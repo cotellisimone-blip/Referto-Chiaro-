@@ -71,10 +71,10 @@ export const SERVICES: Service[] = [
       "Un medico abilitato, identificabile",
       "Un quesito clinico specifico",
       "Valutazione dei documenti originali",
-      "Videoconsulto e sintesi scritta sotto la responsabilità dello specialista",
+      "Parere scritto e firmato, sotto la responsabilità dello specialista",
     ],
     excludes: ["Risposte generate dall'intelligenza artificiale", "Urgenze o casi che richiedono una visita in presenza"],
-    exampleHref: "/servizi/secondo-parere",
+    exampleHref: "/secondo-parere",
     exampleLabel: "Scopri come funzionerà",
   },
 ];

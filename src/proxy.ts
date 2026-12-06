@@ -8,6 +8,7 @@ import { AUTOVALUTAZIONI, SONNO_PAGINE } from "@/content/sonno";
 import { DIARI } from "@/domain/diari/catalogo";
 import { CATEGORIE_MARKET, schedeBrevi } from "@/content/market";
 import { REGIONI } from "@/content/regioni";
+import { SPECIALITA_SLUGS } from "@/domain/secondo-parere/specialita";
 
 /**
  * 27/11/2026 (fase 1): gli elenchi chiusi di ogni sezione con pagine per voce. Un indirizzo che non è nell'elenco
@@ -22,6 +23,8 @@ const SLUGS: Record<string, Set<string>> = {
   market: new Set(CATEGORIE_MARKET.map((c) => c.id)),
   "vicino-a-te": new Set(REGIONI.map((r) => r.slug)),
   diari: new Set(DIARI.map((d) => d.slug)),
+  // 6/12/2026: le specialità del secondo parere e le sue pagine fisse.
+  "secondo-parere": new Set([...SPECIALITA_SLUGS, "specialisti", "domande-e-risposte", "richiedi", "prova", "opengraph-image"]),
   "prenditi-cura-di-te/sonno": new Set([...SONNO_PAGINE.map((p) => p.slug), ...AUTOVALUTAZIONI.map((a) => a.slug)]),
 };
 
@@ -44,7 +47,7 @@ export function proxy(req: NextRequest) {
     headers.set("x-cp-path", req.nextUrl.pathname);
     return NextResponse.next({ request: { headers } });
   }
-  const m = req.nextUrl.pathname.match(/^\/(guide|glossario|malattie|integratori|diari|market|vicino-a-te|prenditi-cura-di-te\/sonno)\/([^/]+)\/?$/);
+  const m = req.nextUrl.pathname.match(/^\/(guide|glossario|malattie|integratori|diari|market|vicino-a-te|secondo-parere|prenditi-cura-di-te\/sonno)\/([^/]+)\/?$/);
   if (!m) return NextResponse.next();
   let slug = m[2];
   try {
@@ -65,6 +68,7 @@ export const config = {
     "/diari/:slug",
     "/market/:slug",
     "/vicino-a-te/:slug",
+    "/secondo-parere/:slug",
     "/prenditi-cura-di-te/sonno/:slug",
     "/area-personale",
     "/area-personale/:path*",
@@ -73,5 +77,6 @@ export const config = {
     "/api/v1/area/appuntamenti/:path*",
     "/api/v1/area/casi/:path*",
     "/api/v1/area/medici/:path*",
+    "/api/v1/public/medici/:path*",
   ],
 };

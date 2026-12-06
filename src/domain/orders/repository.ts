@@ -1,4 +1,5 @@
 import "server-only";
+import { GIORNI_MAX, scadenzaLavorativa } from "@/domain/secondo-parere/prezzi";
 import { SERVICES } from "@/domain/catalog";
 import { capisciPriceCents, firstPromoEnabled, orderAmountCents, serviceForOrder, upgradeEnabled } from "@/domain/offerta";
 import { FIRST_REFERTO, claimFirstReferto, isFirstRefertoEligible } from "./promo";
@@ -268,6 +269,11 @@ export async function createServiceOrder(
 ): Promise<OrderRow> {
   return withUser(userId, async (tx) => {
     let amount = orderAmountCents(input.service);
+    // 6/12/2026: il secondo parere costa l'onorario dello specialista scelto + la quota di servizio, fissati sul caso.
+    if (input.service === "secondo-parere") {
+      const c = await tx.query("SELECT fee_cents, service_fee_cents FROM cases WHERE id = $1", [input.refId]);
+      if (c.rows[0]?.fee_cents != null) amount = Number(c.rows[0].fee_cents) + Number(c.rows[0].service_fee_cents ?? 0);
+    }
     // Piano Famiglia attivo (P2): 10 € in meno su ogni videoconsulto.
     if (input.service === "videoconsulto" && mediciEnabled() && PIANO_FAMIGLIA_STATO === "attivo") {
       const f = await tx.query("SELECT 1 FROM family_plans WHERE user_id = $1 AND active_until > now()", [userId]);
@@ -355,8 +361,11 @@ export async function markOrderPaid(orderId: string, providerRef?: string): Prom
     }
     // Pagato: il caso o l'appuntamento diventa visibile al medico assegnato.
     if (r.rows[0].ref_id && r.rows[0].service === "secondo-parere") {
-      await tx.query("UPDATE cases SET awaiting_payment = false, updated_at = now() WHERE id = $1 AND user_id = $2", [r.rows[0].ref_id, r.rows[0].user_id]);
-      await tx.query("INSERT INTO case_events(id, case_id, actor_user_id, kind, detail) VALUES ($1, $2, NULL, 'paid', 'Pagamento registrato: la richiesta è stata inviata al medico.')", [randomUUID(), r.rows[0].ref_id]);
+      // 6/12/2026: si paga dopo che lo specialista ha accettato; da qui parte il tempo per la risposta (giorni lavorativi).
+      const c = await tx.query("SELECT response_days FROM cases WHERE id = $1", [r.rows[0].ref_id]);
+      const due = scadenzaLavorativa(new Date(), Number(c.rows[0]?.response_days ?? GIORNI_MAX)).toISOString();
+      await tx.query("UPDATE cases SET awaiting_payment = false, due_at = $3, updated_at = now() WHERE id = $1 AND user_id = $2", [r.rows[0].ref_id, r.rows[0].user_id, due]);
+      await tx.query("INSERT INTO case_events(id, case_id, actor_user_id, kind, detail) VALUES ($1, $2, NULL, 'paid', 'Pagamento registrato: lo specialista ha iniziato a scrivere il parere.')", [randomUUID(), r.rows[0].ref_id]);
     }
     if (r.rows[0].ref_id && r.rows[0].service === "videoconsulto") {
       await tx.query("UPDATE appointments SET awaiting_payment = false, updated_at = now() WHERE id = $1 AND user_id = $2", [r.rows[0].ref_id, r.rows[0].user_id]);

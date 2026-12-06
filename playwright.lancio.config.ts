@@ -22,7 +22,7 @@ export default defineConfig({
     command: `rm -rf .data/e2e-lancio && npx next build && npx next start -p ${PORT}`,
     env: { ...ENV, PGLITE_DATA_DIR: ".data/e2e-lancio", COOKIE_INSECURE: "true", AUTH_RATE_LIMIT_PER_10MIN: "1000", WAITLIST_RATE_LIMIT_PER_10MIN: "1000", FUNNEL_COUNT_HEADLESS: "true" },
     url: `http://localhost:${PORT}`,
-    reuseExistingServer: false,
+    reuseExistingServer: !!process.env.RIUSA,
     timeout: 400_000,
   },
   projects: [

@@ -1,4 +1,5 @@
 import { mediciEnabled, secondoParereEnabled, videoconsultoEnabled } from "@/lib/medici";
+import { GIORNI_MAX, quotaCents, totaleMinCents } from "@/domain/secondo-parere/prezzi";
 /**
  * L'offerta di Cura Privata: i tre servizi protagonisti («Capisci. Parla con un medico. Chiedi un secondo parere.»).
  * È l'UNICA fonte per nomi, frasi, tempi e prezzi: home, pagine servizio, /prezzi, selettore, area personale e
@@ -14,6 +15,9 @@ import { mediciEnabled, secondoParereEnabled, videoconsultoEnabled } from "@/lib
  * Listino «Medico a domicilio» (12/11/2026, sostituisce 79 € e «da 149 €»): videoconsulto con medico generalista 69 €,
  * secondo parere specialistico 149 € fisso (documenti + videoconsulto + sintesi scritta), visita a domicilio 149 €
  * (src/domain/prestazioni/listino.ts). Gli importi già confermati restano quelli registrati nella richiesta.
+ *
+ * 6/12/2026 (Simone): il secondo parere diventa una piattaforma di specialisti. Prezzo in due voci, onorario scelto
+ * dallo specialista più quota di servizio: «da 99 €». La fonte è src/domain/secondo-parere/prezzi.ts.
  */
 
 /** Prezzi in centesimi: l'unico punto in cui sono scritti. Ognuno è sovrascrivibile da variabile d'ambiente. */
@@ -21,7 +25,8 @@ export const PRICES = {
   CAPISCI_STANDARD: 790,
   CAPISCI_FIRST: 290,
   MEDICO_GENERALISTA: 6900,
-  SECONDO_PARERE_BASE: 14900,
+  /** Solo storico: dal 6/12/2026 il secondo parere costa onorario + quota (src/domain/secondo-parere/prezzi.ts). */
+  SECONDO_PARERE_BASE: 9900,
 } as const;
 
 export type CoreServiceId = "capisci" | "secondo-parere" | "parla-con-un-medico";
@@ -139,36 +144,35 @@ export const CORE_SERVICES: CoreService[] = [
     id: "secondo-parere",
     verb: "Chiedi un secondo parere.",
     name: "Secondo parere specialistico",
-    // 3/12/2026 (Simone: «solo seconda opinione per mail»): tutto per iscritto, senza video.
-    oneLiner: "Uno specialista esamina la documentazione pertinente e ti risponde per iscritto su un quesito preciso. Ti avvisiamo per email quando la risposta è pronta.",
+    // 6/12/2026: piattaforma di specialisti verificati, tutto per iscritto.
+    oneLiner: "Carichi i documenti, racconti che cosa ti hanno detto e fai le tue domande: uno specialista verificato ti risponde per iscritto, con un parere firmato.",
     forWhom: "Hai già una diagnosi, una proposta di cura o di intervento e vuoi un'altra valutazione.",
-    href: "/servizi/secondo-parere",
-    startHref: "/richiedi/secondo-parere",
-    startLabel: "Richiedi il secondo parere",
+    href: "/secondo-parere",
+    startHref: "/secondo-parere/richiedi",
+    startLabel: "Chiedi il tuo secondo parere",
     orderService: "secondo-parere",
     envPriceKey: "PRICE_SECONDO_PARERE_CENTS",
     defaultPriceCents: PRICES.SECONDO_PARERE_BASE,
-    // 2/12/2026 (P4, sì di Simone): tempi scritti, «entro 5 giorni lavorativi» (src/domain/convenienza.ts).
-    timing: "Risposta scritta entro 5 giorni lavorativi dal pagamento",
-    who: "Un medico specialista abilitato e identificabile. Mai un'intelligenza artificiale.",
+    timing: `Parere scritto entro la data che vedi prima di pagare, al massimo ${GIORNI_MAX} giorni lavorativi`,
+    who: "Uno specialista verificato, con nome, cognome e curriculum. Mai un'intelligenza artificiale.",
     includes: [
-      "Per un quesito clinico circoscritto, accettato dallo specialista",
-      "Esame della documentazione pertinente che scegli di condividere",
-      "Una risposta scritta e firmata dallo specialista, senza appuntamenti né video",
-      "Un'email ti avvisa quando è pronta: la leggi e la scarichi nella tua area protetta",
-      "Lo specialista può chiederti altri documenti o dirti che il caso richiede una visita in presenza: in quel caso non paghi",
+      "Scegli lo specialista, oppure lasci scegliere a un medico del nostro gruppo",
+      "Racconto guidato, fino a tre domande e tutti i documenti che servono",
+      "Un parere scritto in cinque parti, firmato dallo specialista",
+      "Una domanda di chiarimento compresa, entro 7 giorni",
+      "Se lo specialista non accetta o risponde in ritardo, non paghi o ti rimborsiamo",
     ],
-    receives: "Una risposta scritta e firmata dallo specialista, nella tua area protetta. Ti avvisiamo per email.",
-    notFor: ["Urgenze: in quel caso chiama il 112", "Casi che richiedono una visita in presenza", "Prescrizioni di farmaci"],
+    receives: "Un parere scritto e firmato dallo specialista, nella tua area protetta. Ti avvisiamo per email, senza dati sanitari nel messaggio.",
+    notFor: ["Urgenze: in quel caso chiama il 112", "Decisioni da prendere nelle prossime ore", "Prescrizioni di farmaci o certificati"],
     steps: [
-      { title: "Scrivi la tua domanda", text: "Scegli la specialità, scrivi il quesito e indichi i documenti da condividere." },
-      { title: "Paghi solo se lo specialista accetta", text: "Vedi lo specialista, il prezzo e i tempi della risposta prima di confermare." },
-      { title: "Risposta scritta, avviso per email", text: "Lo specialista ti risponde per iscritto. Ti mandiamo un'email: la risposta la leggi nella tua area protetta." },
+      { title: "Racconta e carica i documenti", text: "Scegli la specialità, racconta che cosa ti hanno detto e proposto, scrivi le tue domande." },
+      { title: "Paghi solo se lo specialista accetta", text: "Vedi nome, onorario, quota di servizio e data della risposta prima di pagare." },
+      { title: "Ricevi il parere firmato", text: "Per iscritto, in cinque parti, nella tua area protetta. Una domanda di chiarimento compresa." },
     ],
     icon: "stethoscope",
     tone: "parere",
     level: { n: 3, verb: "Approfondisci" },
-    priceKind: "fixed",
+    priceKind: "from",
     need: "Ho già una diagnosi o una proposta e voglio un'altra valutazione",
   },
 ];
@@ -208,6 +212,8 @@ function envCents(env: Env, key: string, fallback: number): number {
 
 /** Prezzo standard in centesimi: variabile d'ambiente se valida (intero 0–100000), altrimenti il listino. */
 export function priceCents(id: CoreServiceId, env: Env = process.env): number {
+  // 6/12/2026: il secondo parere parte dal totale minimo (onorario minimo + quota), dalla sua fonte.
+  if (id === "secondo-parere") return totaleMinCents(env);
   const s = CORE_SERVICES.find((x) => x.id === id)!;
   return envCents(env, s.envPriceKey, s.defaultPriceCents);
 }
@@ -257,7 +263,7 @@ export function priceDisplay(id: CoreServiceId, env: Env = process.env): PriceDi
   }
   if (id === "capisci") return { lead: null, amount: std, note: "per referto", label: `${std} per referto` };
   const amount = s.priceKind === "from" ? `da ${std}` : std;
-  return { lead: null, amount, note: id === "parla-con-un-medico" ? "videoconsulto di circa 20–25 minuti" : id === "secondo-parere" ? "documenti, videoconsulto e sintesi scritta" : null, label: amount };
+  return { lead: null, amount, note: id === "parla-con-un-medico" ? "videoconsulto di circa 20–25 minuti" : id === "secondo-parere" ? `onorario dello specialista + ${formatEuro(quotaCents(env))} di servizio` : null, label: amount };
 }
 
 /** Etichetta in una riga (compatibilità): «Primo referto 2,90 €, poi 7,90 € per referto», «79 €», «da 149 €». */
@@ -294,7 +300,7 @@ export function serviceStart(id: CoreServiceId, env: Env = process.env): { href:
 export const VETRINA_TRY: Record<CoreServiceId, { href: string; label: string }> = {
   capisci: { href: "/referti/esempio", label: "Provalo su un referto di esempio" },
   "parla-con-un-medico": { href: "/richiedi/videoconsulto", label: "Provalo nella demo" },
-  "secondo-parere": { href: "/richiedi/secondo-parere", label: "Provalo nella demo" },
+  "secondo-parere": { href: "/secondo-parere/prova", label: "Provalo nella demo" },
 };
 
 /** Servizio pubblico a partire dal servizio interno di un ordine. */
