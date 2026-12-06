@@ -151,7 +151,7 @@ export const PARERE_ESEMPIO: { specialita: string; titolo: string; parere: Parer
     domanda: "Ha 67 anni, una fibrillazione atriale parossistica da due anni e le hanno proposto un'ablazione. Mi chiede se è la strada giusta o se può continuare con i farmaci.",
     documenti: "Ecocardiogramma del 12 settembre; Holter delle 24 ore del 3 ottobre; lettera del cardiologo del 20 ottobre; elenco dei farmaci.",
     valutazione:
-      "Dai documenti, gli episodi sono diventati più frequenti negli ultimi sei mesi nonostante il farmaco che prende. Il cuore ha dimensioni e funzione nella norma per l'età, un elemento che di solito rende l'ablazione più efficace. In una situazione come questa l'ablazione è un'opzione ragionevole, ma non l'unica: si può anche discutere un cambio di farmaco. La scelta dipende molto da quanto i sintomi pesano sulla sua vita di tutti i giorni.",
+      "Dai documenti, gli episodi sono diventati più frequenti negli ultimi sei mesi nonostante il farmaco che prende. Il cuore ha dimensioni e funzione regolari per l'età, un elemento che di solito rende l'ablazione più efficace. In una situazione come questa l'ablazione è un'opzione ragionevole, ma non l'unica: si può anche discutere un cambio di farmaco. La scelta dipende molto da quanto i sintomi pesano sulla sua vita di tutti i giorni.",
     perIlTuoMedico:
       "Chieda quante probabilità ci sono che l'ablazione basti da sola nel suo caso; se un altro farmaco è stato preso in considerazione; che cosa succede alla terapia anticoagulante dopo l'intervento.",
     limiti:

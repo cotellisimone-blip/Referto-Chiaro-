@@ -1,36 +1,34 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, CreditCard, Loader2, MessageSquareText, Stethoscope } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarClock, CreditCard, FileText, Loader2, MessageSquareText, Paperclip, Plus, Star, Stethoscope } from "lucide-react";
 import { api, formatDateTime } from "./api";
 import { SimulationCallout } from "./ui";
 import { Facsimile } from "@/components/report/facsimile";
+import { LetteraParere } from "@/components/secondo-parere/parts";
 import type { ExtractedDocument } from "@/domain/extraction/schema";
+import type { CaseAttachment, CaseEvent, CasePhysician, CaseRow as ServerCaseRow } from "@/domain/cases/repository";
+import { CHIARIMENTO_GIORNI } from "@/domain/secondo-parere/prezzi";
+
+/**
+ * L'area personale del secondo parere (6/12/2026): l'elenco delle richieste e il dettaglio di ognuna, con il percorso
+ * nuovo: smistamento, richiesta di documenti, accettazione con la data, pagamento solo allora, parere in cinque parti,
+ * domanda di chiarimento, permesso di pubblicare (facoltativo) e voto.
+ */
+
+export type CaseRow = ServerCaseRow & { physicianName?: string | null };
 
 export const CASE_STATUS: Record<string, { label: string; tone: "muted" | "teal" | "sage" | "warn" | "danger" }> = {
-  submitted: { label: "Inviata", tone: "teal" },
-  accepted: { label: "Presa in carico", tone: "teal" },
+  triage: { label: "Scelta dello specialista", tone: "teal" },
+  submitted: { label: "In lettura", tone: "teal" },
+  "info-requested": { label: "Ti chiede un documento", tone: "warn" },
+  accepted: { label: "Accettata", tone: "teal" },
   declined: { label: "Non accettata", tone: "warn" },
   answered: { label: "Parere ricevuto", tone: "sage" },
   closed: { label: "Chiusa", tone: "muted" },
 };
-
-export interface CaseRow {
-  id: string;
-  documentId: string | null;
-  specialty: string;
-  question: string;
-  status: string;
-  answer: string | null;
-  answerHash: string | null;
-  declineReason: string | null;
-  isSimulated: boolean;
-  awaitingPayment: boolean;
-  createdAt: string;
-  answeredAt: string | null;
-}
 
 /** Va al checkout: interno (simulato) con il router, esterno (Stripe) con una navigazione piena. */
 export function goToCheckout(router: ReturnType<typeof useRouter>, url: string) {
@@ -53,7 +51,7 @@ export function PaymentPending({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   return (
-    <section role="status" className="callout callout-warn">
+    <section role="status" className="callout callout-warn" data-testid="caso-paga">
       <span aria-hidden className="callout-ico">
         <CreditCard />
       </span>
@@ -89,7 +87,7 @@ export function PaymentPending({
 }
 
 export function CaseChip({ status, awaitingPayment = false }: { status: string; awaitingPayment?: boolean }) {
-  const s = awaitingPayment && status === "submitted" ? { label: "Da pagare", tone: "warn" as const } : CASE_STATUS[status] ?? { label: status, tone: "muted" as const };
+  const s = awaitingPayment && status === "accepted" ? { label: "Da pagare", tone: "warn" as const } : CASE_STATUS[status] ?? { label: status, tone: "muted" as const };
   const tone = { muted: "bg-mist text-muted", teal: "bg-mist text-teal-deep", sage: "bg-marker-soft text-teal-deep", warn: "bg-cream text-warn", danger: "bg-danger/10 text-danger" }[s.tone];
   return <span className={`chip ${tone}`}>{s.label}</span>;
 }
@@ -97,78 +95,63 @@ export function CaseChip({ status, awaitingPayment = false }: { status: string; 
 export function SimulationNotice() {
   return (
     <SimulationCallout>
-      In questa versione nessun medico reale risponde: il «medico dimostrativo» serve a mostrare il percorso su referti inventati. Il servizio vero partirà solo dopo i requisiti descritti in <Link href="/servizi/secondo-parere" className="link">Secondo parere</Link>.
+      In questa versione gli specialisti sono profili di esempio e nessun medico reale legge le richieste: serve a mostrare il percorso con documenti inventati. Il servizio vero parte con specialisti verificati, come spiegato in <Link href="/secondo-parere" className="link">Un secondo parere</Link>.
     </SimulationCallout>
   );
 }
 
-/** Elenco delle richieste di secondo parere e modulo per una nuova richiesta. */
-export function CasesPage({ price }: { price?: string | null }) {
-  const router = useRouter();
-  const [cases, setCases] = useState<CaseRow[] | null>(null);
-  const [docs, setDocs] = useState<{ id: string; title: string; status: string }[]>([]);
-  const [specialties, setSpecialties] = useState<string[]>([]);
-  const [documentId, setDocumentId] = useState("");
-  const [specialty, setSpecialty] = useState("");
-  const [question, setQuestion] = useState("");
-  const [ack, setAck] = useState(false);
-  const [share, setShare] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+const fmtDay = (iso: string) => new Date(iso).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
+const euro = (c: number) => new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", minimumFractionDigits: c % 100 ? 2 : 0 }).format(c / 100);
 
+/** Elenco delle richieste di secondo parere. La richiesta nuova si prepara nel modulo guidato. */
+export function CasesPage() {
+  const [cases, setCases] = useState<CaseRow[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     api<{ cases: CaseRow[] }>("/api/v1/area/casi").then((r) => setCases(r.cases)).catch((e) => setError(e.message));
-    api<{ documents: { id: string; title: string; status: string }[] }>("/api/v1/area/documents").then((r) => {
-      const ready = r.documents.filter((d) => ["verified", "ready"].includes(d.status));
-      setDocs(ready);
-      // Arrivi dal report? Quel documento è già scelto: non va ricaricato.
-      const pre = new URLSearchParams(window.location.search).get("documento");
-      const fromReport = pre && ready.some((d) => d.id === pre) ? pre : null;
-      if (fromReport ?? ready[0]) setDocumentId((fromReport ?? ready[0].id) as string);
-      if (fromReport) document.getElementById("nuova-titolo")?.scrollIntoView({ block: "start" });
-    });
-    api<{ specialties: string[] }>("/api/v1/area/medici").then((r) => {
-      setSpecialties(r.specialties);
-      if (r.specialties[0]) setSpecialty(r.specialties[0]);
-    });
   }, []);
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setError(null);
-    try {
-      const r = await api<{ id: string; checkoutUrl: string | null }>("/api/v1/area/casi", { method: "POST", body: { documentId, specialty, question, acknowledgeSimulation: ack, consentToShare: share } });
-      if (r.checkoutUrl) goToCheckout(router, r.checkoutUrl);
-      else router.push(`/area-personale/secondo-parere/${r.id}`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Errore");
-      setBusy(false);
-    }
-  }
-
   return (
     <div className="space-y-10">
-      <div>
-        <h1 className="area-title">I miei pareri</h1>
-        <p className="area-lead">Una domanda precisa sui tuoi documenti, a uno specialista della disciplina appropriata, che può chiederti altri documenti o dirti che serve una visita. Vedi il prezzo prima di confermare; in questa versione il pagamento è simulato e non c&apos;è alcun addebito.</p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="area-title">I miei pareri</h1>
+          <p className="area-lead">Le tue richieste di secondo parere a uno specialista. Paghi solo quando lo specialista accetta e ti dice entro quando risponde.</p>
+        </div>
+        <Link href="/area-personale/secondo-parere/nuovo" className="btn btn-primary btn-lg max-sm:w-full" data-track="parere-nuova-area">
+          <Plus aria-hidden className="h-5 w-5" /> Nuova richiesta
+        </Link>
       </div>
       <SimulationNotice />
       <section aria-labelledby="richieste-titolo">
-        <h2 id="richieste-titolo" className="area-h2">Le tue richieste</h2>
-        {error ? <p role="alert" className="field-error mt-3">{error}</p> : null}
-        {cases && cases.length === 0 ? <p className="mt-3 text-[1.0625rem] text-muted">Nessuna richiesta finora.</p> : null}
+        <h2 id="richieste-titolo" className="area-h2">
+          Le tue richieste
+        </h2>
+        {error ? (
+          <p role="alert" className="field-error mt-3">
+            {error}
+          </p>
+        ) : null}
+        {cases && cases.length === 0 ? (
+          <p className="mt-3 text-[1.0625rem] text-muted" data-testid="casi-vuoti">
+            Nessuna richiesta finora. <Link href="/area-personale/secondo-parere/nuovo" className="link font-semibold">Prepara la prima</Link>: inviarla è gratis.
+          </p>
+        ) : null}
+        {!cases && !error ? <div className="mt-4 h-40 animate-pulse rounded-2xl bg-mist" aria-busy="true" /> : null}
         <ul className="mt-4 grid gap-4 md:grid-cols-2" aria-label="Richieste di secondo parere">
           {(cases ?? []).map((c) => (
-            <li key={c.id} className="card flex flex-col p-5 sm:p-6">
+            <li key={c.id} className="card flex flex-col p-5 sm:p-6" data-testid="caso-riga">
               <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
                 <div>
                   <p className="area-h3">{c.specialty}</p>
-                  <p className="meta mt-1">{formatDateTime(c.createdAt)}</p>
+                  <p className="meta mt-1">
+                    {formatDateTime(c.createdAt)}
+                    {c.physicianName ? ` · ${c.physicianName}` : c.status === "triage" ? " · scelta dello specialista in corso" : ""}
+                  </p>
                 </div>
                 <CaseChip status={c.status} awaitingPayment={c.awaitingPayment} />
               </div>
               <p className="mt-3 line-clamp-2 text-[1.0625rem] text-ink-soft">{c.question}</p>
+              {c.dueAt && c.status === "accepted" && !c.awaitingPayment ? <p className="meta mt-2">Parere entro {fmtDay(c.dueAt)}</p> : null}
               <div className="mt-auto pt-4">
                 <Link href={`/area-personale/secondo-parere/${c.id}`} className="btn btn-secondary btn-sm">
                   Apri <ArrowRight aria-hidden className="h-4 w-4" />
@@ -178,89 +161,87 @@ export function CasesPage({ price }: { price?: string | null }) {
           ))}
         </ul>
       </section>
-      <section aria-labelledby="nuova-titolo" className="form-card scroll-mt-28">
-        <h2 id="nuova-titolo" className="form-card-title">Nuova richiesta</h2>
-        {docs.length === 0 ? (
-          <p className="form-card-text">
-            Serve un referto con i valori confermati. <Link href="/area-personale/nuovo" className="link">Aggiungi un referto di esempio</Link>.
-          </p>
-        ) : (
-          <form onSubmit={submit} className="mt-6 space-y-6">
-            <div>
-              <label htmlFor="caso-doc" className="field-label">Referto</label>
-              <select id="caso-doc" value={documentId} onChange={(e) => setDocumentId(e.target.value)} className="field-input">
-                {docs.map((d) => (
-                  <option key={d.id} value={d.id}>{d.title}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="caso-spec" className="field-label">Specialità</label>
-              <p id="caso-spec-aiuto" className="field-hint">
-                Non sai quale specialista ti serve? <Link href="/area-personale/appuntamenti" className="link">Parti da un medico di medicina generale</Link>.
-              </p>
-              <select id="caso-spec" aria-describedby="caso-spec-aiuto" value={specialty} onChange={(e) => setSpecialty(e.target.value)} className="field-input">
-                {specialties.map((s) => (
-                  <option key={s} value={s}>{s}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="caso-q" className="field-label">La tua domanda (da 20 a 500 caratteri)</label>
-              <textarea id="caso-q" value={question} onChange={(e) => setQuestion(e.target.value)} required minLength={20} maxLength={500} rows={5} className="field-input" placeholder="Esempio: alcuni valori sono fuori dall'intervallo stampato; vorrei capire quali approfondimenti chiedere al mio medico." />
-              <p className="field-hint">Non inserire dati di persone reali: questa è una simulazione. Con l&apos;account demo condiviso la domanda è visibile a chiunque usi il medico dimostrativo.</p>
-            </div>
-            <div>
-              <label className="field-check">
-                <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} required />
-                <span>Ho capito che questa è una simulazione: nessun medico reale leggerà la richiesta e la risposta non ha valore clinico.</span>
-              </label>
-              <label className="field-check">
-                <input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} required />
-                <span>Acconsento a condividere questo referto e la mia domanda con il medico assegnato, solo per rispondere alla richiesta.</span>
-              </label>
-            </div>
-            {error ? <p role="alert" className="field-error">{error}</p> : null}
-            <button type="submit" disabled={busy} className="btn btn-primary btn-lg w-full sm:w-auto">
-              {busy ? <Loader2 aria-hidden className="h-5 w-5 animate-spin" /> : <Stethoscope aria-hidden className="h-5 w-5" />} Continua al pagamento{price ? ` (${price})` : ""}
-            </button>
-          </form>
-        )}
-      </section>
     </div>
   );
 }
 
-/** Dettaglio di una richiesta: domanda, storico, parere firmato. */
+type Detail = { case: CaseRow; events: CaseEvent[]; attachments: CaseAttachment[]; physician: CasePhysician | null; triage: CasePhysician | null; order: { id: string; status: string; amountCents: number } | null };
+
+const EVENT: Record<string, string> = {
+  submitted: "Richiesta inviata",
+  assigned: "Affidata a uno specialista",
+  "info-requested": "Lo specialista chiede un documento",
+  "info-replied": "Hai risposto",
+  accepted: "Accettata",
+  paid: "Pagamento registrato",
+  declined: "Non accettata",
+  answered: "Parere firmato",
+  "followup-asked": "Domanda di chiarimento",
+  "followup-answered": "Chiarimento ricevuto",
+  withdrawn: "Ritirata",
+  closed: "Chiusa",
+};
+
+/** I sei momenti della richiesta, per la barra di avanzamento. */
+const TAPPE = ["Inviata", "Specialista", "Accettata", "Pagata", "Parere"] as const;
+function tappa(c: CaseRow): number {
+  if (c.status === "answered" || c.status === "closed") return 5;
+  if (c.status === "accepted") return c.awaitingPayment ? 3 : 4;
+  if (c.status === "submitted" || c.status === "info-requested") return 2;
+  return 1;
+}
+
+/** Dettaglio di una richiesta: avanzamento, racconto, documenti, azioni del momento e parere firmato. */
 export function CaseDetail({ caseId }: { caseId: string }) {
-  const router = useRouter();
-  const [data, setData] = useState<{ case: CaseRow; events: { id: string; kind: string; detail: string | null; createdAt: string }[]; physician: { fullName: string; specialty: string } | null } | null>(null);
+  const [data, setData] = useState<Detail | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const load = useCallback(async () => {
+    try {
+      setData(await api<Detail>(`/api/v1/area/casi/${caseId}`));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Errore");
+    }
+  }, [caseId]);
   useEffect(() => {
     let alive = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const load = async () => {
+    const tick = async () => {
       try {
-        const r = await api<typeof data>(`/api/v1/area/casi/${caseId}`);
+        const r = await api<Detail>(`/api/v1/area/casi/${caseId}`);
         if (!alive) return;
         setData(r);
-        if (r && ["submitted", "accepted"].includes(r.case.status) && !r.case.awaitingPayment) timer = setTimeout(load, 5000);
+        const waiting = ["triage", "submitted"].includes(r.case.status) || (r.case.status === "accepted" && !r.case.awaitingPayment) || (r.case.followupQuestion && !r.case.followupAnswer);
+        if (waiting) timer = setTimeout(tick, 5000);
       } catch (e) {
         if (alive) setError(e instanceof Error ? e.message : "Errore");
       }
     };
-    load();
+    tick();
     return () => {
       alive = false;
       if (timer) clearTimeout(timer);
     };
   }, [caseId]);
+
+  async function act(body: unknown) {
+    setError(null);
+    try {
+      await api(`/api/v1/area/casi/${caseId}`, { method: "POST", body });
+      await load();
+      return true;
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Errore");
+      return false;
+    }
+  }
+
   if (error && !data) return <p role="alert" className="text-danger">{error}</p>;
   if (!data) return <div className="h-64 animate-pulse rounded-2xl bg-mist" aria-busy="true" />;
   const c = data.case;
-  const EVENT: Record<string, string> = { paid: "Pagamento registrato", submitted: "Richiesta preparata", assigned: "Assegnata a un medico", accepted: "Presa in carico", declined: "Non accettata", answered: "Parere firmato", closed: "Chiusa" };
+  const step = tappa(c);
+  const total = c.totalCents ?? (c.feeCents ?? 0) + (c.serviceFeeCents ?? 0);
   return (
-    <div className="space-y-8">
+    <div className="space-y-8" data-testid="caso-dettaglio">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/area-personale/secondo-parere" className="back-link">
           <ArrowLeft aria-hidden /> Tutte le richieste
@@ -268,35 +249,214 @@ export function CaseDetail({ caseId }: { caseId: string }) {
         <CaseChip status={c.status} awaitingPayment={c.awaitingPayment} />
       </div>
       <div>
-        <h1 className="area-title">Richiesta di secondo parere</h1>
-        <p className="area-lead">{c.specialty} · inviata il {formatDateTime(c.createdAt)}{data.physician ? ` · ${data.physician.fullName}` : ""}</p>
+        <h1 className="area-title">Secondo parere · {c.specialty}</h1>
+        <p className="area-lead">
+          Inviata il {formatDateTime(c.createdAt)}
+          {data.physician ? ` · ${data.physician.displayName}` : ""}
+        </p>
       </div>
       {c.isSimulated ? <SimulationNotice /> : null}
-      {c.awaitingPayment && c.status === "submitted" ? <PaymentPending payPath={`/api/v1/area/casi/${caseId}/pagamento`} /> : null}
-      <section className="card p-6 sm:p-7" aria-labelledby="domanda-titolo">
-        <h2 id="domanda-titolo" className="area-h2 flex items-center gap-2.5"><MessageSquareText aria-hidden className="h-6 w-6 shrink-0 text-teal" /> La tua domanda</h2>
-        <p className="mt-3 whitespace-pre-wrap text-[1.0625rem] text-ink-soft">{c.question}</p>
-        {c.documentId ? <Link href={`/area-personale/documenti/${c.documentId}`} className="link mt-2 inline-flex min-h-11 items-center text-[1.0625rem] font-semibold">Apri il referto allegato</Link> : null}
-      </section>
-      {c.status === "answered" || c.status === "closed" ? (
-        c.answer ? (
-          <section className="card border-sage/40 p-6 sm:p-7" aria-labelledby="parere-titolo">
-            <h2 id="parere-titolo" className="area-h2">Parere</h2>
-            <p className="mt-3 whitespace-pre-wrap text-lg text-ink">{c.answer}</p>
-            <p className="meta mt-4 border-t border-line pt-4">
-              Firmato da {data.physician?.fullName ?? "medico"} il {c.answeredAt ? formatDateTime(c.answeredAt) : "—"} · impronta <span className="tabular font-mono">{c.answerHash?.slice(0, 12)}</span>
-            </p>
-          </section>
-        ) : null
+
+      {c.status !== "declined" && c.status !== "closed" ? (
+        <ol className="grid grid-cols-5 gap-1.5" aria-label="A che punto è la richiesta" data-testid="caso-tappe">
+          {TAPPE.map((t, i) => (
+            <li key={t} aria-current={i + 1 === step ? "step" : undefined} className="min-w-0">
+              <span className={`block h-2 rounded-full ${i + 1 <= step ? "bg-teal" : "bg-mist"}`} />
+              <span className={`mt-2 block truncate text-sm font-semibold ${i + 1 === step ? "text-ink" : "text-muted"}`}>{t}</span>
+            </li>
+          ))}
+        </ol>
+      ) : null}
+
+      {error ? (
+        <p role="alert" className="field-error">
+          {error}
+        </p>
+      ) : null}
+
+      {/* L'azione del momento, sempre in alto. */}
+      {c.status === "triage" ? (
+        <p className="callout" role="status">
+          <span className="callout-text">
+            {data.triage ? `${data.triage.displayName}, medico del nostro gruppo,` : "Un medico del nostro gruppo"} sta leggendo la richiesta per affidarla allo specialista giusto. Non paghi nulla finché lo specialista non accetta.
+          </span>
+        </p>
+      ) : null}
+      {c.status === "submitted" ? (
+        <p className="callout" role="status">
+          <span className="callout-text">
+            {data.physician?.displayName ?? "Lo specialista"} sta leggendo la richiesta. Ti dirà entro quando risponde, oppure se gli serve un documento in più. Questa pagina si aggiorna da sola.
+          </span>
+        </p>
+      ) : null}
+      {c.status === "info-requested" ? <RispostaInfo request={c.infoRequest ?? ""} simulated={c.isSimulated} onSend={(reply, exampleKeys) => act({ kind: "reply-info", reply, exampleKeys, documentIds: [] })} /> : null}
+      {c.status === "accepted" && c.awaitingPayment ? (
+        <section className="card border-teal/40 p-6 sm:p-7" aria-labelledby="accettata-titolo" data-testid="caso-accettata">
+          <h2 id="accettata-titolo" className="area-h2 flex items-center gap-2.5">
+            <CalendarClock aria-hidden className="h-6 w-6 shrink-0 text-teal" /> {data.physician?.displayName ?? "Lo specialista"} ha accettato
+          </h2>
+          <p className="mt-3 text-[1.0625rem] text-ink-soft">
+            Ti risponde entro <b>{c.responseDays ?? 5} giorni lavorativi</b> dal pagamento. Se il parere non arriva entro quella data, ti rimborsiamo tutto.
+          </p>
+          <dl className="mt-4 grid gap-2 text-[1.0625rem]">
+            <div className="flex justify-between gap-4 border-b border-line pb-2">
+              <dt>Onorario dello specialista</dt>
+              <dd className="tabular font-semibold">{euro(c.feeCents ?? 0)}</dd>
+            </div>
+            <div className="flex justify-between gap-4 border-b border-line pb-2">
+              <dt>Quota di servizio</dt>
+              <dd className="tabular font-semibold">{euro(c.serviceFeeCents ?? 0)}</dd>
+            </div>
+            <div className="flex justify-between gap-4 text-lg">
+              <dt className="font-bold">Totale</dt>
+              <dd className="tabular font-bold">{euro(total)}</dd>
+            </div>
+          </dl>
+          <div className="mt-5">
+            <PaymentPending payPath={`/api/v1/area/casi/${caseId}/pagamento`} title="Ultimo passo: il pagamento" text="Dopo il pagamento lo specialista inizia a scrivere. Puoi ancora ritirare la richiesta senza alcun addebito." label={`Paga ${euro(total)}`} />
+          </div>
+        </section>
+      ) : null}
+      {c.status === "accepted" && !c.awaitingPayment ? (
+        <p className="callout" role="status">
+          <span className="callout-text">
+            Pagamento registrato. {data.physician?.displayName ?? "Lo specialista"} sta scrivendo il parere{c.dueAt ? `: arriva entro ${fmtDay(c.dueAt)}` : ""}. Ti avvisiamo per email, senza dati sanitari nel messaggio.
+          </span>
+        </p>
       ) : null}
       {c.status === "declined" ? (
         <section className="card border-warn/40 p-6 sm:p-7" aria-labelledby="rifiuto-titolo">
-          <h2 id="rifiuto-titolo" className="area-h2">Il medico non ha accettato la richiesta</h2>
-          <p className="mt-3 text-[1.0625rem] text-ink-soft">{c.declineReason}</p>
-          <p className="mt-3 text-[1.0625rem] font-semibold text-ink">Il pagamento ti viene restituito. Puoi inviare una nuova richiesta, se ha senso, con una domanda diversa.</p>
+          <h2 id="rifiuto-titolo" className="area-h2">
+            Lo specialista non ha accettato la richiesta
+          </h2>
+          {c.declineReason ? <p className="mt-3 text-[1.0625rem] text-ink-soft">{c.declineReason}</p> : null}
+          <p className="mt-3 text-[1.0625rem] font-semibold text-ink">{data.order?.status === "paid" || data.order?.status === "refunded" ? "Ti restituiamo tutto quello che hai pagato." : "Non hai pagato nulla."} Puoi preparare una nuova richiesta, anche lasciando scegliere a noi lo specialista.</p>
+          <Link href="/area-personale/secondo-parere/nuovo" className="btn btn-secondary mt-4">
+            Nuova richiesta
+          </Link>
         </section>
       ) : null}
-      {["submitted", "accepted"].includes(c.status) && !c.awaitingPayment ? <p className="text-[1.0625rem] text-ink-soft" aria-live="polite">In attesa del medico. Questa pagina si aggiorna da sola.</p> : null}
+
+      {(c.status === "answered" || c.status === "closed") && c.opinion ? (
+        <section aria-labelledby="parere-titolo" data-testid="caso-parere">
+          <h2 id="parere-titolo" className="area-h2 mb-4">
+            Il parere
+          </h2>
+          <div className="tm">
+            <LetteraParere parere={c.opinion} titolo={c.question} specialita={c.specialty} esempio={c.isSimulated} firma={{ nome: data.physician?.displayName ?? "Lo specialista", data: c.answeredAt ? `Firmato il ${formatDateTime(c.answeredAt)}` : "", impronta: c.answerHash ?? undefined }} />
+          </div>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button type="button" className="btn btn-secondary" onClick={() => window.print()}>
+              <FileText aria-hidden className="h-5 w-5" /> Stampa o salva in PDF
+            </button>
+          </div>
+        </section>
+      ) : (c.status === "answered" || c.status === "closed") && c.answer ? (
+        <section className="card p-6 sm:p-7" aria-labelledby="parere-titolo">
+          <h2 id="parere-titolo" className="area-h2">
+            Il parere
+          </h2>
+          <p className="mt-3 whitespace-pre-wrap text-lg text-ink">{c.answer}</p>
+        </section>
+      ) : null}
+
+      {c.followupQuestion ? (
+        <section className="card p-6 sm:p-7" aria-labelledby="chiarimento-titolo" data-testid="caso-chiarimento">
+          <h2 id="chiarimento-titolo" className="area-h2">
+            La tua domanda di chiarimento
+          </h2>
+          <p className="mt-3 whitespace-pre-wrap text-[1.0625rem] text-ink-soft">{c.followupQuestion}</p>
+          {c.followupAnswer ? (
+            <>
+              <h3 className="area-h3 mt-5">La risposta</h3>
+              <p className="mt-2 whitespace-pre-wrap text-[1.0625rem] text-ink">{c.followupAnswer}</p>
+            </>
+          ) : (
+            <p className="meta mt-3">In attesa della risposta dello specialista.</p>
+          )}
+        </section>
+      ) : c.followupOpen ? (
+        <Chiarimento onSend={(question) => act({ kind: "followup", question })} />
+      ) : null}
+
+      {c.status === "answered" || c.status === "closed" ? (
+        <section className="card p-6 sm:p-7" aria-labelledby="dopo-titolo" data-testid="caso-dopo">
+          <h2 id="dopo-titolo" className="area-h2">
+            Com’è andata?
+          </h2>
+          <div className="mt-3 flex gap-1" role="group" aria-label="Il tuo voto, da 1 a 5">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <button key={n} type="button" aria-pressed={(c.rating ?? 0) >= n} aria-label={`${n} su 5`} className="grid h-11 w-11 place-items-center rounded-full" onClick={() => act({ kind: "rate", rating: n })}>
+                <Star aria-hidden className={`h-7 w-7 ${(c.rating ?? 0) >= n ? "fill-current text-warn" : "text-muted"}`} />
+              </button>
+            ))}
+          </div>
+          <label className="field-check mt-5">
+            <input type="checkbox" checked={c.publishConsent} onChange={(e) => act({ kind: "publish-consent", value: e.target.checked })} />
+            <span>
+              Facoltativo: potete pubblicare il mio caso tra le <Link href="/secondo-parere/domande-e-risposte" className="link">domande e risposte</Link>, riscritto senza nessun dato che mi renda riconoscibile e riletto dallo specialista. Posso togliere il permesso quando voglio.
+            </span>
+          </label>
+        </section>
+      ) : null}
+
+      <details className="card p-6 sm:p-7" open={["triage", "submitted", "info-requested"].includes(c.status)}>
+        <summary className="area-h2 flex min-h-11 cursor-pointer items-center gap-2.5">
+          <MessageSquareText aria-hidden className="h-6 w-6 shrink-0 text-teal" /> Il tuo racconto e i documenti
+        </summary>
+        {c.story ? (
+          <dl className="mt-4 grid gap-4 text-[1.0625rem]">
+            <div>
+              <dt className="font-bold">Che cosa ti hanno detto</dt>
+              <dd className="mt-1 whitespace-pre-wrap text-ink-soft">{c.story.detto}</dd>
+            </div>
+            {c.story.proposto ? (
+              <div>
+                <dt className="font-bold">Che cosa ti hanno proposto</dt>
+                <dd className="mt-1 whitespace-pre-wrap text-ink-soft">{c.story.proposto}</dd>
+              </div>
+            ) : null}
+            {c.story.farmaci ? (
+              <div>
+                <dt className="font-bold">Farmaci</dt>
+                <dd className="mt-1 whitespace-pre-wrap text-ink-soft">{c.story.farmaci}</dd>
+              </div>
+            ) : null}
+            <div>
+              <dt className="font-bold">Le tue domande</dt>
+              <dd className="mt-1">
+                <ol className="list-decimal space-y-1 pl-6 text-ink-soft">
+                  {c.story.domande.map((d) => (
+                    <li key={d}>{d}</li>
+                  ))}
+                </ol>
+              </dd>
+            </div>
+          </dl>
+        ) : (
+          <p className="mt-3 whitespace-pre-wrap text-[1.0625rem] text-ink-soft">{c.question}</p>
+        )}
+        <h3 className="area-h3 mt-6">Documenti ({data.attachments.length})</h3>
+        <ul className="mt-2 grid gap-2">
+          {data.attachments.map((a) => (
+            <li key={a.id} className="flex items-start gap-2 text-[1.0625rem]">
+              <Paperclip aria-hidden className="mt-1 h-4 w-4 shrink-0 text-teal" />
+              <span>
+                {a.documentId ? (
+                  <Link href={`/area-personale/documenti/${a.documentId}`} className="link">
+                    {a.title}
+                  </Link>
+                ) : (
+                  a.title
+                )}
+                {a.synthetic ? <span className="meta"> · esempio</span> : null}
+                {a.addedAfterRequest ? <span className="meta"> · aggiunto dopo</span> : null}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </details>
+
       <section aria-labelledby="storico-titolo" className="side-card">
         <h2 id="storico-titolo" className="side-card-title">
           Storico
@@ -315,20 +475,83 @@ export function CaseDetail({ caseId }: { caseId: string }) {
           })}
         </ol>
       </section>
-      {["answered", "declined"].includes(c.status) ? (
-        <button
-          type="button"
-          className="btn btn-secondary"
-          onClick={async () => {
-            await api(`/api/v1/area/casi/${caseId}`, { method: "POST", body: {} });
-            router.refresh();
-            setData({ ...data, case: { ...c, status: "closed" } });
-          }}
-        >
-          Chiudi la richiesta
-        </button>
-      ) : null}
+
+      <div className="flex flex-wrap gap-3">
+        {["triage", "submitted", "info-requested"].includes(c.status) || (c.status === "accepted" && c.awaitingPayment) ? (
+          <button type="button" className="btn btn-secondary" onClick={() => act({ kind: "withdraw" })} data-testid="caso-ritira">
+            Ritira la richiesta (nessun addebito)
+          </button>
+        ) : null}
+        {["answered", "declined"].includes(c.status) && !(c.followupQuestion && !c.followupAnswer) ? (
+          <button type="button" className="btn btn-secondary" onClick={() => act({ kind: "close" })}>
+            Chiudi la richiesta
+          </button>
+        ) : null}
+      </div>
     </div>
+  );
+}
+
+function RispostaInfo({ request, simulated, onSend }: { request: string; simulated: boolean; onSend: (reply: string, exampleKeys: string[]) => Promise<boolean> }) {
+  const [reply, setReply] = useState("");
+  const [busy, setBusy] = useState(false);
+  return (
+    <section className="card border-warn/40 p-6 sm:p-7" aria-labelledby="info-titolo" data-testid="caso-info">
+      <h2 id="info-titolo" className="area-h2 flex items-center gap-2.5">
+        <Stethoscope aria-hidden className="h-6 w-6 shrink-0 text-warn" /> Lo specialista ti chiede qualcosa
+      </h2>
+      <p className="mt-3 whitespace-pre-wrap text-[1.0625rem] text-ink">{request}</p>
+      <form
+        className="mt-4 space-y-4"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          setBusy(true);
+          await onSend(reply, []);
+          setBusy(false);
+        }}
+      >
+        <div>
+          <label htmlFor="info-risposta" className="field-label">
+            La tua risposta
+          </label>
+          <textarea id="info-risposta" className="field-input" rows={4} minLength={5} maxLength={1500} required value={reply} onChange={(e) => setReply(e.target.value)} />
+          <p className="field-hint">{simulated ? "È una prova: scrivi pure una risposta inventata." : "Se ti chiede un documento, caricalo prima nel tuo archivio."}</p>
+        </div>
+        <button type="submit" className="btn btn-primary" disabled={busy || reply.trim().length < 5}>
+          {busy ? <Loader2 aria-hidden className="h-5 w-5 animate-spin" /> : null} Invia la risposta
+        </button>
+      </form>
+    </section>
+  );
+}
+
+function Chiarimento({ onSend }: { onSend: (q: string) => Promise<boolean> }) {
+  const [q, setQ] = useState("");
+  const [busy, setBusy] = useState(false);
+  return (
+    <section className="card p-6 sm:p-7" aria-labelledby="chiarimento-titolo" data-testid="caso-chiarimento-nuovo">
+      <h2 id="chiarimento-titolo" className="area-h2">
+        Ti resta un dubbio?
+      </h2>
+      <p className="mt-2 text-[1.0625rem] text-ink-soft">{`Una domanda di chiarimento allo stesso specialista, compresa nel prezzo, entro ${CHIARIMENTO_GIORNI} giorni dal parere.`}</p>
+      <form
+        className="mt-4 space-y-4"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          setBusy(true);
+          if (await onSend(q)) setQ("");
+          setBusy(false);
+        }}
+      >
+        <label htmlFor="chiarimento" className="sr-only">
+          La tua domanda di chiarimento
+        </label>
+        <textarea id="chiarimento" className="field-input" rows={3} minLength={10} maxLength={600} required value={q} onChange={(e) => setQ(e.target.value)} />
+        <button type="submit" className="btn btn-primary" disabled={busy || q.trim().length < 10}>
+          {busy ? <Loader2 aria-hidden className="h-5 w-5 animate-spin" /> : null} Invia la domanda
+        </button>
+      </form>
+    </section>
   );
 }
 
