@@ -745,3 +745,69 @@ CREATE TABLE IF NOT EXISTS qa_entries (
 );
 ALTER TABLE qa_entries ENABLE ROW LEVEL SECURITY;
 INSERT INTO schema_migrations(version) VALUES (16) ON CONFLICT DO NOTHING;
+
+-- ---------------------------------------------------------------------------
+-- Schema v17 (6/12/2026, «prossimi miglioramenti»: tutto quello che si può fare senza account):
+--  * contratto per gli specialisti accettato online (versione e data), così la verifica «contratto» non è più a mano;
+--  * scadenze del secondo parere: promemoria allo specialista il giorno prima, rimborso automatico se il tempo scade;
+--  * registro degli onorari: per ogni parere firmato l'onorario dello specialista e la quota del servizio, separati;
+--  * registro degli accessi ai documenti che il paziente può leggere («chi ha aperto i miei documenti»);
+--  * segnalazioni dei tester della beta chiusa.
+-- ---------------------------------------------------------------------------
+ALTER TABLE physicians ADD COLUMN IF NOT EXISTS contract_version text;
+ALTER TABLE physicians ADD COLUMN IF NOT EXISTS contract_accepted_at timestamptz;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS physician_reminded_at timestamptz;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS expired_at timestamptz;
+
+-- Onorari: scritti solo dal sistema; lo specialista legge i propri (RLS), l'amministrazione tutti (withSystem).
+CREATE TABLE IF NOT EXISTS payouts (
+  id uuid PRIMARY KEY,
+  case_id uuid NOT NULL UNIQUE REFERENCES cases(id) ON DELETE CASCADE,
+  physician_id uuid NOT NULL REFERENCES physicians(id) ON DELETE CASCADE,
+  fee_cents integer NOT NULL CHECK (fee_cents >= 0),
+  service_fee_cents integer NOT NULL CHECK (service_fee_cents >= 0),
+  status text NOT NULL DEFAULT 'maturato' CHECK (status IN ('maturato', 'pagato', 'annullato')),
+  -- Pagabile dopo la finestra del chiarimento (7 giorni dal parere).
+  payable_from timestamptz NOT NULL,
+  paid_at timestamptz,
+  transfer_ref text,
+  is_simulated boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS payouts_physician_idx ON payouts(physician_id, created_at DESC);
+GRANT SELECT ON payouts TO app_rls;
+ALTER TABLE payouts ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS payouts_physician ON payouts;
+CREATE POLICY payouts_physician ON payouts FOR SELECT USING (physician_id = NULLIF(current_setting('app.physician_id', true), '')::uuid);
+
+-- Chi ha aperto i documenti di un paziente: il paziente legge le proprie righe, nessuno le modifica.
+CREATE TABLE IF NOT EXISTS document_access (
+  id uuid PRIMARY KEY,
+  patient_user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  case_id uuid REFERENCES cases(id) ON DELETE SET NULL,
+  accessor_label text NOT NULL CHECK (char_length(accessor_label) BETWEEN 2 AND 160),
+  accessor_role text NOT NULL CHECK (accessor_role IN ('specialist', 'triage', 'admin')),
+  documents integer NOT NULL DEFAULT 0,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS document_access_patient_idx ON document_access(patient_user_id, created_at DESC);
+GRANT SELECT ON document_access TO app_rls;
+ALTER TABLE document_access ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS document_access_own ON document_access;
+CREATE POLICY document_access_own ON document_access FOR SELECT USING (patient_user_id = NULLIF(current_setting('app.user_id', true), '')::uuid);
+
+-- Segnalazioni della beta: solo sistema (nessun dato sanitario richiesto; il testo è limitato).
+CREATE TABLE IF NOT EXISTS beta_feedback (
+  id uuid PRIMARY KEY,
+  page text NOT NULL CHECK (char_length(page) BETWEEN 1 AND 300),
+  kind text NOT NULL CHECK (kind IN ('bloccato', 'non-capisco', 'errore', 'idea', 'mi-piace')),
+  message text NOT NULL CHECK (char_length(message) BETWEEN 3 AND 1500),
+  tester text CHECK (tester IS NULL OR char_length(tester) <= 60),
+  viewport text CHECK (viewport IS NULL OR char_length(viewport) <= 40),
+  status text NOT NULL DEFAULT 'nuova' CHECK (status IN ('nuova', 'vista', 'risolta')),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE beta_feedback ENABLE ROW LEVEL SECURITY;
+INSERT INTO schema_migrations(version) VALUES (17) ON CONFLICT DO NOTHING;
+-- v17 (segue): conto Stripe Connect dello specialista, per ricevere l'onorario direttamente (solo con STRIPE_CONNECT=true).
+ALTER TABLE physicians ADD COLUMN IF NOT EXISTS stripe_account_id text;

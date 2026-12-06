@@ -15,9 +15,11 @@ const NAV = [
   ["/admin/lista-attesa", "Lista d'attesa"],
   ["/admin/medici", "Specialisti"],
   ["/admin/casi", "Casi"],
+  ["/admin/onorari", "Onorari"],
   ["/admin/domande", "Domande e risposte"],
   ["/admin/ordini", "Ordini"],
   ["/admin/recensioni", "Recensioni"],
+  ["/admin/segnalazioni", "Segnalazioni"],
   ["/admin/registro", "Registro"],
   ["/admin/configurazione", "Configurazione"],
 ] as const;
@@ -260,7 +262,10 @@ export function AdminWaitlist() {
   );
 }
 
-type AdminPhysician = { id: string; displayName: string; specialty: string; kind: "specialist" | "triage"; email: string; registrationRef: string | null; status: string; openCases: number; isExample: boolean; feeCents: number; responseDays: number; paused: boolean; slug: string; checks: Partial<Record<string, string>>; createdAt: string };
+type AdminPhysician = { id: string; displayName: string; specialty: string; kind: "specialist" | "triage"; email: string; registrationRef: string | null; status: string; openCases: number; isExample: boolean; feeCents: number; responseDays: number; paused: boolean; slug: string; checks: Partial<Record<string, string>>; contract?: { version: string; acceptedAt: string } | null; createdAt: string };
+
+/** Ricerca pubblica dei medici iscritti all'Albo (portale FNOMCeO): si controlla nome, Ordine e iscrizione a mano. */
+const ALBO_URL = "https://portale.fnomceo.it/cerca-prof/index.php";
 
 /**
  * 6/12/2026: uno specialista vero compare sul sito solo dopo tre verifiche spuntate qui (Albo FNOMCeO, assicurazione,
@@ -319,6 +324,14 @@ export function AdminPhysicians() {
                       </div>
                       <span className={clsx("chip", p.status === "verified" ? "bg-marker-soft text-teal-deep" : p.status === "suspended" ? "bg-mist text-muted" : "bg-cream text-warn")}>{STATUS[p.status] ?? p.status}</span>
                     </div>
+                    {!p.isExample ? (
+                      <p className="meta mt-3">
+                        <a href={ALBO_URL} target="_blank" rel="noopener noreferrer" className="link">
+                          Cerca sull’Albo FNOMCeO
+                        </a>{" "}
+                        · condizioni {p.contract ? `accettate il ${formatDateTime(p.contract.acceptedAt)} (${p.contract.version})` : "non ancora accettate"}
+                      </p>
+                    ) : null}
                     <fieldset className="mt-4">
                       <legend className="field-label">Verifiche</legend>
                       {(data?.checks ?? []).map((c) => (
@@ -369,8 +382,25 @@ export function AdminCases() {
   const verified = (phys.data?.physicians ?? []).filter((p) => p.status === "verified" && p.kind === "specialist" && !p.paused);
   const [now] = useState(() => Date.now());
   const late = (c: { status: string; awaitingPayment: boolean; dueAt: string | null }) => c.status === "accepted" && !c.awaitingPayment && c.dueAt && new Date(c.dueAt).getTime() < now;
+  const [esito, setEsito] = useState<string | null>(null);
+  const scadenze = async () => {
+    const r = await api<{ esito: { promemoria: number; scaduti: number; nonLetti: number; nonPagati: number } }>("/api/v1/admin/casi", { method: "POST" });
+    const e = r.esito;
+    setEsito(`Promemoria inviati: ${e.promemoria} · rimborsati per tempo scaduto: ${e.scaduti} · non letti chiusi: ${e.nonLetti} · non pagati chiusi: ${e.nonPagati}`);
+    reload();
+  };
   return (
-    <Frame title="Casi di secondo parere" lead="Il racconto, i documenti e il parere non sono mostrati qui: restano fra la persona e i medici del caso. In rosso i pareri oltre la data promessa (rimborso)." error={error}>
+    <Frame title="Casi di secondo parere" lead="Il racconto, i documenti e il parere non sono mostrati qui: restano fra la persona e i medici del caso. In rosso i pareri oltre la data promessa: ogni notte si chiudono da soli con il rimborso." error={error}>
+      <div className="mb-5 flex flex-wrap items-center gap-3">
+        <button type="button" className="btn btn-secondary btn-sm" onClick={scadenze} data-testid="admin-scadenze">
+          Controlla le scadenze adesso
+        </button>
+        {esito ? (
+          <p className="meta" role="status">
+            {esito}
+          </p>
+        ) : null}
+      </div>
       <Table
         label="Casi"
         head={["Data", "Specialità", "Persona", "Specialista", "Stato", "Entro", "Totale", "Affida"]}
@@ -394,6 +424,85 @@ export function AdminCases() {
                 ))}
               </select>
             </label>
+          ) : (
+            "—"
+          ),
+        ])}
+      />
+    </Frame>
+  );
+}
+
+type Payout = { id: string; caseId: string; physicianName?: string; feeCents: number; serviceFeeCents: number; status: "maturato" | "pagato" | "annullato"; payableFrom: string; paidAt: string | null; transferRef: string | null; isSimulated: boolean; createdAt: string };
+
+/**
+ * Onorari (6/12/2026): per ogni parere firmato l'onorario dello specialista e la quota del servizio, separati.
+ * Pagabile dopo i sette giorni del chiarimento: con Stripe Connect (se attivo) o con bonifico, segnato qui.
+ * Il CSV è per il commercialista.
+ */
+export function AdminPayouts() {
+  const { data, error, reload } = useLoad<{ payouts: Payout[]; connect: boolean }>("/api/v1/admin/onorari");
+  const [msg, setMsg] = useState<string | null>(null);
+  const [now] = useState(() => Date.now());
+  const rows = data?.payouts ?? [];
+  const sum = (f: (p: Payout) => boolean, k: "feeCents" | "serviceFeeCents") => rows.filter(f).reduce((t, p) => t + p[k], 0);
+  const pay = async (id: string, modo: "bonifico" | "stripe") => {
+    setMsg(null);
+    try {
+      await api(`/api/v1/admin/onorari/${id}`, { method: "POST", body: { modo } });
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Errore");
+    }
+    reload();
+  };
+  const STATO: Record<Payout["status"], string> = { maturato: "Da pagare", pagato: "Pagato", annullato: "Annullato" };
+  return (
+    <Frame title="Onorari degli specialisti" lead="Onorario dello specialista e quota di servizio restano due voci separate. Un onorario si paga dopo i sette giorni del chiarimento." error={error ?? msg}>
+      <dl className="mb-6 grid gap-3 sm:grid-cols-3">
+        <div className="card p-4">
+          <dt className="meta">Onorari da pagare</dt>
+          <dd className="tabular text-2xl font-bold">{euro(sum((p) => p.status === "maturato", "feeCents"))}</dd>
+        </div>
+        <div className="card p-4">
+          <dt className="meta">Onorari pagati</dt>
+          <dd className="tabular text-2xl font-bold">{euro(sum((p) => p.status === "pagato", "feeCents"))}</dd>
+        </div>
+        <div className="card p-4">
+          <dt className="meta">Quote di servizio</dt>
+          <dd className="tabular text-2xl font-bold">{euro(sum((p) => p.status !== "annullato", "serviceFeeCents"))}</dd>
+        </div>
+      </dl>
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- è un file CSV, non una pagina */}
+      <a href="/api/v1/admin/onorari?formato=csv" className="btn btn-secondary btn-sm mb-5">
+        <Download aria-hidden className="h-4 w-4" /> Scarica per il commercialista (CSV)
+      </a>
+      <Table
+        label="Onorari"
+        head={["Parere", "Specialista", "Onorario", "Quota", "Stato", "Pagabile dal", "Azione"]}
+        rows={rows.map((p) => [
+          `${formatDateTime(p.createdAt)}${p.isSimulated ? " (simulazione)" : ""}`,
+          p.physicianName ?? "—",
+          euro(p.feeCents),
+          euro(p.serviceFeeCents),
+          p.status === "pagato" ? `Pagato${p.transferRef ? ` · ${p.transferRef}` : ""}` : STATO[p.status],
+          formatDateTime(p.payableFrom),
+          p.status === "maturato" ? (
+            new Date(p.payableFrom).getTime() > now ? (
+              <span key="a" className="meta">
+                Dopo il chiarimento
+              </span>
+            ) : (
+              <span key="a" className="flex flex-wrap gap-2">
+                {data?.connect ? (
+                  <button type="button" className="btn btn-primary btn-sm" onClick={() => pay(p.id, "stripe")}>
+                    Paga con Stripe
+                  </button>
+                ) : null}
+                <button type="button" className="btn btn-secondary btn-sm" onClick={() => pay(p.id, "bonifico")}>
+                  Segna pagato
+                </button>
+              </span>
+            )
           ) : (
             "—"
           ),
@@ -597,6 +706,41 @@ export function AdminReviews() {
           ) : (
             "—"
           ),
+        ])}
+      />
+    </Frame>
+  );
+}
+
+/** 6/12/2026: le segnalazioni dei tester della beta chiusa, con la pagina e lo schermo da cui sono partite. */
+export function AdminFeedback() {
+  const { data, error, reload } = useLoad<{ segnalazioni: { id: string; page: string; kind: string; message: string; tester: string | null; viewport: string | null; status: string; createdAt: string }[] }>("/api/v1/admin/segnalazioni");
+  const KIND: Record<string, string> = { bloccato: "Bloccato", "non-capisco": "Non capisce", errore: "Non funziona", idea: "Idea", "mi-piace": "Mi piace" };
+  const set = async (id: string, status: string) => {
+    await api("/api/v1/admin/segnalazioni", { method: "POST", body: { id, status } });
+    reload();
+  };
+  const rows = data?.segnalazioni ?? [];
+  return (
+    <Frame title="Segnalazioni della beta" lead="Che cosa hanno trovato i tester, pagina per pagina. Le nuove in alto." error={error}>
+      <Table
+        label="Segnalazioni"
+        head={["Data", "Tipo", "Pagina", "Che cosa", "Chi", "Stato"]}
+        rows={rows.map((r) => [
+          formatDateTime(r.createdAt),
+          KIND[r.kind] ?? r.kind,
+          <Link key="p" href={r.page} className="link">
+            {r.page}
+          </Link>,
+          <span key="m" className="whitespace-pre-wrap">
+            {r.message}
+          </span>,
+          `${r.tester ?? "—"}${r.viewport ? ` · ${r.viewport}` : ""}`,
+          <select key="s" defaultValue={r.status} onChange={(e) => set(r.id, e.target.value)} className="field-input mt-0 min-h-11 text-base" aria-label="Stato">
+            <option value="nuova">Nuova</option>
+            <option value="vista">Vista</option>
+            <option value="risolta">Risolta</option>
+          </select>,
         ])}
       />
     </Frame>

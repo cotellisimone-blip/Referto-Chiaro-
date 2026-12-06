@@ -9,6 +9,7 @@ import { normalizza, quesito, testoParere, type Parere, type Racconto } from "@/
 import { CHIARIMENTO_GIORNI, GIORNI_MAX, onorarioValido, quotaCents } from "@/domain/secondo-parere/prezzi";
 import { specialita } from "@/domain/secondo-parere/specialita";
 import { displayName } from "@/domain/physicians/repository";
+import { registraAccesso, registraOnorario, toAccesso, type AccessoDocumenti } from "./scadenze";
 
 /**
  * Casi di secondo parere (6/12/2026: piattaforma di secondo parere con specialisti, tutto per iscritto).
@@ -65,6 +66,8 @@ export interface CaseRow {
   createdAt: string;
   updatedAt: string;
   answeredAt: string | null;
+  /** 6/12/2026: chiusa da sola per tempo scaduto (parere non firmato o richiesta non letta). */
+  expiredAt: string | null;
 }
 
 export interface PhysicianRow {
@@ -172,6 +175,7 @@ export function toCase(r: Record<string, unknown>): CaseRow {
     createdAt: iso(r.created_at)!,
     updatedAt: iso(r.updated_at)!,
     answeredAt,
+    expiredAt: iso(r.expired_at),
   };
 }
 
@@ -389,6 +393,15 @@ export async function patientAct(userId: string, caseId: string, a: PatientActio
   return res;
 }
 
+/** Chi ha aperto i documenti del paziente (tutti i casi, o uno solo). Solo le righe del paziente stesso (RLS). */
+export async function listDocumentAccess(userId: string, caseId?: string): Promise<AccessoDocumenti[]> {
+  return withUser(userId, async (tx) =>
+    (
+      await tx.query(caseId ? "SELECT * FROM document_access WHERE case_id = $1 ORDER BY created_at DESC LIMIT 100" : "SELECT * FROM document_access ORDER BY created_at DESC LIMIT 100", caseId ? [caseId] : [])
+    ).rows.map(toAccesso),
+  );
+}
+
 // ---------- Medico ----------
 
 export async function getPhysicianByUser(userId: string): Promise<PhysicianRow | null> {
@@ -442,6 +455,14 @@ export async function getPhysicianCase(userId: string, physicianId: string, case
         return new Map(d.rows.map((x) => [String(x.id), { title: String(x.title), extracted: (x.extracted as ExtractedDocument | null) ?? null }]));
       })
     : new Map<string, { title: string; extracted: ExtractedDocument | null }>();
+  // 6/12/2026: il paziente vede chi ha aperto i suoi documenti (nome del medico e ruolo), nella sua area personale.
+  if (readable && found.attachments.length) {
+    await withSystem(async (tx) => {
+      const who = await tx.query("SELECT title, full_name FROM physicians WHERE id = $1", [physicianId]);
+      const label = who.rows[0] ? displayName((who.rows[0].title as string | null) ?? null, String(who.rows[0].full_name)) : "Un medico di Cura Privata";
+      await registraAccesso(tx, { patientUserId: found.case.userId, caseId, accessorLabel: label, accessorRole: found.role, documents: found.attachments.length });
+    });
+  }
   const attachments = found.attachments.map((a) => ({ ...a, summary: readable ? a.summary : null, extracted: a.documentId ? extracted.get(a.documentId)?.extracted ?? null : null }));
   const firstDoc = found.attachments.find((a) => a.documentId);
   return { case: found.case, role: found.role, events: found.events, attachments, document: firstDoc?.documentId && extracted.get(firstDoc.documentId) ? extracted.get(firstDoc.documentId)! : null };
@@ -515,7 +536,11 @@ export async function physicianAct(
   // Rifiuto di un caso già pagato: rimborso (fuori dalla transazione del medico, che non vede gli ordini).
   if (action.kind === "decline") await refundForRef(caseId, userId);
   // Ogni passaggio che chiede qualcosa al paziente arriva per email, senza alcun dato sanitario (Simone, 3/12).
-  if (action.kind === "answer") await notifyPatient(caseId, "parere");
+  if (action.kind === "answer") {
+    // 6/12/2026: onorario e quota nel registro, pagabili dopo la finestra del chiarimento.
+    await registraOnorario(caseId);
+    await notifyPatient(caseId, "parere");
+  }
   if (action.kind === "accept") await notifyPatient(caseId, "accettato");
   if (action.kind === "request-info") await notifyPatient(caseId, "integrazione");
   if (action.kind === "decline") await notifyPatient(caseId, "rifiutato");

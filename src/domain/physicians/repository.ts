@@ -27,6 +27,8 @@ export interface PhysicianDetail extends PublicPhysician {
   phone: string | null;
   weeklyCapacity: number;
   checks: Partial<Record<CheckKey, string>>;
+  /** 6/12/2026: le condizioni accettate online (versione e data); null finché non le accetta. */
+  contract: { version: string; acceptedAt: string } | null;
   openCases: number;
   createdAt: string;
 }
@@ -35,7 +37,7 @@ export type CheckKey = "albo" | "assicurazione" | "contratto";
 export const CHECKS: readonly { key: CheckKey; label: string }[] = [
   { key: "albo", label: "Iscrizione verificata sull'Albo nazionale (FNOMCeO)" },
   { key: "assicurazione", label: "Assicurazione professionale controllata" },
-  { key: "contratto", label: "Contratto con Cura Privata firmato" },
+  { key: "contratto", label: "Condizioni accettate online dallo specialista (si spunta da sola)" },
 ];
 
 const iso = (v: unknown) => (v ? new Date(v as string).toISOString() : null);
@@ -293,6 +295,7 @@ function toDetail(r: Record<string, unknown>): PhysicianDetail {
     phone: (r.phone as string | null) ?? null,
     weeklyCapacity: Number(r.weekly_capacity ?? 5),
     checks: (r.checks ?? {}) as PhysicianDetail["checks"],
+    contract: r.contract_version && r.contract_accepted_at ? { version: String(r.contract_version), acceptedAt: iso(r.contract_accepted_at)! } : null,
     openCases: Number(r.open_cases ?? 0),
     createdAt: iso(r.created_at)!,
     // L'amministrazione vede l'Ordine dichiarato anche prima della verifica.
@@ -336,4 +339,19 @@ export async function adminVerify(adminId: string, physicianId: string): Promise
     await audit(tx, { userId: adminId, actor: "admin", action: "physician-verified", target: physicianId });
     return { ok: true as const };
   });
+}
+
+/**
+ * 6/12/2026: lo specialista accetta online le condizioni (versione corrente). La verifica «contratto» si spunta da sola,
+ * con la data dell'accettazione, e resta nel registro.
+ */
+export async function acceptContract(userId: string, physicianId: string, version: string): Promise<PhysicianDetail | null> {
+  await withSystem(async (tx) => {
+    await tx.query(
+      "UPDATE physicians SET contract_version = $2, contract_accepted_at = now(), checks = checks || jsonb_build_object('contratto', now()::text) WHERE id = $1",
+      [physicianId, version],
+    );
+    await audit(tx, { userId, actor: "physician", action: `physician-contract-accepted:${version}`, target: physicianId });
+  });
+  return getOwnProfile(physicianId);
 }

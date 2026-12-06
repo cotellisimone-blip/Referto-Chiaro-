@@ -1,4 +1,6 @@
 import { TrackClicks } from "@/components/site/track";
+import { BetaSegnala } from "@/components/beta/segnala";
+import { betaSegnalazioni } from "@/lib/beta";
 import type { Metadata, Viewport } from "next";
 import { SITE_URL, indexingEnabled, jsonLd, organizationLd } from "@/lib/seo";
 import { readTitolare } from "@/domain/titolare";
@@ -74,6 +76,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Vai al contenuto
         </a>
         <DemoRibbon />
+        {/* 6/12/2026: beta chiusa, la riga «Segnala» per i tester (BETA_CHIUSA o BETA_SEGNALAZIONI). */}
+        {betaSegnalazioni() ? <BetaSegnala /> : null}
         <Suspense fallback={<SiteHeaderView pathname={null} />}>
           <SiteHeader />
         </Suspense>

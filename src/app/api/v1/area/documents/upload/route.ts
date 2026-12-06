@@ -10,12 +10,13 @@ import { audit, withUser } from "@/db/client";
 import { assertUploadsReady } from "@/providers/registry";
 import { checkUpload, MAX_UPLOAD_BYTES, safeTitle } from "@/providers/upload/validate";
 import { storeDocumentFile } from "@/providers/upload/db-encrypted";
+import { scanUpload } from "@/providers/upload/antivirus";
 import { tickJobs } from "@/domain/pipeline/worker";
 
 /**
  * Caricamento di un referto reale (PDF o foto). Ordine dei controlli:
  * gate (realUploads + compliance + chiave di cifratura) → sessione → consenso dati sanitari →
- * limite richieste → dimensione → firma del file → salvataggio cifrato → lettura in coda.
+ * limite richieste → dimensione → firma del file → antivirus → salvataggio cifrato → lettura in coda.
  */
 export async function POST(req: Request) {
   try {
@@ -48,6 +49,13 @@ export async function POST(req: Request) {
   const bytes = new Uint8Array(await file.arrayBuffer());
   const check = checkUpload(bytes);
   if (!check.ok) return json({ error: check.code, message: check.message }, { status: check.code === "too-large" ? 413 : 415 });
+  // 6/12/2026: antivirus prima di salvare. Fail-closed: un file non controllato non entra.
+  const scan = await scanUpload(bytes);
+  if (!scan.ok) {
+    await withUser(g.user.id, (tx) => audit(tx, { userId: g.user.id, actor: "user", action: `upload-refused-${scan.reason}` }));
+    if (scan.reason === "infected") return json({ error: "infected", message: "Il controllo antivirus ha trovato un problema in questo file: non lo abbiamo salvato." }, { status: 422 });
+    return json({ error: "antivirus-unavailable", message: "Il controllo di sicurezza dei file non è disponibile in questo momento. Riprova più tardi." }, { status: 503 });
+  }
 
   const userId = g.user.id;
   const result = await withUser(userId, async (tx) => {

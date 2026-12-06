@@ -4,7 +4,7 @@ export interface EmailMessage {
   text: string;
   html: string;
   /** Etichetta interna per i log (mai il contenuto). */
-  tag: "magic-link" | "order-paid" | "report-ready" | "opinion-ready" | "reminder" | "serie-7" | "serie-30" | "diari-settimana" | "a-meta" | "recensione" | "stagione" | "case-accettato" | "case-integrazione" | "case-rifiutato" | "case-chiarimento" | "case-medico";
+  tag: "magic-link" | "order-paid" | "report-ready" | "opinion-ready" | "reminder" | "serie-7" | "serie-30" | "diari-settimana" | "a-meta" | "recensione" | "stagione" | "case-accettato" | "case-integrazione" | "case-rifiutato" | "case-chiarimento" | "case-medico" | "case-scaduto" | "case-non-letto" | "case-medico-scadenza";
 }
 
 export interface EmailProvider {

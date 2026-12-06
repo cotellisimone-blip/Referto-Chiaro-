@@ -15,11 +15,11 @@ Nessuno di questi punti si risolve con il codice da solo. Finché non sono chius
 - [ ] Parere formale su inquadramento MDR/IVDR e destinazione d'uso
 - [ ] Valutazione AI Act applicabile
 - [ ] Basi giuridiche GDPR art. 6 e condizione art. 9, informative, registro trattamenti
-- [ ] DPIA e misure conseguenti
+- [ ] DPIA e misure conseguenti — bozza tecnica in `docs/cura-privata/DPIA_BOZZA.md` (6/12/2026), da completare con il consulente
 - [ ] DPA con i fornitori (hosting, storage, OCR, AI) e valutazione dei trasferimenti
 - [ ] Medico supervisore: revisione clinica del glossario e delle frasi standard
 - [x] Pipeline upload: firma dei byte (PDF/JPEG/PNG/WEBP), blocco dei PDF con script o allegati, limite 4 MB e 10 pagine, cifratura AES-256-GCM nel database (`FILE_ENCRYPTION_KEY`), RLS, cancellazione con il documento, con la revoca del consenso e con l'account — implementata (8/11/2026)
-- [ ] Scansione antivirus dei file caricati (servizio esterno, es. ClamAV gestito) — da aggiungere prima di aprire i caricamenti al pubblico
+- [ ] Scansione antivirus dei file caricati — **codice pronto il 6/12/2026** (`src/providers/upload/antivirus.ts`, ClamAV, fail-closed): manca il servizio ClamAV attivo (`CLAMAV_HOST`)
 - [x] Lettura: PDF digitali senza AI; foto/scansioni con Claude (vision); ogni campo ancorato alla lettera alla riga sorgente; righe con dati anagrafici nascoste prima di salvare o strutturare; verifica utente obbligatoria — implementata
 - [x] Spiegazione con Claude: al modello solo i nomi degli esami (mai valori), filtro di linguaggio con secondo tentativo e ripiego sul glossario, controllo di coerenza, registro `ai_runs` senza contenuti — implementata
 - [x] Autenticazione (link via email), ownership, RLS, audit append-only — implementati; invio email reale con Resend/Postmark (8/11/2026); migrazioni verificate su PostgreSQL 16 con utente non superuser
@@ -40,7 +40,7 @@ Nessuno di questi punti si risolve con il codice da solo. Finché non sono chius
 - [ ] Contratti, responsabilità professionale, eventuali autorizzazioni sanitarie
 - [ ] Prezzi, disponibilità e tempi reali per specialità
 - [x] Portale medico con 2FA (TOTP), accesso ai documenti registrato, parere firmato con impronta — implementato come simulazione; la firma qualificata/FEA e la verifica dell'abilitazione (albo) restano da fare
-- [ ] Gestione rifiuto del caso e rimborsi
+- [x] Gestione rifiuto del caso e rimborsi — rimborso automatico se il parere non arriva in tempo (6/12/2026); con Stripe vero il rimborso va ancora eseguito a mano (`order-refund-required` nel registro)
 
 ## E. Contenuti pubblici e indicizzazione (guide e glossario)
 - [x] Guide agli esami e glossario scritti come bozze con `reviewStatus: "draft-needs-clinical-review"`, avviso visibile su ogni pagina

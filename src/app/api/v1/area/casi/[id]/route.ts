@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { isUuid, readJson, requireUser } from "@/lib/auth/guard";
-import { getCase, patientAct } from "@/domain/cases/repository";
+import { getCase, listDocumentAccess, patientAct } from "@/domain/cases/repository";
 import { getOrderForRef } from "@/domain/orders/repository";
 import { json } from "@/lib/api";
 import { ALLEGATI_ESEMPIO } from "@/domain/secondo-parere/esempi";
@@ -13,7 +13,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const r = await getCase(g.user.id, id);
   if (!r) return json({ error: "not-found", message: "Richiesta non trovata." }, { status: 404 });
   const order = await getOrderForRef(g.user.id, id);
-  return json({ ...r, order: order ? { id: order.id, status: order.status, amountCents: order.amountCents } : null });
+  const accessi = await listDocumentAccess(g.user.id, id);
+  return json({ ...r, accessi, order: order ? { id: order.id, status: order.status, amountCents: order.amountCents } : null });
 }
 
 const Body = z.discriminatedUnion("kind", [

@@ -3,13 +3,14 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, CalendarClock, CreditCard, FileText, Loader2, MessageSquareText, Paperclip, Plus, Star, Stethoscope } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarClock, CreditCard, FileText, Loader2, Lock, MessageSquareText, Paperclip, Plus, Star, Stethoscope } from "lucide-react";
 import { api, formatDateTime } from "./api";
 import { SimulationCallout } from "./ui";
 import { Facsimile } from "@/components/report/facsimile";
 import { LetteraParere } from "@/components/secondo-parere/parts";
 import type { ExtractedDocument } from "@/domain/extraction/schema";
 import type { CaseAttachment, CaseEvent, CasePhysician, CaseRow as ServerCaseRow } from "@/domain/cases/repository";
+import type { AccessoDocumenti } from "@/domain/cases/scadenze";
 import { CHIARIMENTO_GIORNI } from "@/domain/secondo-parere/prezzi";
 
 /**
@@ -165,7 +166,7 @@ export function CasesPage() {
   );
 }
 
-type Detail = { case: CaseRow; events: CaseEvent[]; attachments: CaseAttachment[]; physician: CasePhysician | null; triage: CasePhysician | null; order: { id: string; status: string; amountCents: number } | null };
+type Detail = { case: CaseRow; events: CaseEvent[]; attachments: CaseAttachment[]; physician: CasePhysician | null; triage: CasePhysician | null; order: { id: string; status: string; amountCents: number } | null; accessi?: AccessoDocumenti[] };
 
 const EVENT: Record<string, string> = {
   submitted: "Richiesta inviata",
@@ -173,6 +174,7 @@ const EVENT: Record<string, string> = {
   "info-requested": "Lo specialista chiede un documento",
   "info-replied": "Hai risposto",
   accepted: "Accettata",
+  expired: "Chiusa per tempo scaduto",
   paid: "Pagamento registrato",
   declined: "Non accettata",
   answered: "Parere firmato",
@@ -327,7 +329,7 @@ export function CaseDetail({ caseId }: { caseId: string }) {
       {c.status === "declined" ? (
         <section className="card border-warn/40 p-6 sm:p-7" aria-labelledby="rifiuto-titolo">
           <h2 id="rifiuto-titolo" className="area-h2">
-            Lo specialista non ha accettato la richiesta
+            {c.expiredAt ? (data.order?.status === "paid" || data.order?.status === "refunded" ? "Il parere non è arrivato in tempo" : "La richiesta non è stata letta in tempo") : "Lo specialista non ha accettato la richiesta"}
           </h2>
           {c.declineReason ? <p className="mt-3 text-[1.0625rem] text-ink-soft">{c.declineReason}</p> : null}
           <p className="mt-3 text-[1.0625rem] font-semibold text-ink">{data.order?.status === "paid" || data.order?.status === "refunded" ? "Ti restituiamo tutto quello che hai pagato." : "Non hai pagato nulla."} Puoi preparare una nuova richiesta, anche lasciando scegliere a noi lo specialista.</p>
@@ -455,6 +457,7 @@ export function CaseDetail({ caseId }: { caseId: string }) {
             </li>
           ))}
         </ul>
+        <ChiHaAperto accessi={data.accessi ?? []} />
       </details>
 
       <section aria-labelledby="storico-titolo" className="side-card">
@@ -566,4 +569,31 @@ export function eventDetail(label: string, detail: string | null): string {
 export function CaseDocument({ document }: { document: { title: string; extracted: ExtractedDocument | null } | null }) {
   if (!document?.extracted) return <p className="text-muted">Referto non disponibile.</p>;
   return <Facsimile doc={document.extracted} highlightLine={null} compact />;
+}
+
+/**
+ * 6/12/2026 (sicurezza dei dati): chi ha aperto i tuoi documenti, con nome e ruolo. Lo registra il server ogni volta che
+ * un medico apre il caso (una riga all'ora per medico): il paziente lo vede, nessuno lo può modificare.
+ */
+const RUOLO_ACCESSO: Record<AccessoDocumenti["accessorRole"], string> = { specialist: "specialista", triage: "medico che smista", admin: "assistenza" };
+
+function ChiHaAperto({ accessi }: { accessi: AccessoDocumenti[] }) {
+  return (
+    <div className="mt-6" data-testid="caso-accessi">
+      <h3 className="area-h3 flex items-center gap-2">
+        <Lock aria-hidden className="h-5 w-5 shrink-0 text-teal" /> Chi ha aperto i tuoi documenti
+      </h3>
+      {accessi.length ? (
+        <ul className="mt-2 grid gap-1.5 text-[1.0625rem]">
+          {accessi.map((a) => (
+            <li key={a.id} className="text-ink-soft">
+              <b className="text-ink">{a.accessorLabel}</b> ({RUOLO_ACCESSO[a.accessorRole]}) · {formatDateTime(a.createdAt)}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="meta mt-2">Ancora nessuno. Li apre solo il medico a cui è affidata la richiesta, e qui vedi quando.</p>
+      )}
+    </div>
+  );
 }

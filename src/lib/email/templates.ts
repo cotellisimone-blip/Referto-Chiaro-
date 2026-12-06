@@ -81,11 +81,15 @@ export function opinionReadyEmail(to: string, areaUrl: string): EmailMessage {
  * Secondo parere (6/12/2026): ogni passaggio che chiede qualcosa arriva per email, senza dati sanitari. Né la
  * specialità, né la domanda, né il nome del medico: solo che c'è una novità e il link all'area protetta.
  */
-const CASE_UPDATE: Record<"accettato" | "integrazione" | "rifiutato" | "chiarimento" | "medico", { subject: string; title: string; text: string; cta: string }> = {
+const CASE_UPDATE: Record<"accettato" | "integrazione" | "rifiutato" | "chiarimento" | "medico" | "scaduto" | "non-letto" | "medico-scadenza", { subject: string; title: string; text: string; cta: string }> = {
   accettato: { subject: "Lo specialista ha accettato la tua richiesta", title: "La tua richiesta è stata accettata", text: "Lo specialista ha letto la tua richiesta e l'ha accettata. Nella tua area trovi il prezzo e la data entro cui risponde: paghi solo ora.", cta: "Vedi e conferma" },
   integrazione: { subject: "Lo specialista ti chiede un'informazione", title: "Serve un'informazione in più", text: "Lo specialista ha letto la tua richiesta e ti chiede un'informazione o un documento in più. La domanda è nella tua area.", cta: "Rispondi" },
   rifiutato: { subject: "Aggiornamento sulla tua richiesta", title: "Aggiornamento sulla tua richiesta", text: "Lo specialista non può accettare questa richiesta. Nella tua area trovi il motivo. Non ti è stato addebitato nulla, o ti rimborsiamo quanto pagato.", cta: "Apri la richiesta" },
   chiarimento: { subject: "La risposta alla tua domanda di chiarimento", title: "Lo specialista ti ha risposto", text: "Lo specialista ha risposto alla tua domanda di chiarimento. La trovi nella tua area.", cta: "Leggi la risposta" },
+  // 6/12/2026 (prossimi miglioramenti): scadenze automatiche, sempre senza dati sanitari.
+  scaduto: { subject: "Ti rimborsiamo il secondo parere", title: "Il parere non è arrivato in tempo", text: "Lo specialista non ha firmato il parere entro la data promessa. Come scritto prima del pagamento, ti rimborsiamo tutto. Nella tua area puoi chiedere un altro specialista.", cta: "Apri la richiesta" },
+  "non-letto": { subject: "Aggiornamento sulla tua richiesta", title: "Possiamo affidarla a un altro specialista", text: "Lo specialista scelto non ha potuto leggere la tua richiesta in tempo. Non ti è stato addebitato nulla. Nella tua area puoi rifarla in pochi tocchi, anche con «Scegliete voi».", cta: "Apri la richiesta" },
+  "medico-scadenza": { subject: "Un parere scade domani", title: "Un parere scade domani", text: "Hai un parere da firmare entro domani. Se il tempo scade, il paziente viene rimborsato e il caso si chiude. Per riservatezza non mettiamo dettagli nell'email.", cta: "Apri l'area del medico" },
   medico: { subject: "Una richiesta di secondo parere ti aspetta", title: "Una richiesta ti aspetta", text: "C'è una richiesta di secondo parere da leggere, o una risposta del paziente. Per riservatezza non mettiamo dettagli nell'email.", cta: "Apri l'area del medico" },
 };
 

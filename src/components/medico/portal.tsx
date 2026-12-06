@@ -48,6 +48,7 @@ export function PhysicianDashboard() {
   const [pending, setPending] = useState(false);
   const [appointments, setAppointments] = useState<PhysicianAppointmentRow[]>([]);
   const [drafts, setDrafts] = useState<{ id: string; title: string; question: string; answer: string }[]>([]);
+  const [incassi, setIncassi] = useState<Incassi | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     api<{ cases: CaseWithRole[]; physician: PhysicianRow }>("/api/v1/medico/casi")
@@ -55,6 +56,7 @@ export function PhysicianDashboard() {
       .catch((e) => (e?.code === "not-verified" ? setPending(true) : setError(e.message)));
     api<{ appointments: PhysicianAppointmentRow[] }>("/api/v1/medico/appuntamenti").then((r) => setAppointments(r.appointments)).catch(() => {});
     api<{ drafts: typeof drafts }>("/api/v1/medico/domande").then((r) => setDrafts(r.drafts)).catch(() => {});
+    api<Incassi>("/api/v1/medico/incassi").then(setIncassi).catch(() => {});
   }, []);
   if (pending)
     return (
@@ -74,7 +76,8 @@ export function PhysicianDashboard() {
   const p = data.physician;
   const triage = data.cases.filter((c) => c.role === "triage");
   const mine = data.cases.filter((c) => c.role === "specialist");
-  const todo = mine.filter(daFare);
+  // 6/12/2026: prima ciò che scade prima (parere da scrivere con data), poi il resto in ordine di arrivo.
+  const todo = mine.filter(daFare).sort((a, b) => (a.dueAt && a.status === "accepted" ? new Date(a.dueAt).getTime() : Infinity) - (b.dueAt && b.status === "accepted" ? new Date(b.dueAt).getTime() : Infinity));
   const waiting = mine.filter((c) => !daFare(c) && ["info-requested", "accepted"].includes(c.status));
   const done = mine.filter((c) => !daFare(c) && !["info-requested", "accepted"].includes(c.status));
   return (
@@ -93,6 +96,7 @@ export function PhysicianDashboard() {
         </Link>
       </header>
       <SimulationNotice />
+      {p.kind === "specialist" ? <Riepilogo todo={todo} done={done} incassi={incassi} /> : null}
       {p.kind === "triage" || triage.length ? <CaseList title="Da smistare" lead="Richieste senza specialista scelto: leggi e affida ciascuna allo specialista più adatto." cases={triage} empty="Nessuna richiesta da smistare." /> : null}
       {p.kind === "specialist" ? (
         <>
@@ -103,6 +107,7 @@ export function PhysicianDashboard() {
       {drafts.length ? <QaDrafts drafts={drafts} onDone={(id) => setDrafts((d) => d.filter((x) => x.id !== id))} /> : null}
       {appointments.length ? <AppointmentList appointments={appointments} /> : null}
       {p.kind === "specialist" ? <CaseList title="Conclusi" cases={done} empty="Nessun caso concluso." /> : null}
+      {p.kind === "specialist" && incassi ? <Onorari incassi={incassi} /> : null}
     </div>
   );
 }
@@ -123,10 +128,8 @@ function CaseList({ title, lead, cases, empty }: { title: string; lead?: string;
               <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
                 <div className="min-w-0">
                   <p className="text-lg font-bold leading-snug text-ink">{c.specialty}</p>
-                  <p className="meta mt-1">
-                    Ricevuto il {formatDateTime(c.createdAt)}
-                    {c.dueAt && c.status === "accepted" && !c.awaitingPayment ? ` · entro ${fmtDay(c.dueAt)}` : ""}
-                  </p>
+                  <p className="meta mt-1">Ricevuto il {formatDateTime(c.createdAt)}</p>
+                  {c.dueAt && c.status === "accepted" && !c.awaitingPayment ? <Scadenza dueAt={c.dueAt} /> : null}
                 </div>
                 <DoctorCaseChip c={c} />
               </div>
@@ -577,6 +580,103 @@ function Chiarimento({ c, busy, act }: { c: CaseRow; busy: boolean; act: (b: unk
             Invia il chiarimento
           </button>
         </form>
+      )}
+    </section>
+  );
+}
+
+// ---------- 6/12/2026: scadenze, riepilogo e onorari ----------
+
+type Incassi = { payouts: { id: string; feeCents: number; status: "maturato" | "pagato" | "annullato"; payableFrom: string; paidAt: string | null; createdAt: string; isSimulated: boolean }[]; connect: boolean; linked: boolean };
+
+/** Quanto manca alla data promessa: verde oltre i due giorni, giallo domani o oggi, rosso se è passata. */
+function Scadenza({ dueAt }: { dueAt: string }) {
+  const [now] = useState(() => Date.now());
+  const ms = new Date(dueAt).getTime() - now;
+  const ore = ms / 3_600_000;
+  const testo = ms < 0 ? "Scaduto: il caso si chiude con il rimborso" : ore < 24 ? "Scade entro oggi" : ore < 48 ? "Scade domani" : `Entro ${fmtDay(dueAt)}`;
+  const cls = ms < 0 ? "bg-danger/10 text-danger" : ore < 48 ? "bg-cream text-warn" : "bg-marker-soft text-teal-deep";
+  return (
+    <p className={`chip mt-2 ${cls}`} data-testid="medico-scadenza">
+      <CalendarClock aria-hidden className="h-4 w-4" /> {testo}
+    </p>
+  );
+}
+
+function Riepilogo({ todo, done, incassi }: { todo: CaseWithRole[]; done: CaseWithRole[]; incassi: Incassi | null }) {
+  const [now] = useState(() => Date.now());
+  const urgenti = todo.filter((c) => c.status === "accepted" && c.dueAt && new Date(c.dueAt).getTime() - now < 48 * 3_600_000).length;
+  const voti = done.map((c) => c.rating).filter((r): r is number => typeof r === "number");
+  const media = voti.length ? (voti.reduce((a, b) => a + b, 0) / voti.length).toLocaleString("it-IT", { maximumFractionDigits: 1 }) : "—";
+  const mese = new Date(now).toISOString().slice(0, 7);
+  const delMese = (incassi?.payouts ?? []).filter((x) => x.status !== "annullato" && x.createdAt.slice(0, 7) === mese).reduce((t, x) => t + x.feeCents, 0);
+  const voci: [string, string, boolean][] = [
+    ["Da fare", String(todo.length), false],
+    ["Scadono entro 2 giorni", String(urgenti), urgenti > 0],
+    ["Onorari del mese", euro(delMese), false],
+    ["Voto medio", voti.length ? `${media} su 5` : "—", false],
+  ];
+  return (
+    <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Il tuo riepilogo" data-testid="medico-riepilogo">
+      {voci.map(([k, v, warn]) => (
+        <div key={k} className={clsx("card p-4", warn && "border-warn/50")}>
+          <dt className="meta">{k}</dt>
+          <dd className={clsx("tabular mt-1 text-2xl font-bold", warn ? "text-warn" : "text-ink")}>{v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function Onorari({ incassi }: { incassi: Incassi }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const daPagare = incassi.payouts.filter((x) => x.status === "maturato").reduce((t, x) => t + x.feeCents, 0);
+  const pagati = incassi.payouts.filter((x) => x.status === "pagato").reduce((t, x) => t + x.feeCents, 0);
+  return (
+    <section aria-labelledby="onorari-titolo" data-testid="medico-onorari">
+      <h2 id="onorari-titolo" className="area-h2">
+        I tuoi onorari
+      </h2>
+      <p className="meta mt-1.5">Maturano alla firma del parere e si pagano dopo i sette giorni del chiarimento. La quota di servizio non viene trattenuta dal tuo onorario.</p>
+      <dl className="mt-4 grid grid-cols-2 gap-3 sm:max-w-md">
+        <div className="card p-4">
+          <dt className="meta">In arrivo</dt>
+          <dd className="tabular mt-1 text-xl font-bold">{euro(daPagare)}</dd>
+        </div>
+        <div className="card p-4">
+          <dt className="meta">Già pagati</dt>
+          <dd className="tabular mt-1 text-xl font-bold">{euro(pagati)}</dd>
+        </div>
+      </dl>
+      {incassi.connect ? (
+        incassi.linked ? (
+          <p className="meta mt-3">Il tuo conto per gli onorari è collegato.</p>
+        ) : (
+          <div className="mt-4">
+            {err ? <p role="alert" className="field-error mb-2">{err}</p> : null}
+            <button
+              type="button"
+              className="btn btn-secondary max-sm:w-full"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                setErr(null);
+                try {
+                  const r = await api<{ url: string }>("/api/v1/medico/incassi", { method: "POST" });
+                  window.location.assign(r.url);
+                } catch (e) {
+                  setErr(e instanceof Error ? e.message : "Non riuscito.");
+                  setBusy(false);
+                }
+              }}
+            >
+              Collega il conto per ricevere gli onorari
+            </button>
+          </div>
+        )
+      ) : (
+        <p className="meta mt-3">Per ora gli onorari arrivano con bonifico, ogni mese.</p>
       )}
     </section>
   );

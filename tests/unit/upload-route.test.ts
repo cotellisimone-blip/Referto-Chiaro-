@@ -12,7 +12,8 @@ const { resetDatabaseForTests, withSystem } = await import("@/db/client");
 const { POST } = await import("@/app/api/v1/area/documents/upload/route");
 const { getDocument } = await import("@/domain/pipeline/repository");
 
-const ENV = { DEMO_MODE: "false", PRODUCTION_COMPLIANCE_APPROVED: "true", ENABLE_REAL_UPLOADS: "true", ENABLE_AI_PROCESSING: "false", FILE_ENCRYPTION_KEY: "c".repeat(64) };
+const ENV = { DEMO_MODE: "false", PRODUCTION_COMPLIANCE_APPROVED: "true", ENABLE_REAL_UPLOADS: "true", ENABLE_AI_PROCESSING: "false", FILE_ENCRYPTION_KEY: "c".repeat(64), ANTIVIRUS_RICHIESTO: "false" };
+// 6/12/2026: l'antivirus ha le sue prove (prossimi-miglioramenti.test.ts); qui è spento apposta, tranne nell'ultima prova.
 const saved: Record<string, string | undefined> = {};
 
 function form(bytes: Uint8Array, name: string, type: string) {
@@ -61,6 +62,14 @@ describe("API di caricamento (gate aperti)", () => {
     const res = await POST(form(new TextEncoder().encode("%PDF-1.4"), "a.pdf", "application/pdf"));
     expect(res.status).toBe(503);
     process.env.FILE_ENCRYPTION_KEY = ENV.FILE_ENCRYPTION_KEY;
+  });
+
+  it("con i caricamenti veri e senza antivirus configurato non accetta nulla (503)", async () => {
+    delete process.env.ANTIVIRUS_RICHIESTO;
+    const res = await POST(form(new TextEncoder().encode("%PDF-1.4\n1 0 obj << >> endobj"), "a.pdf", "application/pdf"));
+    expect(res.status).toBe(503);
+    expect(((await res.json()) as { error: string }).error).toBe("antivirus-unavailable");
+    process.env.ANTIVIRUS_RICHIESTO = "false";
   });
 
   it("in demo il gate risponde 403 prima di leggere il file", async () => {

@@ -4883,3 +4883,55 @@ body:has([data-bottom-nav]) .site-footer .footer-legal { margin-top: 1.25rem; }
     color: var(--color-on-strong);
   }
 }
+
+/* ───────── 6/12/2026: beta chiusa, riga «Segnala» e finestra ───────── */
+.beta-bar {
+  background: color-mix(in srgb, var(--color-strong) 86%, var(--color-teal, #0f766e));
+  color: var(--color-on-strong);
+  font-size: 0.875rem;
+  line-height: 1.35;
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+}
+.beta-bar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2rem;
+  padding: 0.2rem 0.75rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.14);
+  color: inherit;
+  font-weight: 700;
+}
+.beta-bar-btn:hover { background: rgb(255 255 255 / 0.22); }
+.beta-bar-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.beta-dialog {
+  width: min(32rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg, 20px);
+  background: var(--color-paper, #fff);
+  color: var(--color-ink, #10303b);
+  box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.45);
+}
+.beta-dialog::backdrop { background: rgb(6 34 43 / 0.45); }
+.beta-dialog-in { padding: 1.25rem 1.25rem 1.5rem; }
+.beta-close { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; }
+.beta-close:hover { background: var(--color-mist, #eef4f4); }
+.beta-kind { position: relative; }
+.beta-kind input { position: absolute; opacity: 0; inset: 0; }
+.beta-kind span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.4rem 0.95rem;
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--color-teal, #0f766e) 35%, transparent);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+.beta-kind input:checked + span { background: var(--color-teal, #0f766e); border-color: var(--color-teal, #0f766e); color: #fff; }
+.beta-kind input:focus-visible + span { outline: 3px solid var(--color-teal, #0f766e); outline-offset: 2px; }

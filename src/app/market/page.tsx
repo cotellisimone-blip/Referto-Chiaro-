@@ -164,7 +164,7 @@ export default function MarketPage() {
                 </nav>
               )}
               {cats.map((c) => (
-                <CategoriaBlocco key={c.id} c={c} />
+                <CategoriaBlocco key={c.id} c={c} compatto />
               ))}
               <p className="mk-sez-fine">
                 <a href="#market-su" data-testid="market-torna-su">

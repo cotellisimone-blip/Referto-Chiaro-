@@ -3,6 +3,7 @@ import { json } from "@/lib/api";
 import { runPendingJobs, usersWithPendingJobs } from "@/domain/pipeline/worker";
 import { sendDueReminderEmails } from "@/domain/famiglia/reminder-emails";
 import { sendRelazioneEmails } from "@/domain/famiglia/relazione-emails";
+import { processaScadenze } from "@/domain/cases/scadenze";
 
 /**
  * Cron (Vercel Cron, ogni 5 minuti — vedi vercel.json): riprende i lavori rimasti in coda o interrotti
@@ -25,5 +26,7 @@ export async function GET(req: Request) {
   const reminders = Date.now() - started < 45_000 ? await sendDueReminderEmails().catch(() => 0) : 0;
   // 3/12/2026: email di relazione, solo con il consenso «Novità via email» e senza dati sanitari.
   const relazione = Date.now() - started < 45_000 ? await sendRelazioneEmails().catch(() => 0) : 0;
-  return json({ ok: true, jobs, reminders, relazione });
+  // 6/12/2026: le scadenze del secondo parere (promemoria allo specialista, rimborso automatico, richieste non lette).
+  const scadenze = await processaScadenze().catch(() => null);
+  return json({ ok: true, jobs, reminders, relazione, scadenze });
 }

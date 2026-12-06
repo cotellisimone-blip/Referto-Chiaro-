@@ -6,6 +6,7 @@ import { ArrowLeft, Camera, Check, ExternalLink, Loader2, Trash2 } from "lucide-
 import { api, ApiError } from "@/components/area/api";
 import { Avatar } from "@/components/secondo-parere/parts";
 import type { PhysicianDetail } from "@/domain/physicians/repository";
+import { CONDIZIONI, CONDIZIONI_BOZZA, CONDIZIONI_VERSIONE } from "@/content/condizioni-specialisti";
 
 /**
  * Il profilo pubblico lo scrive lo specialista (6/12/2026): presentazione, curriculum, temi, onorario dentro la
@@ -117,6 +118,8 @@ export function ProfiloMedico() {
         <p className="area-lead">È quello che la persona legge prima di sceglierti. Scrivilo come lo diresti a un paziente: semplice, concreto, senza promesse.</p>
         {p.status !== "verified" ? <p className="chip mt-3 bg-cream text-warn">In verifica: comparirà sul sito dopo i controlli</p> : null}
       </header>
+
+      <Condizioni p={p} onAccepted={(np) => setP(np)} />
 
       <section className="form-card" aria-labelledby="foto-titolo">
         <h2 id="foto-titolo" className="form-card-title">
@@ -265,5 +268,68 @@ export function ProfiloMedico() {
         </div>
       </form>
     </div>
+  );
+}
+
+/**
+ * 6/12/2026: le condizioni per gli specialisti, accettate qui con versione e data (la verifica «contratto» si spunta
+ * da sola). Finché il testo è una bozza lo diciamo apertamente.
+ */
+function Condizioni({ p, onAccepted }: { p: PhysicianDetail; onAccepted: (p: PhysicianDetail) => void }) {
+  const [ok, setOk] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const current = p.contract?.version === CONDIZIONI_VERSIONE;
+  return (
+    <details className="form-card" open={!current} data-testid="medico-condizioni">
+      <summary className="form-card-title flex min-h-11 cursor-pointer flex-wrap items-center gap-x-3 gap-y-1">
+        Le condizioni per gli specialisti
+        {current ? (
+          <span className="chip bg-marker-soft text-teal-deep">
+            <Check aria-hidden className="h-4 w-4" /> Accettate il {new Date(p.contract!.acceptedAt).toLocaleDateString("it-IT")}
+          </span>
+        ) : (
+          <span className="chip bg-cream text-warn">Da accettare</span>
+        )}
+      </summary>
+      {CONDIZIONI_BOZZA ? <p className="meta mt-3">Bozza: il testo definitivo arriverà dopo la revisione legale, e ti chiederemo di rileggerlo.</p> : null}
+      <dl className="mt-4 grid gap-3 text-[1.0625rem]">
+        {CONDIZIONI.map((c) => (
+          <div key={c.titolo}>
+            <dt className="font-bold text-ink">{c.titolo}</dt>
+            <dd className="mt-0.5 text-ink-soft">{c.testo}</dd>
+          </div>
+        ))}
+      </dl>
+      {!current ? (
+        <div className="mt-5 space-y-3">
+          <label className="field-check">
+            <input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />
+            <span>Ho letto e accetto queste condizioni.</span>
+          </label>
+          {err ? <p role="alert" className="field-error">{err}</p> : null}
+          <button
+            type="button"
+            className="btn btn-primary max-sm:w-full"
+            disabled={!ok || busy}
+            data-testid="medico-accetta-condizioni"
+            onClick={async () => {
+              setBusy(true);
+              setErr(null);
+              try {
+                const r = await api<{ profile: PhysicianDetail }>("/api/v1/medico/contratto", { method: "POST", body: { version: CONDIZIONI_VERSIONE, accetto: true } });
+                onAccepted(r.profile);
+              } catch (e) {
+                setErr(e instanceof Error ? e.message : "Non riuscito.");
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            {busy ? <Loader2 aria-hidden className="h-5 w-5 animate-spin" /> : <Check aria-hidden className="h-5 w-5" />} Accetto le condizioni
+          </button>
+        </div>
+      ) : null}
+    </details>
   );
 }

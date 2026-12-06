@@ -136,6 +136,22 @@ test.describe("secondo parere: la piattaforma degli specialisti", () => {
     await page.getByRole("button", { name: "Invia la domanda" }).click();
     await expect(page.getByTestId("caso-chiarimento")).toContainText("In attesa della risposta");
     await page.getByRole("button", { name: "5 su 5" }).click();
+    // 6/12/2026: il paziente vede chi ha aperto i suoi documenti.
+    await page.getByText("Il tuo racconto e i documenti").click();
+    await expect(page.getByTestId("caso-accessi")).toContainText("Giulia Ferri");
+    await expect(page.getByTestId("caso-accessi")).toContainText("specialista");
+    // Il portale dello specialista: riepilogo e onorario maturato; le condizioni si accettano nel profilo.
+    await dp.goto("/medico");
+    await expect(dp.getByTestId("medico-riepilogo")).toContainText("Onorari del mese");
+    await expect(dp.getByTestId("medico-onorari")).toContainText("In arrivo");
+    await dp.goto("/medico/profilo");
+    const cond = dp.getByTestId("medico-condizioni");
+    await expect(cond).toContainText("Le condizioni per gli specialisti");
+    if (await dp.getByTestId("medico-accetta-condizioni").isVisible()) {
+      await cond.getByLabel("Ho letto e accetto queste condizioni.").check();
+      await dp.getByTestId("medico-accetta-condizioni").click();
+    }
+    await expect(cond).toContainText("Accettate il");
     const axe2 = await new AxeBuilder({ page }).withTags(AXE).analyze();
     expect(axe2.violations.map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target.join(" ")} ${n.failureSummary ?? ""}`).join(", ")}`)).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);

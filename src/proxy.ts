@@ -9,6 +9,7 @@ import { DIARI } from "@/domain/diari/catalogo";
 import { CATEGORIE_MARKET, schedeBrevi } from "@/content/market";
 import { REGIONI } from "@/content/regioni";
 import { SPECIALITA_SLUGS } from "@/domain/secondo-parere/specialita";
+import { BETA_COOKIE, betaChiusa, betaLibero, betaTester } from "@/lib/beta";
 
 /**
  * 27/11/2026 (fase 1): gli elenchi chiusi di ogni sezione con pagine per voce. Un indirizzo che non è nell'elenco
@@ -33,7 +34,24 @@ const SLUGS: Record<string, Set<string>> = {
  * il rendering parziale risponderebbe 200 con il contenuto «non trovato»: qui restituiamo un vero 404,
  * che conta per i motori di ricerca e per i link rotti.
  */
-export function proxy(req: NextRequest) {
+export async function proxy(req: NextRequest) {
+  // 6/12/2026: beta chiusa. Senza un codice valido ogni pagina porta a /beta e le API rispondono 401. Mai indicizzata.
+  if (betaChiusa()) {
+    const path = req.nextUrl.pathname;
+    if (!betaLibero(path) && !(await betaTester(req.cookies.get(BETA_COOKIE)?.value))) {
+      if (path.startsWith("/api/")) return NextResponse.json({ error: "beta", message: "Versione di prova riservata." }, { status: 401, headers: { "x-robots-tag": "noindex, nofollow" } });
+      const to = new URL("/beta", req.url);
+      if (path !== "/") to.searchParams.set("da", path + req.nextUrl.search);
+      return NextResponse.redirect(to, { headers: { "x-robots-tag": "noindex, nofollow" } });
+    }
+    const res = route(req);
+    res.headers.set("x-robots-tag", "noindex, nofollow");
+    return res;
+  }
+  return route(req);
+}
+
+function route(req: NextRequest): NextResponse {
   // 14/11/2026: senza medici (src/lib/medici.ts) i loro endpoint non esistono: 404, non un pulsante nascosto.
   if (req.nextUrl.pathname.startsWith("/api/")) {
     if (!mediciEnabled() && isDoctorApi(req.nextUrl.pathname)) {
@@ -59,24 +77,10 @@ export function proxy(req: NextRequest) {
   return NextResponse.rewrite(new URL("/pagina-non-trovata", req.url), { status: 404 });
 }
 
+/**
+ * 6/12/2026: con la beta chiusa il cancello deve vedere ogni pagina, quindi il proxy gira su tutto tranne i file
+ * statici di Next. Le regole qui sopra valgono come prima: un indirizzo che non le riguarda passa senza cambiamenti.
+ */
 export const config = {
-  matcher: [
-    "/guide/:slug",
-    "/glossario/:slug",
-    "/malattie/:slug",
-    "/integratori/:slug",
-    "/diari/:slug",
-    "/market/:slug",
-    "/vicino-a-te/:slug",
-    "/secondo-parere/:slug",
-    "/prenditi-cura-di-te/sonno/:slug",
-    "/area-personale",
-    "/area-personale/:path*",
-    // Endpoint dei servizi con un medico (DOCTOR_API in src/lib/medici.ts): il matcher deve essere statico.
-    "/api/v1/medico/:path*",
-    "/api/v1/area/appuntamenti/:path*",
-    "/api/v1/area/casi/:path*",
-    "/api/v1/area/medici/:path*",
-    "/api/v1/public/medici/:path*",
-  ],
+  matcher: ["/((?!_next/static|_next/image).*)"],
 };
