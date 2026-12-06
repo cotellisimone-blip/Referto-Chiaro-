@@ -8,7 +8,6 @@ import { totpCode } from "../../src/lib/auth/totp";
 
 for (const s of [
   { path: "/servizi/parla-con-un-medico", interest: "Parla", tryHref: "/richiedi/videoconsulto" },
-  { path: "/servizi/secondo-parere", interest: "Secondo parere", tryHref: "/richiedi/secondo-parere" },
 ]) {
   test(`${s.path}: l'azione principale porta alla lista d'attesa, non a una registrazione`, async ({ page }) => {
     await page.goto(s.path);
@@ -26,6 +25,21 @@ for (const s of [
     await expect(form.getByText("Interesse registrato.")).toBeVisible();
   });
 }
+
+// 6/12/2026: la pagina del secondo parere con gli specialisti, spenta: «Avvisami quando parte» e la lista d'attesa in fondo.
+test("/secondo-parere spento: l'azione principale porta alla lista d'attesa, non a una registrazione", async ({ page }) => {
+  await page.goto("/secondo-parere");
+  const hero = page.locator("#sp-titolo").locator("xpath=ancestor::section[1]");
+  const cta = hero.getByRole("link", { name: /Avvisami quando parte/ });
+  await expect(cta).toHaveAttribute("href", "#avvisami");
+  await cta.click();
+  const form = page.locator("#avvisami");
+  await expect(form.getByLabel(/email/i).first()).toBeInViewport();
+  await form.getByLabel(/email/i).first().fill(`vetrina-${Date.now()}-${Math.random().toString(36).slice(2, 6)}@esempio.test`);
+  await form.getByRole("checkbox").first().check();
+  await form.getByRole("button", { name: /Iscrivimi/ }).click();
+  await expect(form.getByText("Interesse registrato.")).toBeVisible();
+});
 
 /** Admin dimostrativo con 2FA (come in tests/e2e/admin.spec.ts). */
 async function loginAdmin(ctx: BrowserContext) {

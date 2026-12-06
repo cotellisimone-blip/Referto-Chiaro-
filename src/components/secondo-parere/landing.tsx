@@ -4,6 +4,7 @@ import { ArrowRight, BadgeCheck, Clock, FlaskConical, Lock, Route } from "lucide
 import { PercorsoSezioni } from "@/components/sezioni/parts";
 import { WaitlistForm } from "@/components/site/waitlist-form";
 import { daLabel, GIORNI_MAX } from "@/domain/secondo-parere/prezzi";
+import { mediciEnabled } from "@/lib/medici";
 import { BandaMedici, FaqParere, Fiducia, FoglioParere, LetteraParere, Passi, PrezzoDueVoci, RegolaNonPer, RICHIEDI_HREF, PARERE_BASE, SpecialitaGrid } from "./parts";
 import "./sp.css";
 
@@ -148,11 +149,13 @@ export function SecondoParereView({
             </p>
           </div>
           {specialisti}
-          <p className="sp-more-line">
-            <Link href={`${PARERE_BASE}/specialisti`} className="tm-btn tm-btn-line">
-              Tutti gli specialisti <ArrowRight aria-hidden className="tm-ic" />
-            </Link>
-          </p>
+          {attivo ? (
+            <p className="sp-more-line">
+              <Link href={`${PARERE_BASE}/specialisti`} className="tm-btn tm-btn-line">
+                Tutti gli specialisti <ArrowRight aria-hidden className="tm-ic" />
+              </Link>
+            </p>
+          ) : null}
         </div>
       </section>
 
@@ -212,11 +215,13 @@ export function SecondoParereView({
             <p>Casi veri, pubblicati solo con il permesso della persona, riscritti perché nessuno sia riconoscibile e firmati dallo specialista che ha risposto.</p>
           </div>
           {domande}
-          <p className="sp-more-line">
-            <Link href={`${PARERE_BASE}/domande-e-risposte`} className="tm-btn tm-btn-line">
-              Tutte le domande e risposte <ArrowRight aria-hidden className="tm-ic" />
-            </Link>
-          </p>
+          {attivo ? (
+            <p className="sp-more-line">
+              <Link href={`${PARERE_BASE}/domande-e-risposte`} className="tm-btn tm-btn-line">
+                Tutte le domande e risposte <ArrowRight aria-hidden className="tm-ic" />
+              </Link>
+            </p>
+          ) : null}
         </div>
       </section>
 
@@ -260,11 +265,14 @@ export function SecondoParereView({
         </section>
       )}
 
-      <section className="sp-sec sp-sec-tight" aria-label="Per gli specialisti">
-        <div className="tm-wrap">
-          <BandaMedici />
-        </div>
-      </section>
+      {/* La pagina per gli specialisti esiste solo con i medici accesi (/per-i-medici è fra DOCTOR_PATHS). */}
+      {mediciEnabled() ? (
+        <section className="sp-sec sp-sec-tight" aria-label="Per gli specialisti">
+          <div className="tm-wrap">
+            <BandaMedici />
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }

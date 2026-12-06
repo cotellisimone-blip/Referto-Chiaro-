@@ -31,7 +31,7 @@ test("la scheda in home, il «prima e dopo» e l'esempio usano gli stessi valori
   await expect(page.getByText("134").first()).toBeAttached();
 });
 
-for (const path of ["/lettura-referti", "/prevenzione", "/medici", "/referti/esempio", "/punto-di-partenza"]) {
+for (const path of ["/lettura-referti", "/prevenzione", "/secondo-parere", "/referti/esempio", "/punto-di-partenza"]) {
   test(`${path}: immagine di condivisione propria`, async ({ page, request }, info) => {
     test.skip(info.project.name !== "desktop", "una sola esecuzione");
     await page.goto(path);

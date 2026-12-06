@@ -7,7 +7,7 @@ import "@/components/sezioni/sezioni.css";
 
 export const metadata: Metadata = {
   title: pageTitle("Per gli specialisti: secondi pareri scritti online"),
-  description: "Sei uno specialista? Iscriviti a Cura Privata: scegli onorario, tempi e quanti casi accettare. Richieste già ordinate, parere scritto in cinque parti, portale protetto.",
+  description: "Sei uno specialista? Iscriviti a Cura Privata: scegli onorario, tempi e quanti casi accettare. Richieste già ordinate, parere scritto in cinque parti.",
   alternates: { canonical: "/per-i-medici" },
 };
 

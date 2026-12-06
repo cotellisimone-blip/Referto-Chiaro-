@@ -19,7 +19,7 @@ import "@/components/sezioni/sezioni.css";
 export const metadata: Metadata = {
   title: pageTitle("Secondo parere medico online, scritto da uno specialista"),
   description: secondoParereEnabled()
-    ? "Carichi referti e lettere, racconti che cosa ti hanno detto e fai le tue domande: uno specialista verificato ti risponde per iscritto, con un parere firmato. Paghi solo dopo il suo sì."
+    ? "Carichi referti, racconti che cosa ti hanno detto e fai le tue domande: uno specialista verificato ti risponde per iscritto. Paghi solo dopo il suo sì."
     : "In arrivo: il secondo parere scritto di uno specialista verificato, sui tuoi referti e sulle tue domande. Lascia l’email: ti avvisiamo quando parte.",
   alternates: { canonical: "/secondo-parere" },
 };
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 async function Specialisti({ prices }: { prices: boolean }) {
   await connection();
   const list = await listPublicSpecialists();
-  return <DocGrid list={list.slice(0, 6)} prices={prices} attivo />;
+  return <DocGrid list={list.slice(0, 3)} prices={prices} attivo />;
 }
 
 async function Domande() {

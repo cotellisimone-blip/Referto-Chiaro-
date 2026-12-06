@@ -352,12 +352,12 @@ export function RichiestaParere() {
               <h2 className="form-card-title">Controlla e invia</h2>
               <p className="form-card-text">Inviare è gratis. Lo specialista legge e ti dice entro quando risponde (al massimo {GIORNI_MAX} giorni lavorativi): solo allora paghi.</p>
             </div>
-            <dl className="grid gap-3 text-[1.0625rem]">
+            <div className="grid gap-3 text-[1.0625rem]" role="list">
               <Riga label="Specialità" value={spec?.nome ?? "La sceglie un medico del nostro gruppo"} onEdit={() => go(0)} />
               <Riga label="Le tue domande" value={b.story.domande.filter((d) => d.trim()).join(" · ")} onEdit={() => go(1)} />
               <Riga label="Documenti" value={`${nDocs} ${nDocs === 1 ? "documento" : "documenti"}`} onEdit={() => go(2)} />
               <Riga label="Specialista" value={scelto ? `${scelto.displayName}: ${euro(scelto.totalCents)} (${vociLabel(scelto.feeCents)})` : `Scegliete voi: totale ${forchettaLabel()}, lo vedi prima di pagare`} onEdit={() => go(3)} />
-            </dl>
+            </div>
             <div>
               <label className="field-check">
                 <input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} data-testid="richiesta-consenso" />
@@ -409,12 +409,12 @@ export function RichiestaParere() {
 
 function Riga({ label, value, onEdit }: { label: string; value: string; onEdit: () => void }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-line pb-3">
+    <div role="listitem" className="flex items-start justify-between gap-4 border-b border-line pb-3">
       <div className="min-w-0">
-        <dt className="font-bold">{label}</dt>
-        <dd className="mt-1 text-ink-soft">{value}</dd>
+        <p className="font-bold">{label}</p>
+        <p className="mt-1 text-ink-soft">{value}</p>
       </div>
-      <button type="button" className="link min-h-11 shrink-0 font-semibold" onClick={onEdit}>
+      <button type="button" className="link inline-flex min-h-11 min-w-11 shrink-0 items-center px-2 font-semibold" onClick={onEdit}>
         Modifica
       </button>
     </div>
@@ -438,7 +438,7 @@ export function PonteRichiesta() {
   return (
     <div className="tm-wrap py-24 text-center" aria-busy="true">
       <Loader2 aria-hidden className="mx-auto h-8 w-8 animate-spin text-teal" />
-      <p className="mt-4 text-lg">Apro il modulo della richiesta…</p>
+      <h1 className="mt-4 text-lg font-bold">Apro il modulo della richiesta…</h1>
       <p className="mt-2">
         <Link href="/area-personale/secondo-parere/nuovo" className="link font-semibold">
           Se non si apre, tocca qui

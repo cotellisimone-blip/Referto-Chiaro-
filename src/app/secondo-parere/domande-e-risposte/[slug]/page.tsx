@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
+import { PageLd } from "@/components/site/page-ld";
 import { DomandaView } from "@/components/secondo-parere/pagine";
 import { getPublishedQa } from "@/domain/qa/repository";
 import { secondoParereEnabled } from "@/lib/medici";
@@ -27,7 +28,13 @@ async function Voce({ params }: { params: Promise<{ slug: string }> }) {
   await connection();
   const q = await getPublishedQa((await params).slug);
   if (!q) notFound();
-  return <DomandaView q={q} attivo />;
+  const path = `/secondo-parere/domande-e-risposte/${q.slug}`;
+  return (
+    <>
+      <PageLd path={path} meta={{ title: q.title, description: q.question }} name={q.title} trail={[{ name: "Un secondo parere", path: "/secondo-parere" }, { name: "Domande e risposte", path: "/secondo-parere/domande-e-risposte" }]} />
+      <DomandaView q={q} attivo />
+    </>
+  );
 }
 
 export default function DomandaPage({ params }: { params: Promise<{ slug: string }> }) {

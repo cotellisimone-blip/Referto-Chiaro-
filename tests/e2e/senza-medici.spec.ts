@@ -33,11 +33,11 @@ test("gli indirizzi dei servizi con un medico portano alla sezione Medici, «In 
   for (const p of [...DOCTOR_PATHS, "/richiedi/domicilio", "/medico/casi", "/prova/paziente"]) {
     const res = await request.get(p, { maxRedirects: 0 });
     expect(res.status(), p).toBe(307);
-    expect(res.headers()["location"], p).toBe("/medici");
+    expect(res.headers()["location"], p).toBe("/secondo-parere");
   }
-  await page.goto("/servizi/secondo-parere");
+  await page.goto("/secondo-parere");
   // 17/11/2026 (punto 1): la vecchia pagina «Presto anche con un medico» è confluita nella sezione Medici.
-  await expect(page).toHaveURL(/\/medici$/);
+  await expect(page).toHaveURL(/\/secondo-parere$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Un medico,\s*quando serve\./);
   const main = page.locator("main");
   // 3/12/2026 (Simone): niente medico in video; si annuncia solo il secondo parere scritto.
@@ -69,7 +69,7 @@ test("un'offerta sola: in Prezzi c'è «Capisci il tuo referto», i servizi con 
   await page.goto("/prezzi");
   const keys = await page.locator("main [data-servizio]").evaluateAll((els) => els.map((e) => e.getAttribute("data-servizio")));
   expect(keys).toEqual(["capisci"]);
-  await expect(page.locator("main").getByRole("link", { name: /Avvisami quando parte/ })).toHaveAttribute("href", "/medici");
+  await expect(page.locator("main").getByRole("link", { name: /Avvisami quando parte/ })).toHaveAttribute("href", "/secondo-parere");
   await expect(page.locator("main .presto-medico")).toContainText("In arrivo");
 });
 

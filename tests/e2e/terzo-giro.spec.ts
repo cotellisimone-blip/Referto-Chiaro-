@@ -66,7 +66,7 @@ test("punto 8 · gli esami sono contati senza le guide pratiche e le unità hann
 });
 
 test("punto 9 · nessun testo sotto i 14 px a ogni larghezza, schermate d'esempio comprese", async ({ page }) => {
-  for (const path of ["/", "/prevenzione", "/lettura-referti", "/medici", "/prezzi", "/guide/emocromo", "/glossario/ferritina", "/famiglia", "/chi-siamo"]) {
+  for (const path of ["/", "/prevenzione", "/lettura-referti", "/secondo-parere", "/prezzi", "/guide/emocromo", "/glossario/ferritina", "/famiglia", "/chi-siamo"]) {
     await gotoReady(page, path);
     const piccoli = await page.evaluate(() => {
       const out: string[] = [];

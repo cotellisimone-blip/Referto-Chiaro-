@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
+import { PageLd } from "@/components/site/page-ld";
 import { ProfiloView } from "@/components/secondo-parere/pagine";
 import { publicPricesEnabled } from "@/domain/offerta";
 import { getPublicPhysician } from "@/domain/physicians/repository";
@@ -32,7 +33,13 @@ async function Profilo({ params }: { params: Promise<{ slug: string }> }) {
   await connection();
   const p = await getPublicPhysician(slug);
   if (!p) notFound();
-  return <ProfiloView p={p} prices={publicPricesEnabled()} attivo={attivo} />;
+  const path = `/secondo-parere/specialisti/${p.slug}`;
+  return (
+    <>
+      <PageLd path={path} meta={{ title: `${p.displayName}, ${p.specialty}`, description: p.bio ?? undefined }} name={p.displayName} trail={[{ name: "Un secondo parere", path: "/secondo-parere" }, { name: "Specialisti", path: "/secondo-parere/specialisti" }]} />
+      <ProfiloView p={p} prices={publicPricesEnabled()} attivo={attivo} />
+    </>
+  );
 }
 
 export default function ProfiloPage({ params }: { params: Promise<{ slug: string }> }) {

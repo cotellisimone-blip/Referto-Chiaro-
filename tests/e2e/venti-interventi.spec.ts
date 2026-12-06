@@ -47,7 +47,7 @@ test("punto 7 · barra dei cinque passi: nessuna voce tagliata o spezzata, da 32
   test.skip(!isMobile, "misura su telefono");
   for (const width of [320, 360, 390, 412]) {
     await page.setViewportSize({ width, height: 800 });
-    for (const path of ["/prevenzione", "/lettura-referti", "/medici", "/guide/emocromo"]) {
+    for (const path of ["/prevenzione", "/lettura-referti", "/secondo-parere", "/guide/emocromo"]) {
       await page.goto(path);
       const voci = await page.locator(".ds-path b:visible").evaluateAll((els) =>
         els.map((e) => ({ t: e.textContent ?? "", righe: Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)), taglio: e.scrollWidth - e.clientWidth })),
@@ -85,7 +85,7 @@ test("punto 9 · home da telefono: sotto le 9,5 schermate, senza ripetere il per
 
 test("punto 16 · mentre si compila un modulo da telefono, i comandi fissi in basso si fanno da parte", async ({ page, isMobile }) => {
   test.skip(!isMobile, "misura su telefono");
-  await gotoReady(page, "/medici");
+  await gotoReady(page, "/secondo-parere");
   const email = page.locator("main").getByLabel("Indirizzo email");
   await email.scrollIntoViewIfNeeded();
   await email.focus();

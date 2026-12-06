@@ -45,7 +45,7 @@ test("punto 2 · chi arriva all'accesso da «Carica un referto» legge perché �
 
 test("punto 3 · su telefono nessun testo sotto i 14 px in home e nelle tre sezioni", async ({ page, isMobile }) => {
   test.skip(!isMobile, "misura su telefono");
-  for (const path of ["/", "/prevenzione", "/lettura-referti", "/medici", "/prezzi", "/guide/emocromo", "/glossario/ferritina"]) {
+  for (const path of ["/", "/prevenzione", "/lettura-referti", "/secondo-parere", "/prezzi", "/guide/emocromo", "/glossario/ferritina"]) {
     await gotoReady(page, path);
     const piccoli = await page.evaluate(() => {
       const out: string[] = [];

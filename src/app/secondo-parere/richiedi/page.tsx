@@ -5,7 +5,7 @@ import { PonteRichiesta } from "@/components/secondo-parere/richiesta";
 export const metadata: Metadata = {
   title: "Chiedi un secondo parere",
   robots: { index: false, follow: false },
-  alternates: { canonical: "/secondo-parere" },
+  alternates: { canonical: "/secondo-parere/richiedi" },
 };
 
 export default function RichiediPage() {

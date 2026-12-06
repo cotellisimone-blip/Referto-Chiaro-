@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 /** Ciclo 3, fase 3, con i medici accesi: le pagine dei servizi con un medico restano corte su telefono e hanno la loro immagine di condivisione. */
 
-for (const path of ["/servizi/parla-con-un-medico", "/servizi/secondo-parere"]) {
+for (const path of ["/servizi/parla-con-un-medico", "/secondo-parere"]) {
   test(`${path}: al massimo 7,3 schermate su telefono e azione principale nella prima`, async ({ page }, info) => {
     test.skip(info.project.name !== "mobile", "misura su telefono");
     await page.goto(path);
@@ -15,7 +15,7 @@ for (const path of ["/servizi/parla-con-un-medico", "/servizi/secondo-parere"]) 
   });
 }
 
-for (const path of ["/servizi/parla-con-un-medico", "/servizi/secondo-parere"]) {
+for (const path of ["/servizi/parla-con-un-medico", "/secondo-parere"]) {
   test(`${path}: immagine di condivisione propria`, async ({ page, request }, info) => {
     test.skip(info.project.name !== "desktop", "una sola esecuzione");
     await page.goto(path);

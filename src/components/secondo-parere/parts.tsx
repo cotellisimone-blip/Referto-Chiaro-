@@ -130,16 +130,27 @@ export function SpecialitaGrid({ attivo }: { attivo: boolean }) {
     <ul className="sp-spec" data-testid="sp-specialita">
       {SPECIALITA.map((s) => (
         <li key={s.slug} className="contents">
-          <Link href={`${PARERE_BASE}/${s.slug}`} data-track={`parere-specialita-${s.slug}`}>
-            <span className="sp-spec-ic">
-              <SpecIcon slug={s.slug} />
-            </span>
-            <b>{s.nome}</b>
-            <span>{s.ambito}</span>
-            <small>
-              {attivo ? "Esempi e specialisti" : "Che cosa potrai chiedere"} <ArrowRight aria-hidden className="tm-ic" />
-            </small>
-          </Link>
+          {attivo ? (
+            <Link href={`${PARERE_BASE}/${s.slug}`} data-track={`parere-specialita-${s.slug}`}>
+              <span className="sp-spec-ic">
+                <SpecIcon slug={s.slug} />
+              </span>
+              <b>{s.nome}</b>
+              <span>{s.ambito}</span>
+              <small>
+                Esempi e specialisti <ArrowRight aria-hidden className="tm-ic" />
+              </small>
+            </Link>
+          ) : (
+            // Spento: le pagine delle specialità non esistono ancora, quindi niente collegamento (prove e2e-vetrina).
+            <div>
+              <span className="sp-spec-ic">
+                <SpecIcon slug={s.slug} />
+              </span>
+              <b>{s.nome}</b>
+              <span>{s.ambito}</span>
+            </div>
+          )}
         </li>
       ))}
     </ul>

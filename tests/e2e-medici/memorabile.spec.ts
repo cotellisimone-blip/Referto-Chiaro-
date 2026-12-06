@@ -35,7 +35,7 @@ async function loginPhysician(ctx: BrowserContext) {
 test.describe("i tre servizi e i percorsi pubblici", () => {
   test("le pagine dei servizi con un medico: una frase, tempi, prezzo, un'azione principale; 0 violazioni axe", async ({ page }) => {
     for (const [path, name, cta] of [
-      ["/servizi/secondo-parere", "Quando vuoi un'altra valutazione, da uno specialista.", "Richiedi un secondo parere"],
+      ["/secondo-parere", "Quando vuoi un'altra valutazione, da uno specialista.", "Richiedi un secondo parere"],
       ["/servizi/parla-con-un-medico", "Non sai quale specialista ti serve? Parti da un medico.", "Prenota il videoconsulto"],
     ] as const) {
       await page.goto(path);
@@ -73,7 +73,7 @@ test.describe("i tre servizi e i percorsi pubblici", () => {
     test.skip(!isMobile, "solo mobile");
     for (const width of [320, 375, 390, 430]) {
       await page.setViewportSize({ width, height: 800 });
-      for (const path of ["/", "/prezzi", "/servizi", "/servizi/parla-con-un-medico", "/servizi/secondo-parere", "/servizi/visita-a-domicilio", "/inizia"]) {
+      for (const path of ["/", "/prezzi", "/servizi", "/servizi/parla-con-un-medico", "/secondo-parere", "/servizi/visita-a-domicilio", "/inizia"]) {
         await page.goto(path);
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         expect(overflow, `${path} @${width}`).toBeLessThanOrEqual(0);
@@ -102,7 +102,7 @@ test.describe("home chiara e scura, con i medici accesi", () => {
     // 22/11/2026: in home il passo 4 è il medico in video o il secondo parere; la visita a domicilio non c'è più.
     await expect(medico.getByRole("link", { name: "Richiedi il secondo parere" })).toHaveAttribute("href", "/richiedi/secondo-parere");
     await expect(medico).not.toContainText("A casa tua");
-    await expect(medico.getByRole("link", { name: /Chi sono i medici: Sara, Elena e Riccardo/ })).toHaveAttribute("href", "/medici#i-medici");
+    await expect(medico.getByRole("link", { name: /Chi sono i medici: Sara, Elena e Riccardo/ })).toHaveAttribute("href", "/secondo-parere#i-medici");
     // Le fotografie del riquadro sono di pazienti, dichiarate: nessuna fotografia di medici.
     for (const f of await medico.locator("figure:has(img)").all()) await expect(f).toContainText("Immagine illustrativa");
     const text = (await main.innerText()).toLowerCase();
@@ -137,7 +137,7 @@ test.describe("home chiara e scura, con i medici accesi", () => {
     await page.locator("#medico").getByRole("link", { name: "Prenota il videoconsulto" }).click();
     await expect(page).toHaveURL(/\/richiedi\/videoconsulto$/);
     // 5. Chi sono i medici: la pagina dei medici con le tre schede vere
-    await page.goto("/medici#i-medici");
+    await page.goto("/secondo-parere#i-medici");
     const schede = page.locator("#i-medici > li");
     await expect(schede).toHaveCount(3);
     for (const [i, nome] of ["Sara", "Elena", "Riccardo"].entries()) {

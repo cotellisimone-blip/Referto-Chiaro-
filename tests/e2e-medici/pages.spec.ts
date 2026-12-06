@@ -8,7 +8,7 @@ provePagine(PAGINE_CON_MEDICI);
 test.describe("Cura Privata: mappa, stati e prezzi", () => {
   test("listino di riferimento: gli stessi prezzi ovunque, con la nota, da un'unica fonte", async ({ page }) => {
     // Listino 12/11/2026: videoconsulto 69 €, secondo parere 149 € fisso, domicilio 149 €.
-    for (const [path, expected] of [["/", ["2,90", "7,90", "149", "69"]], ["/prezzi", ["2,90", "7,90", "149", "69"]], ["/lettura-referti", ["2,90", "7,90"]], ["/servizi/secondo-parere", ["149"]], ["/servizi/parla-con-un-medico", ["69"]], ["/servizi/visita-a-domicilio", ["149"]]] as const) {
+    for (const [path, expected] of [["/", ["2,90", "7,90", "149", "69"]], ["/prezzi", ["2,90", "7,90", "149", "69"]], ["/lettura-referti", ["2,90", "7,90"]], ["/secondo-parere", ["149"]], ["/servizi/parla-con-un-medico", ["69"]], ["/servizi/visita-a-domicilio", ["149"]]] as const) {
       await page.goto(path);
       const txt = (await page.locator("main").innerText()).replace(/\s/g, " ");
       for (const n of expected) expect(txt, path).toContain(`${n} €`);
@@ -39,7 +39,7 @@ test.describe("Cura Privata: mappa, stati e prezzi", () => {
     // Su telefono stanno nelle colonne del piè di pagina che si aprono al tocco: si controlla il collegamento, non la voce in vista.
     // 22/11/2026: nel piè di pagina il medico è il passo 4 del percorso (/medici); il secondo parere è nel riquadro del medico,
     // «Richiedi» quando è acceso (qui), «Avvisami» verso la sua pagina quando è in arrivo.
-    await expect(page.locator('a[href="/medici"]').first()).toBeAttached();
+    await expect(page.locator('a[href="/secondo-parere"]').first()).toBeAttached();
     await expect(page.locator("#medico").getByRole("link", { name: "Richiedi il secondo parere" })).toHaveAttribute("href", "/richiedi/secondo-parere");
     // Above the fold: almeno una porta d'ingresso ai servizi è visibile senza scorrere. 12/11/2026: su telefono la
     // prima è la prestazione in evidenza (la visita a domicilio), poi «Ho un referto».
@@ -52,10 +52,10 @@ test.describe("Cura Privata: mappa, stati e prezzi", () => {
   test("nessun medico, recensione o metrica inventata nelle pagine dei servizi", async ({ page }) => {
     // 19/11/2026: i medici sono veri (Sara, Elena e Riccardo); finché Simone non li scrive, titolo, cognome e Ordine
     // restano «da completare», mai inventati. Nessun nome di medico dimostrativo nelle pagine pubbliche.
-    await page.goto("/medici");
+    await page.goto("/secondo-parere");
     for (const card of await page.locator("#i-medici > li").all()) await expect(card).toContainText("da completare");
     await expect(page.locator("main")).not.toContainText(/\b(?:Bianchi|Ferri|Conti)\b|persona inventata/);
-    for (const path of ["/prezzi", "/servizi/secondo-parere", "/servizi/parla-con-un-medico", "/lettura-referti"]) {
+    for (const path of ["/prezzi", "/secondo-parere", "/servizi/parla-con-un-medico", "/lettura-referti"]) {
       await page.goto(path);
       const txt = (await page.locator("main").innerText()).toLowerCase();
       for (const bad of ["dott. ", "dr. ", "iscrizione albo: ", "recensioni", "stelle", "pazienti soddisfatti", "professionisti qualificati", "medici qualificati"]) expect(txt, `${path}: ${bad}`).not.toContain(bad);

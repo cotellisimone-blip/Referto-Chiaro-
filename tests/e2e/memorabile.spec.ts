@@ -83,7 +83,7 @@ test.describe("il servizio e i percorsi pubblici", () => {
     test.skip(!isMobile, "solo mobile");
     for (const width of [320, 375, 390, 430]) {
       await page.setViewportSize({ width, height: 800 });
-      for (const path of ["/", "/prezzi", "/lettura-referti", "/medici", "/inizia", "/strumenti/preparati-alla-visita"]) {
+      for (const path of ["/", "/prezzi", "/lettura-referti", "/secondo-parere", "/inizia", "/strumenti/preparati-alla-visita"]) {
         await page.goto(path);
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         expect(overflow, `${path} @${width}`).toBeLessThanOrEqual(0);
@@ -218,7 +218,7 @@ test.describe("sezioni e integratori", () => {
     await page.goto("/online");
     await expect(page).toHaveURL(/\/prevenzione$/);
     await page.goto("/a-domicilio");
-    await expect(page).toHaveURL(/\/medici$/);
+    await expect(page).toHaveURL(/\/secondo-parere$/);
     await expect(page.locator("main")).toContainText("In arrivo");
     await expect(page.locator("main .ds-doc")).toHaveCount(0);
     await expect(page.locator("main")).not.toContainText("149");
@@ -268,7 +268,7 @@ test.describe("percorsi A e D", () => {
     // Le pagine dei servizi con un medico, anche dentro l'area, portano alla sezione Medici, «In arrivo».
     for (const path of ["/area-personale/secondo-parere", "/area-personale/appuntamenti"]) {
       await page.goto(path);
-      await expect(page).toHaveURL(/\/medici$/);
+      await expect(page).toHaveURL(/\/secondo-parere$/);
     }
     await ctx.close();
   });

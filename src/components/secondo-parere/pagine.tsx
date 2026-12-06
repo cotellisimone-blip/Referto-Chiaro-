@@ -195,7 +195,7 @@ export function ProfiloView({ p, prices, attivo }: { p: PublicPhysician; prices:
       />
       <section className="sp-sec" aria-label="Profilo">
         <div className="tm-wrap sp-prof">
-          <div>
+          <div className="sp-prof-main">
             {p.isExample ? <EsempioBadge /> : null}
             {p.bio ? <p className="tm-lead" style={{ maxWidth: "44rem" }}>{p.bio}</p> : null}
             <div className="sp-cv" data-testid="sp-cv">

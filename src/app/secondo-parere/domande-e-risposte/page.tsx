@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { DomandeView } from "@/components/secondo-parere/pagine";
 import { QaGrid } from "@/components/secondo-parere/parts";
 import { PageLd } from "@/components/site/page-ld";
@@ -21,6 +22,7 @@ type SP = Promise<Record<string, string | string[] | undefined>>;
 async function Elenco({ searchParams }: { searchParams: SP }) {
   const raw = (await searchParams).specialita;
   const s = specialita(typeof raw === "string" ? raw : null);
+  await connection();
   const list = secondoParereEnabled() ? await listPublishedQa(s?.slug ?? null) : [];
   return (
     <DomandeView current={s?.slug ?? null}>
@@ -33,7 +35,7 @@ export default function DomandePage({ searchParams }: { searchParams: SP }) {
   return (
     <>
       <PageLd path="/secondo-parere/domande-e-risposte" meta={metadata} name="Domande e risposte" trail={[{ name: "Un secondo parere", path: "/secondo-parere" }]} />
-      <Suspense fallback={<DomandeView current={null}>{null}</DomandeView>}>
+      <Suspense fallback={<div className="tm ds" aria-busy="true" style={{ minHeight: "60vh" }} />}>
         <Elenco searchParams={searchParams} />
       </Suspense>
     </>
