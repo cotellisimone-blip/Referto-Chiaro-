@@ -219,6 +219,38 @@
 .tm .sp-qa-full h2{font-family:var(--font-manrope),system-ui,sans-serif;font-size:1rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--sp-accent);margin-top:32px}
 .tm .sp-qa-full p{font-size:1.1875rem;line-height:1.65;margin-top:10px}
 
+/* Candidatura dello specialista */
+.tm .sp-cand-wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:32px 64px;align-items:start}
+.tm .sp-cand{display:grid;gap:22px;background:var(--t-card);border:1px solid var(--t-line);border-radius:26px;padding:30px;box-shadow:0 30px 60px -44px rgba(12,51,64,.5)}
+.tm .sp-cand fieldset{display:grid;gap:14px;border:0;padding:0;margin:0}
+.tm .sp-cand legend{font-size:0.875rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--sp-accent);margin-bottom:6px}
+.tm .sp-cand label{display:grid;gap:6px}
+.tm .sp-cand label>span{font-size:1rem;font-weight:700}
+.tm .sp-cand label>small{font-size:0.9375rem;color:var(--t-muted)}
+.tm .sp-cand .field-check{display:flex;gap:12px;align-items:flex-start}
+.tm .sp-cand .field-check span{font-weight:500;font-size:1rem;line-height:1.45}
+.tm .sp-cand input[type=range]{width:100%;min-height:44px;accent-color:var(--sp-accent)}
+.tm .sp-cand-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.tm .sp-cand-row-name{grid-template-columns:8rem minmax(0,1fr)}
+.tm .sp-cand-days{display:grid;gap:8px}
+.tm .sp-cand-days>span{font-size:1rem;font-weight:700}
+.tm .sp-cand-days div{display:flex;gap:8px;flex-wrap:wrap}
+.tm .sp-cand-days button{min-width:48px;min-height:48px;border-radius:14px;border:1.5px solid var(--t-line-2);font-weight:800;font-size:1.0625rem;background:transparent;color:var(--t-ink)}
+.tm .sp-cand-days button[aria-pressed=true]{background:var(--t-ink);border-color:var(--t-ink);color:var(--t-paper)}
+.tm .sp-cand .tm-btn{justify-self:start}
+.tm .sp-cand-done{background:var(--t-card);border:1px solid var(--t-line);border-radius:26px;padding:34px;display:grid;gap:10px}
+.tm .sp-cand-done>.tm-ic{font-size:2.25rem;color:var(--t-teal)}
+.tm .sp-cand-done h3{font-family:var(--font-fraunces),Georgia,serif;font-size:1.75rem;font-weight:500}
+
+/* Prova a quattro ruoli */
+.tm .sp-ruoli{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.tm .sp-ruoli li{position:relative;display:flex;flex-direction:column;gap:10px;background:var(--t-card);border:1px solid var(--t-line);border-radius:24px;padding:28px}
+.tm .sp-ruoli li>.tm-ic{font-size:1.75rem;color:var(--sp-accent)}
+.tm .sp-ruoli-n{position:absolute;top:22px;right:24px;font-family:var(--font-fraunces),Georgia,serif;font-style:italic;font-size:2.25rem;line-height:1;color:var(--t-line-2)}
+.tm .sp-ruoli b{font-size:1.3125rem;font-weight:800}
+.tm .sp-ruoli p{font-size:1.0625rem;line-height:1.5;color:var(--t-soft)}
+.tm .sp-ruoli .tm-btn{margin-top:auto;align-self:flex-start}
+
 @media (prefers-reduced-motion:reduce){.tm .sp-spec a,.tm .sp-faq summary .tm-ic{transition:none}.tm .sp-spec a:hover{transform:none}}
 
 @media (min-width:821px) and (max-width:1279px){
@@ -276,7 +308,14 @@
   .tm .sp-faq summary{font-size:1.25rem}
   .tm .sp-prof{grid-template-columns:minmax(0,1fr);gap:28px}
   .tm .sp-prof-card{position:static}
-  .tm .sp-faq-g,.tm .sp-two{grid-template-columns:minmax(0,1fr)}
+  .tm .sp-faq-g,.tm .sp-two,.tm .sp-cand-wrap{grid-template-columns:minmax(0,1fr)}
+  .tm .sp-cand{padding:20px;border-radius:22px}
+  .tm .sp-ruoli{grid-template-columns:minmax(0,1fr)}
+  .tm .sp-ruoli li{padding:22px}
+  .tm .sp-ruoli .tm-btn{align-self:stretch}
+  .tm .sp-cand-row{grid-template-columns:minmax(0,1fr)}
+  .tm .sp-cand-row-name{grid-template-columns:7rem minmax(0,1fr)}
+  .tm .sp-cand .tm-btn{justify-self:stretch}
   .tm .sp-hero-sm{padding:24px 0 40px}
   .tm .sp-hero-sm h1{font-size:2.375rem}
   .tm .sp-final-g .tm-btn{width:100%}
