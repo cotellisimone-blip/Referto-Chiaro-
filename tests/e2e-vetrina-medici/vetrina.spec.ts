@@ -26,12 +26,13 @@ for (const s of [
   });
 }
 
-// 6/12/2026: la pagina del secondo parere con gli specialisti, spenta: «Avvisami quando parte» e la lista d'attesa in fondo.
-test("/secondo-parere spento: l'azione principale porta alla lista d'attesa, non a una registrazione", async ({ page }) => {
+// 6/12/2026: la pagina del secondo parere con gli specialisti, in vetrina: «Avvisami quando parte» e la lista d'attesa in fondo.
+test("/secondo-parere in vetrina: l'azione principale porta alla lista d'attesa, non a una registrazione", async ({ page }) => {
   await page.goto("/secondo-parere");
   const hero = page.locator("#sp-titolo").locator("xpath=ancestor::section[1]");
   const cta = hero.getByRole("link", { name: /Avvisami quando parte/ });
   await expect(cta).toHaveAttribute("href", "#avvisami");
+  await expect(hero.getByRole("link", { name: /Provalo/ })).toHaveAttribute("href", "/secondo-parere/prova");
   await cta.click();
   const form = page.locator("#avvisami");
   await expect(form.getByLabel(/email/i).first()).toBeInViewport();

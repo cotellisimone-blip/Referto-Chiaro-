@@ -60,10 +60,10 @@ test.describe("amministrazione e protezioni", () => {
     await expect(page.getByRole("heading", { name: "Panoramica" })).toBeVisible({ timeout: 15_000 });
     const axe = await new AxeBuilder({ page }).withTags(AXE).analyze();
     expect(axe.violations.map((v) => v.id)).toEqual([]);
-    await page.locator("main").getByRole("link", { name: "Medici", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Medici", level: 1 })).toBeVisible({ timeout: 15_000 });
-    // Senza medici dimostrativi l'elenco è vuoto e lo dice; se ce ne sono, c'è la tabella.
-    await expect(page.getByRole("table", { name: "Medici" }).or(page.getByText("Nessun elemento, per ora.")).first()).toBeVisible({ timeout: 15_000 });
+    // 6/12/2026: la pagina dei medici è diventata «Specialisti», a gruppi (candidature, attivi, sospesi).
+    await page.locator("main").getByRole("link", { name: "Specialisti", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Specialisti", level: 1 })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("region", { name: "Candidature da verificare" })).toBeVisible({ timeout: 15_000 });
     await page.getByRole("link", { name: "Registro" }).click();
     await expect(page.getByRole("table", { name: "Registro" })).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText("overview-viewed").first()).toBeVisible();

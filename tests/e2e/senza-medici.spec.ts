@@ -32,13 +32,14 @@ test("nessuna pagina pubblica porta ai servizi con un medico, ne mostra i prezzi
 test("gli indirizzi dei servizi con un medico portano alla sezione Medici, «In arrivo»: niente prezzi, solo la lista d'attesa", async ({ request, page }) => {
   for (const p of [...DOCTOR_PATHS, "/richiedi/domicilio", "/medico/casi", "/prova/paziente"]) {
     const res = await request.get(p, { maxRedirects: 0 });
-    expect(res.status(), p).toBe(307);
+    // /servizi/secondo-parere è un trasloco definitivo (308), gli altri un rimando temporaneo finché i medici sono spenti.
+    expect([307, 308], p).toContain(res.status());
     expect(res.headers()["location"], p).toBe("/secondo-parere");
   }
   await page.goto("/secondo-parere");
   // 17/11/2026 (punto 1): la vecchia pagina «Presto anche con un medico» è confluita nella sezione Medici.
   await expect(page).toHaveURL(/\/secondo-parere$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Un medico,\s*quando serve\./);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Un altro specialista,\s*che ti risponde per iscritto\./);
   const main = page.locator("main");
   // 3/12/2026 (Simone): niente medico in video; si annuncia solo il secondo parere scritto.
   for (const name of ["Secondo parere", "Non è ancora attivo"]) await expect(main).toContainText(name);
@@ -52,7 +53,6 @@ test("gli indirizzi dei servizi con un medico portano alla sezione Medici, «In 
   await main.getByLabel("Indirizzo email").fill(`medico-${Date.now()}@esempio.test`);
   await main.getByRole("button", { name: /Iscrivimi alla lista d'attesa/ }).click();
   await expect(main.getByRole("alert").filter({ hasText: "informativa privacy" })).toBeVisible();
-  await main.getByLabel(/CAP/).fill("25122");
   await main.getByRole("checkbox").check();
   await main.getByRole("button", { name: /Iscrivimi alla lista d'attesa/ }).click();
   const fatto = main.getByTestId("waitlist-done");

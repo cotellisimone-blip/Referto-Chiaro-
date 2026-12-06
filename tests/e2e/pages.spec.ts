@@ -122,7 +122,7 @@ test.describe("Cura Privata: mappa, stati e prezzi", () => {
       // 22/11/2026: entra «Malattie»; «Guide» resta nella testata dai 1536 px (sotto: menu, fondo pagina, ricerca, Malattie).
       // 22/11/2026: la testata mostra i cinque passi del percorso, numerati; le pagine da consultare stanno nel menu e nel fondo.
       const voci = menu.map((t) => t.replace(/\s+/g, " "));
-      for (const n of ["Passo 1: Inizia", "Passo 2: Esami", "Passo 3: Referti", "Passo 4: Medico", "Passo 5: Cura di te"]) expect(voci.some((v) => v.includes(n)), n).toBe(true);
+      for (const n of ["Passo 1: Inizia", "Passo 2: Esami", "Passo 3: Referti", "Passo 4: Parere", "Passo 5: Cura di te"]) expect(voci.some((v) => v.includes(n)), n).toBe(true);
       expect(menu, "Carica un referto").toContain("Carica un referto");
       for (const n of ["Videoconsulto", "Secondo parere"]) expect(menu, n).not.toContain(n);
     }

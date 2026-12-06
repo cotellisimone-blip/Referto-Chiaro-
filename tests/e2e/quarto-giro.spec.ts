@@ -57,7 +57,7 @@ test("punto 7 · da telefono «Genera la spiegazione» è in vista appena si arr
 test("punto 8 · il modulo della lista d'attesa dice quello che chiede", async ({ page }) => {
   await gotoReady(page, "/");
   const modulo = page.getByRole("form", { name: "Lista d'attesa" }).first();
-  await expect(modulo).toContainText("Email e CAP, nessun impegno");
+  await expect(modulo).toContainText("Solo l'email, nessun impegno");
   await expect(page.getByText(/Solo la tua email: nessuna email/)).toHaveCount(0);
 });
 

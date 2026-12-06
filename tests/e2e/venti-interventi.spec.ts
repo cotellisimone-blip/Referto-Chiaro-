@@ -52,7 +52,7 @@ test("punto 7 · barra dei cinque passi: nessuna voce tagliata o spezzata, da 32
       const voci = await page.locator(".ds-path b:visible").evaluateAll((els) =>
         els.map((e) => ({ t: e.textContent ?? "", righe: Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)), taglio: e.scrollWidth - e.clientWidth })),
       );
-      expect(voci.map((v) => v.t), `${path} @${width}`).toEqual(["Inizia", "Esami", "Referti", "Medico", "Cura di te"]);
+      expect(voci.map((v) => v.t), `${path} @${width}`).toEqual(["Inizia", "Esami", "Referti", "Parere", "Cura di te"]);
       for (const v of voci) {
         expect(v.righe, `${path} @${width}: «${v.t}» su ${v.righe} righe`).toBeLessThanOrEqual(v.t.includes(" ") ? 2 : 1);
         expect(v.taglio, `${path} @${width}: «${v.t}» tagliata`).toBeLessThanOrEqual(0);

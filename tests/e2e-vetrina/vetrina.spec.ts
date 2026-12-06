@@ -69,16 +69,15 @@ test("senza medici: nessuna pagina li propone, i loro indirizzi portano alla lis
   }
   for (const path of DOCTOR_PATHS) {
     const r = await request.get(path, { maxRedirects: 0 });
-    expect(r.status(), path).toBe(307);
+    expect([307, 308], path).toContain(r.status());
     expect(r.headers().location, path).toBe("/secondo-parere");
   }
   await page.goto("/servizi/visita-a-domicilio");
   await expect(page).toHaveURL(/\/secondo-parere$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Un medico,\s*quando serve\./);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Un altro specialista,\s*che ti risponde per iscritto\./);
   await expect(page.locator("main")).not.toContainText("€");
   const form = page.locator("main");
   await form.getByLabel(/email/i).first().fill(`presto-${Date.now()}-${Math.random().toString(36).slice(2, 6)}@esempio.test`);
-  await form.getByLabel(/CAP/).fill("25122");
   await form.getByRole("checkbox").first().check();
   await form.getByRole("button", { name: /Iscrivimi alla lista d'attesa/ }).click();
   await expect(form.getByText("Interesse registrato.")).toBeVisible();

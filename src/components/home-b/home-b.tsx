@@ -453,7 +453,7 @@ export function HomeB() {
             </div>
             {attivo ? (
               <p className="hb-doc-chi">
-                <Link href={video ? "/secondo-parere" : "/secondo-parere/specialisti"}>{video ? "Chi sono i medici" : "Gli specialisti, con nome, curriculum e prezzo"}</Link>
+                <Link href={video ? "/secondo-parere#specialisti" : "/secondo-parere/specialisti"}>{video ? "Chi sono i medici" : "Gli specialisti, con nome, curriculum e prezzo"}</Link>
               </p>
             ) : (
               <div className="hb-doc-wait" id="avvisami">

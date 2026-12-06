@@ -477,3 +477,7 @@
   .tm .sp-price{gap:12px}
   .tm .sp-price span{font-size:0.875rem}
 }
+
+/* Vetrina: il collegamento alla prova sotto l'azione principale. */
+.tm .sp-try{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:4px}
+.tm .sp-tag-soon{font-weight:700}

@@ -38,13 +38,11 @@ async function pickFirstSlot(page: Page) {
 
 test("listino e accessi dalla home: sezione Medici, prezzi coerenti su schede, pagine e riepilogo", async ({ page }) => {
   await fresh(page, "/");
-  // 19/11/2026, home «chiara e scura»: il riquadro del medico, con i due prezzi e chi sono i medici.
+  // 19/11/2026, home «chiara e scura»: il riquadro del medico. 6/12/2026: il secondo parere «da 99 €», con la sua pagina.
   const medico = page.locator("#medico");
-  await expect(medico).toContainText(eur(149));
+  await expect(medico).toContainText(eur(99));
   await expect(medico).toContainText(eur(69));
-  await medico.getByRole("link", { name: /Chi sono i medici/ }).click();
-  await expect(page).toHaveURL(/\/medici#i-medici$/);
-  await expect(page.locator(".ds-ph")).toContainText(eur(149));
+  await expect(medico.getByRole("link", { name: "Scopri il secondo parere" })).toHaveAttribute("href", "/secondo-parere");
   await gotoReady(page, "/servizi/visita-a-domicilio");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Il medico a casa tua");
   await gotoReady(page, "/servizi");
@@ -55,10 +53,8 @@ test("listino e accessi dalla home: sezione Medici, prezzi coerenti su schede, p
   await expect(cards.nth(1)).toContainText("Videoconsulto con medico generalista");
   await expect(cards.nth(1)).toContainText(eur(69));
   await expect(cards.nth(2)).toContainText("Secondo parere specialistico");
-  await expect(cards.nth(2)).toContainText(eur(149));
-  // Ognuna raggiungibile direttamente dalla pagina servizi.
-  await cards.nth(2).getByRole("link", { name: /Richiedi il secondo parere/ }).click();
-  await expect(page).toHaveURL(/\/richiedi\/secondo-parere$/);
+  await expect(cards.nth(2)).toContainText(eur(99));
+  await expect(cards.nth(2).locator('a[href^="/secondo-parere"]').first()).toBeAttached();
   for (const path of ["/servizi/parla-con-un-medico", "/prezzi"]) {
     await gotoReady(page, path);
     const txt = (await page.locator("main").innerText()).replace(/\s/g, " ");
@@ -178,58 +174,7 @@ test("videoconsulto: 69 €, sala d'attesa, problema di connessione, riconnessio
   await expect(page.locator("main")).toContainText("Documento dimostrativo");
 });
 
-test("secondo parere: integrazione documenti sulla stessa richiesta, accettazione e risposta scritta, senza video; il rifiuto chiude senza addebito", async ({ page }) => {
-  await fresh(page, "/prova/paziente/secondo-parere");
-  await page.getByLabel(/Il tuo quesito/).fill("Mi è stata proposta una procedura: è indicata nel mio caso?");
-  await page.getByLabel(/Ecocardiogramma/).check();
-  await page.getByRole("button", { name: "Rivedi la richiesta" }).click();
-  await expect(page.locator("main")).toContainText(eur(149));
-  await page.getByRole("button", { name: "Invia la richiesta" }).click();
-  const id = await patientRequestId(page);
-
-  await asDoctor(page, id, /Conti/);
-  await expect(page.locator("main")).toContainText("Ecocardiogramma");
-  await page.getByRole("button", { name: "Chiedi documenti" }).click();
-  await page.getByLabel("Quali documenti ti servono").fill("Mi serve anche l'Holter.");
-  await page.getByRole("button", { name: "Chiedi i documenti" }).click();
-
-  await gotoReady(page, `/prova/paziente/richieste/${id}`);
-  await expect(page.locator("main")).toContainText("Mi serve anche l'Holter.");
-  await page.getByLabel(/Holter ECG/).check();
-  await page.getByRole("button", { name: "Invia i documenti" }).click();
-  await expect(page.locator(`[data-richiesta="${id}"]`)).toHaveAttribute("data-stato", "ricevuta");
-
-  await gotoReady(page, `/prova/medico/richieste/${id}`);
-  await expect(page.locator("main")).toContainText("Holter ECG");
-  // 3/12/2026 (Simone): il parere è solo scritto, nessun orario da scegliere.
-  await page.getByRole("button", { name: "Accetta il caso" }).click();
-
-  await gotoReady(page, `/prova/paziente/richieste/${id}`);
-  const offer = page.getByRole("region", { name: "Lo specialista ha accettato il caso" });
-  await expect(offer).toContainText("Cardiologia");
-  await expect(offer).toContainText(eur(149));
-  await expect(offer).toContainText("giorni lavorativi");
-  await page.getByRole("button", { name: /Conferma e paga/ }).click();
-  await gotoReady(page, `/prova/medico/richieste/${id}`);
-  await expect(page.getByRole("button", { name: "Avvia il videoconsulto" })).toHaveCount(0);
-  await page.getByRole("button", { name: "Consegna la risposta scritta" }).click();
-  await gotoReady(page, `/prova/paziente/richieste/${id}`);
-  await expect(page.getByRole("article", { name: "Risposta scritta dello specialista" })).toContainText("DOCUMENTO DIMOSTRATIVO");
-
-  // Un altro caso, non accettato: si chiude senza addebito.
-  await gotoReady(page, "/prova/paziente/secondo-parere");
-  await page.getByLabel(/Il tuo quesito/).fill("Secondo quesito di prova, non adatto a distanza.");
-  await page.getByRole("button", { name: "Rivedi la richiesta" }).click();
-  await page.getByRole("button", { name: "Invia la richiesta" }).click();
-  const id2 = await patientRequestId(page);
-  await gotoReady(page, `/prova/medico/richieste/${id2}`);
-  await page.getByRole("button", { name: "Non adatto a distanza" }).click();
-  await page.getByLabel("Esito per il paziente").fill("Serve una visita in presenza.");
-  await page.getByRole("button", { name: "Chiudi senza addebito" }).click();
-  await gotoReady(page, `/prova/paziente/richieste/${id2}`);
-  await expect(page.locator(`[data-richiesta="${id2}"]`)).toHaveAttribute("data-stato", "non_accettata");
-  await expect(page.locator("main")).toContainText("Nessun addebito");
-});
+// 6/12/2026: il secondo parere non passa più dalla prova a fasce: il giro completo è in tests/e2e-lancio/secondo-parere.spec.ts.
 
 test("conflitti: fascia occupata nel frattempo, pagamento fallito e doppia conferma senza doppia prenotazione; accesso negato all'altro medico", async ({ page }) => {
   await fresh(page, "/prova/paziente/videoconsulto");

@@ -4,6 +4,7 @@ import { ArrowRight, BadgeCheck, Clock, FlaskConical, Lock, Route } from "lucide
 import { PercorsoSezioni } from "@/components/sezioni/parts";
 import { WaitlistForm } from "@/components/site/waitlist-form";
 import { daLabel, GIORNI_MAX } from "@/domain/secondo-parere/prezzi";
+import { isVetrina, VETRINA_TRY } from "@/domain/offerta";
 import { mediciEnabled } from "@/lib/medici";
 import { BandaMedici, FaqParere, Fiducia, FoglioParere, LetteraParere, Passi, PrezzoDueVoci, RegolaNonPer, RICHIEDI_HREF, PARERE_BASE, SpecialitaGrid } from "./parts";
 import "./sp.css";
@@ -31,6 +32,9 @@ export function SecondoParereView({
   domande: ReactNode;
   confronto?: string | null;
 }) {
+  // In vetrina (SITE_PROFILE=vetrina) il servizio si mostra e si prova nella demo, ma non si richiede: lista d'attesa.
+  const vetrina = isVetrina();
+  const richiedi = attivo && !vetrina;
   return (
     <div className="tm ds sp-page">
       <section className="sp-hero" aria-labelledby="sp-titolo">
@@ -40,7 +44,7 @@ export function SecondoParereView({
         <div className="tm-wrap sp-hero-g">
           <div>
             <p className="sp-tag">
-              <b>4</b> Un secondo parere
+              <b>4</b> Un secondo parere{attivo ? null : <span className="sp-tag-soon"> · In arrivo</span>}
             </p>
             <h1 id="sp-titolo">
               Un altro specialista, <em>che ti risponde per iscritto.</em>
@@ -48,7 +52,7 @@ export function SecondoParereView({
             <p className="tm-lead">
               {attivo
                 ? "Una diagnosi che non ti convince, un intervento proposto, una cura su cui hai un dubbio. Carichi i referti, racconti che cosa ti hanno detto e fai le tue domande. Uno specialista verificato legge tutto e ti risponde con un parere firmato."
-                : "Una diagnosi che non ti convince, un intervento proposto, una cura su cui hai un dubbio. Potrai caricare i referti, raccontare che cosa ti hanno detto e fare le tue domande: uno specialista verificato ti risponderà con un parere firmato. Lo stiamo preparando."}
+                : "Non è ancora attivo: lo stiamo preparando con i primi specialisti. Una diagnosi che non ti convince, un intervento proposto, una cura su cui hai un dubbio? Potrai caricare i referti, raccontare che cosa ti hanno detto e fare le tue domande: uno specialista verificato ti risponderà con un parere firmato."}
             </p>
             <div className="sp-buy">
               {attivo && prices ? (
@@ -60,7 +64,7 @@ export function SecondoParereView({
                   <span>tutto compreso: onorario dello specialista e servizio</span>
                 </p>
               ) : null}
-              {attivo ? (
+              {richiedi ? (
                 <Link href={RICHIEDI_HREF} className="tm-btn tm-btn-mint" data-track="cta-parere">
                   Chiedi il tuo secondo parere <ArrowRight aria-hidden className="tm-ic" />
                 </Link>
@@ -69,6 +73,11 @@ export function SecondoParereView({
                   Avvisami quando parte <ArrowRight aria-hidden className="tm-ic" />
                 </a>
               )}
+              {attivo && vetrina ? (
+                <Link href={VETRINA_TRY["secondo-parere"].href} className="sp-try" data-track="cta-prova-parere">
+                  {VETRINA_TRY["secondo-parere"].label}
+                </Link>
+              ) : null}
             </div>
             <ul className="sp-promise">
               <li>
@@ -240,7 +249,7 @@ export function SecondoParereView({
         </div>
       </section>
 
-      {attivo ? (
+      {richiedi ? (
         <section className="sp-sec sp-final" aria-labelledby="sp-via">
           <div className="tm-wrap sp-final-g">
             <Route aria-hidden className="tm-ic" />

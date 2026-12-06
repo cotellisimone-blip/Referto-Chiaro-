@@ -24,7 +24,7 @@ const SLUGS: Record<string, Set<string>> = {
   "vicino-a-te": new Set(REGIONI.map((r) => r.slug)),
   diari: new Set(DIARI.map((d) => d.slug)),
   // 6/12/2026: le specialità del secondo parere e le sue pagine fisse.
-  "secondo-parere": new Set([...SPECIALITA_SLUGS, "specialisti", "domande-e-risposte", "richiedi", "prova"]),
+  "secondo-parere": new Set([...SPECIALITA_SLUGS, "specialisti", "domande-e-risposte", "richiedi", "prova", "opengraph-image"]),
   "prenditi-cura-di-te/sonno": new Set([...SONNO_PAGINE.map((p) => p.slug), ...AUTOVALUTAZIONI.map((a) => a.slug)]),
 };
 

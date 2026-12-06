@@ -76,7 +76,10 @@ test.describe("il servizio e i percorsi pubblici", () => {
     const next = page.getByRole("complementary", { name: "Se ti serve un passo in più" });
     await expect(next).toContainText("Hai fatto questo esame? Prepara le domande per il tuo medico.");
     await expect(next.getByRole("link", { name: /Domande per il medico/ })).toHaveAttribute("href", "/strumenti/domande-per-il-medico?esami=risonanza-magnetica");
-    await expect(page.getByText(/secondo parere/i)).toHaveCount(0);
+    // 6/12/2026: il passo 4 del percorso si chiama «Un secondo parere»; la guida però non lo propone.
+    await expect(page.locator("main").getByText(/secondo parere/i)).toHaveCount(1);
+    await expect(page.getByRole("navigation", { name: "Il percorso in cinque passi" }).getByText(/secondo parere/i)).toHaveCount(1);
+    await expect(next).not.toContainText(/secondo parere/i);
   });
 
   test("mobile: nessuno scorrimento orizzontale sulle pagine nuove (320–430 px)", async ({ page, isMobile }) => {
