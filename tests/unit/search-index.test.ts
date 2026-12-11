@@ -10,7 +10,8 @@ describe("ricerca del sito", () => {
     expect(index.some((i) => i.href === "/strumenti/domande-per-il-medico")).toBe(true);
     for (const i of index) expect(i.context.length).toBeLessThanOrEqual(120);
     // 5/12/2026: +26 pagine «valore alto/basso» (circa 5 KB).
-    expect(JSON.stringify(index).length).toBeLessThan(90_000);
+    // 11/12/2026: +25 pagine del percorso alimentazione (circa 3 KB).
+    expect(JSON.stringify(index).length).toBeLessThan(96_000);
   });
 
   it("una sigla trova prima la guida esatta", () => {

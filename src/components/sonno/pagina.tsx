@@ -92,7 +92,7 @@ export function FineSonno() {
   );
 }
 
-function BloccoView({ b }: { b: Blocco }) {
+export function BloccoView({ b }: { b: Blocco }) {
   if ("p" in b) return <p className="ml-p">{b.p}</p>;
   if ("punti" in b)
     return b.stile === "numeri" ? (

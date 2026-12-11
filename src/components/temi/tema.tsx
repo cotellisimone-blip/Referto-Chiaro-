@@ -41,6 +41,7 @@ export function TemaPage({
   bozzaTesto = "Bozza: questi testi li rivede un medico prima della pubblicazione. Sono informazioni generali, non indicazioni per il tuo caso.",
   stato,
   sezioni,
+  prima,
   dopo,
   azioni,
 }: {
@@ -56,6 +57,8 @@ export function TemaPage({
   /** «In arrivo», «In preparazione»: una sola parola di stato accanto al sopratitolo. */
   stato?: string;
   sezioni: TemaSezione[];
+  /** Blocchi propri della pagina, subito dopo il titolo (11/12/2026: il percorso alimentazione). */
+  prima?: ReactNode;
   dopo?: ReactNode;
   azioni: { href: string; label: string; primary?: boolean }[];
 }) {
@@ -93,6 +96,8 @@ export function TemaPage({
           </div>
         </div>
       </section>
+
+      {prima}
 
       {sezioni.map((s) => (
         <section key={s.id} id={s.id} className="ht-sec" aria-labelledby={`${s.id}-titolo`}>

@@ -5,6 +5,7 @@ import { AREAS } from "@/content/punto-di-partenza";
 import { INTEGRATORI } from "@/content/integratori";
 import { MALATTIE, malattiaHref } from "@/content/malattie";
 import { AUTOVALUTAZIONI, SONNO_PAGINE } from "@/content/sonno";
+import { ALIM_PAGINE, alimHref } from "@/content/alimentazione";
 import { GLOSSARY_UPDATED, PAGES_UPDATED, absoluteUrl, glossaryIndexable, guideIndexable, indexingEnabled, integratoreIndexable, malattiaIndexable, valoreIndexable } from "@/lib/seo";
 import { VALORI, valoreHref } from "@/content/valori";
 import { REGIONI } from "@/content/regioni";
@@ -41,6 +42,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // 22/11/2026: le pagine per malattia solo quando un medico le ha rivedute.
     ...MALATTIE.filter((m) => malattiaIndexable(m)).map((m) => ({ url: absoluteUrl(malattiaHref(m.slug)), lastModified: new Date(m.aggiornato), changeFrequency: "monthly" as const, priority: 0.7 })),
     // 22/11/2026: la sezione sonno, con la stessa regola.
+    ...ALIM_PAGINE.filter((p) => malattiaIndexable(p)).map((p) => ({ url: absoluteUrl(alimHref(p.slug)), lastModified: new Date(p.aggiornato), changeFrequency: "monthly" as const, priority: 0.6 })),
     ...[...SONNO_PAGINE, ...AUTOVALUTAZIONI].filter((p) => malattiaIndexable(p)).map((p) => ({ url: absoluteUrl(`/prenditi-cura-di-te/sonno/${p.slug}`), lastModified: new Date(p.aggiornato), changeFrequency: "monthly" as const, priority: 0.6 })),
     // 5/12/2026: le pagine per valore, solo dopo la revisione medica.
     ...VALORI.filter((v) => valoreIndexable(v)).map((v) => ({ url: absoluteUrl(valoreHref(v.slug)), lastModified: new Date(v.aggiornato), changeFrequency: "monthly" as const, priority: 0.7 })),

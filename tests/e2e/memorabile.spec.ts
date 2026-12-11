@@ -182,7 +182,7 @@ test.describe("home chiara e scura", () => {
     for (const [path, h1] of [
       ["/prevenzione/esami-di-base", /L’elenco degli\s*esami di base\./],
       ["/prevenzione/intestino-e-microbiota", /Equilibrio intestinale:\s*fibre, fermentati, probiotici\./],
-      ["/prevenzione/alimentazione", /Mangiare bene,\s*senza mode\./],
+      ["/prevenzione/alimentazione", /Imparare a mangiare,\s*una settimana alla volta\./],
       ["/prevenzione/screening", /Gli screening gratuiti,\s*per chi e quando\./],
       ["/vicino-a-te", /Il servizio pubblico,\s*vicino a te\./],
     ] as const) {

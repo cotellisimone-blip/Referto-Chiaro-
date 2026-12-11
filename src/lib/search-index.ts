@@ -5,6 +5,7 @@ import { INTEGRATORI, INTEGRATORI_GROUPS } from "@/content/integratori";
 import { MALATTIE, malattiaHref } from "@/content/malattie";
 import { VALORI, valoreHref } from "@/content/valori";
 import { AUTOVALUTAZIONI, SONNO_PAGINE } from "@/content/sonno";
+import { ALIM_PAGINE, alimHref } from "@/content/alimentazione";
 import { MAIN_NAV, FOOTER_NAV, LEGAL_NAV, EXTRA_PAGES } from "@/components/site/nav";
 import { puntoDiPartenzaEnabled } from "@/lib/feature-flags";
 import { DOMICILIO_PATHS, VIDEO_PATHS, domicilioEnabled, isDoctorPath, mediciEnabled, videoconsultoEnabled } from "@/lib/medici";
@@ -130,6 +131,7 @@ export function buildSearchIndex(): SearchItem[] {
   }));
   // 22/11/2026: la sezione sonno, pagina per pagina, con le frasi di chi dorme male.
   const sonno: SearchItem[] = [
+    ...ALIM_PAGINE.map((p) => ({ kind: "malattia" as const, title: p.tipo === "dieta" ? `Dieta: ${p.porta}` : p.porta, href: alimHref(p.slug), context: `${p.tipo === "tappa" ? `Alimentazione · Tappa ${p.numero}` : "Alimentazione · Diete"} · ${shorten(p.riga, 80)}`, aliases: p.ricerche })),
     ...SONNO_PAGINE.map((p) => ({ kind: "malattia" as const, title: p.porta, href: `/prenditi-cura-di-te/sonno/${p.slug}`, context: `Sonno · ${shorten(p.riga, 90)}`, aliases: p.ricerche })),
     ...AUTOVALUTAZIONI.map((a) => ({
       kind: "malattia" as const,
