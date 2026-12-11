@@ -5,6 +5,7 @@ import { AREAS } from "@/content/punto-di-partenza";
 import { INTEGRATORI } from "@/content/integratori";
 import { MALATTIE, malattiaHref } from "@/content/malattie";
 import { AUTOVALUTAZIONI, SONNO_PAGINE } from "@/content/sonno";
+import { AUTOVALUTAZIONI_STRESS, STRESS_PAGINE, stressHref } from "@/content/stress";
 import { ALIM_PAGINE, alimHref } from "@/content/alimentazione";
 import { GLOSSARY_UPDATED, PAGES_UPDATED, absoluteUrl, glossaryIndexable, guideIndexable, indexingEnabled, integratoreIndexable, malattiaIndexable, valoreIndexable } from "@/lib/seo";
 import { VALORI, valoreHref } from "@/content/valori";
@@ -20,7 +21,7 @@ const pdpReviewed = () => AREAS.every((a) => a.reviewStatus === "revisionato");
  * 17/11/2026 (20 interventi, punti 1 e 13): le tre sezioni per prime; fuori le pagine confluite (/referti, /servizi
  * senza medici, /servizi/prevenzione, /con-un-medico); dentro Strumenti e l'elenco degli integratori.
  */
-const PUBLIC = ["/", "/prenditi-cura-di-te", "/prevenzione", "/prevenzione/esami-di-base", "/prevenzione/intestino-e-microbiota", "/prevenzione/alimentazione", "/prevenzione/screening", "/vicino-a-te", "/market", "/regala", "/lettura-referti", "/secondo-parere", "/secondo-parere/specialisti", "/secondo-parere/domande-e-risposte", "/prezzi", "/guide", "/integratori", "/glossario", "/strumenti", "/strumenti/preparati-alla-visita", "/strumenti/domande-per-il-medico", "/malattie", "/valori", "/come-scriviamo", "/recensioni", "/diari", "/diari/pressione", "/diari/glicemia", "/diari/cefalea", "/diari/sonno", "/diari/peso", "/diari/respiro", "/diari/intestino", "/prenditi-cura-di-te/movimento", "/prenditi-cura-di-te/stress", "/la-mia-scheda", "/punto-di-partenza", "/referti/esempio", "/famiglia", "/come-funziona", "/domande-frequenti", "/inizia", "/chi-siamo", "/cura-privata-o-un-ai-gratuita", "/famiglia/segui-un-genitore", "/contatti", "/sicurezza-e-privacy", "/accessibilita", "/stato-del-progetto", "/per-le-strutture", "/servizi", "/servizi/visita-a-domicilio", "/servizi/parla-con-un-medico", "/per-i-medici", "/prevenzione/calendario", "/prevenzione/prenota-esami", "/referto-nella-tua-lingua", "/per-le-aziende", "/farmacie-amiche", "/per-i-partner"];
+const PUBLIC = ["/", "/prenditi-cura-di-te", "/prevenzione", "/prevenzione/esami-di-base", "/prevenzione/intestino-e-microbiota", "/prevenzione/alimentazione", "/prevenzione/screening", "/vicino-a-te", "/market", "/regala", "/lettura-referti", "/secondo-parere", "/secondo-parere/specialisti", "/secondo-parere/domande-e-risposte", "/prezzi", "/guide", "/integratori", "/glossario", "/strumenti", "/strumenti/preparati-alla-visita", "/strumenti/domande-per-il-medico", "/malattie", "/valori", "/come-scriviamo", "/recensioni", "/diari", "/diari/pressione", "/diari/glicemia", "/diari/cefalea", "/diari/sonno", "/diari/peso", "/diari/respiro", "/diari/intestino", "/diari/stress", "/prenditi-cura-di-te/movimento", "/prenditi-cura-di-te/stress", "/la-mia-scheda", "/punto-di-partenza", "/referti/esempio", "/famiglia", "/come-funziona", "/domande-frequenti", "/inizia", "/chi-siamo", "/cura-privata-o-un-ai-gratuita", "/famiglia/segui-un-genitore", "/contatti", "/sicurezza-e-privacy", "/accessibilita", "/stato-del-progetto", "/per-le-strutture", "/servizi", "/servizi/visita-a-domicilio", "/servizi/parla-con-un-medico", "/per-i-medici", "/prevenzione/calendario", "/prevenzione/prenota-esami", "/referto-nella-tua-lingua", "/per-le-aziende", "/farmacie-amiche", "/per-i-partner"];
 
 /**
  * Sitemap vuota finché l'indicizzazione è spenta: nessun URL viene proposto ai motori.
@@ -44,6 +45,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // 22/11/2026: la sezione sonno, con la stessa regola.
     ...ALIM_PAGINE.filter((p) => malattiaIndexable(p)).map((p) => ({ url: absoluteUrl(alimHref(p.slug)), lastModified: new Date(p.aggiornato), changeFrequency: "monthly" as const, priority: 0.6 })),
     ...[...SONNO_PAGINE, ...AUTOVALUTAZIONI].filter((p) => malattiaIndexable(p)).map((p) => ({ url: absoluteUrl(`/prenditi-cura-di-te/sonno/${p.slug}`), lastModified: new Date(p.aggiornato), changeFrequency: "monthly" as const, priority: 0.6 })),
+    // 11/12/2026: la sezione stress, con la stessa regola (fuori finché non è firmata).
+    ...[...STRESS_PAGINE, ...AUTOVALUTAZIONI_STRESS].filter((p) => malattiaIndexable(p)).map((p) => ({ url: absoluteUrl(stressHref(p.slug)), lastModified: new Date(p.aggiornato), changeFrequency: "monthly" as const, priority: 0.6 })),
     // 5/12/2026: le pagine per valore, solo dopo la revisione medica.
     ...VALORI.filter((v) => valoreIndexable(v)).map((v) => ({ url: absoluteUrl(valoreHref(v.slug)), lastModified: new Date(v.aggiornato), changeFrequency: "monthly" as const, priority: 0.7 })),
     // 5/12/2026 («60 miglioramenti»): una pagina per Regione e una «Come scegliere» per categoria del Market.

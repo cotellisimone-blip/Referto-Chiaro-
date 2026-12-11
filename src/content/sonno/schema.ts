@@ -55,7 +55,7 @@ export const BloccoSchema = z.union([
     .strict(),
   z.object({ riquadro: z.object({ tono: z.enum(["nota", "attenzione", "fonte"]), titolo: z.string().min(6).max(90), testo: z.string().min(30).max(700) }) }).strict(),
   /** Collegamento in evidenza: dentro il sito (comincia con «/»). */
-  z.object({ vai: z.object({ href: z.string().regex(/^\/[a-z0-9\-/?=,]*$/), titolo: z.string().min(6).max(80), testo: z.string().min(20).max(220) }) }).strict(),
+  z.object({ vai: z.object({ href: z.string().regex(/^\/[a-z0-9\-/?=,#]*$/), titolo: z.string().min(6).max(80), testo: z.string().min(20).max(220) }) }).strict(),
   /** Le fasi di una notte, disegnate (solo nella pagina «come funziona il sonno»). */
   z.object({ disegno: z.enum(["ipnogramma", "due-processi"]) }).strict(),
 ]);
@@ -152,7 +152,7 @@ export const AutovalutazioneSchema = z
       )
       .max(3),
     /** Dove andare dopo. */
-    poi: z.array(z.object({ href: z.string().regex(/^\/[a-z0-9\-/?=,]*$/), label: z.string().min(4).max(60) }).strict()).min(1).max(3),
+    poi: z.array(z.object({ href: z.string().regex(/^\/[a-z0-9\-/?=,#]*$/), label: z.string().min(4).max(60) }).strict()).min(1).max(3),
     fonti: z.array(z.object({ ente: z.string().min(2).max(70), titolo: z.string().min(3).max(140), url: z.string().url() }).strict()).min(2).max(5),
     aggiornato: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     revisione: RevisioneSchema,

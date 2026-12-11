@@ -8,7 +8,7 @@
  * I testi sulla salute sono BOZZE: li rivede un medico prima della pubblicazione, e la pagina lo dice.
  */
 
-export type DiarioSlug = "pressione" | "glicemia" | "cefalea" | "sonno" | "peso" | "respiro" | "intestino";
+export type DiarioSlug = "pressione" | "glicemia" | "cefalea" | "sonno" | "peso" | "respiro" | "intestino" | "stress";
 
 export interface Passo {
   /** Chiave del disegno (src/components/diari/disegni.tsx). */
@@ -574,6 +574,78 @@ export const DIARI: Diario[] = [
       },
     ],
     promemoria: { orari: ["21:00"], giorni: 14, testo: "Diario della pancia: com’è andata oggi?" },
+  },
+  {
+    // 11/12/2026 (sezione stress): una voce la sera, per due settimane. Registra e conta, non misura «lo stress».
+    slug: "stress",
+    nome: "Stress",
+    titolo: "Il diario dello",
+    em: "stress.",
+    lead: "Un minuto la sera: quanto è stata pesante la giornata, che cosa ha pesato, dove l’hai sentito nel corpo, che cosa hai fatto per te. In due settimane vedi l’andamento, e il medico anche.",
+    perChi: "Per chi attraversa un periodo pesante, segue il percorso di due settimane o vuole parlarne con il medico.",
+    quando: "Una volta al giorno, la sera, per 2 settimane. Se il medico o lo psicologo ti hanno indicato altro, segui loro.",
+    tono: "vi",
+    icona: "stress",
+    passi: [
+      {
+        art: "st-scala",
+        titolo: "Un numero da 0 a 10",
+        testo: "Quanto è stata pesante la giornata, in tutto: 0 per niente, 10 moltissimo. Non serve essere precisi, conta il confronto tra i giorni.",
+      },
+      {
+        art: "st-sera",
+        titolo: "La sera, sempre alla stessa ora",
+        testo: "Prima di andare a letto, in un minuto. Anche i giorni tranquilli: dicono quanto quelli difficili.",
+      },
+      {
+        art: "st-corpo",
+        titolo: "Che cosa ha pesato, dove l’hai sentito",
+        testo: "Lavoro, famiglia, salute, soldi, un’attesa; collo, mascella, testa, pancia. Un tocco per ognuno: il resto nella nota.",
+      },
+      {
+        art: "st-gesto",
+        titolo: "Che cosa hai fatto per te",
+        testo: "Un respiro, una camminata, una pausa, una telefonata. Segnarlo aiuta a vedere che cosa ti fa bene davvero.",
+      },
+      {
+        art: "s-settimane",
+        titolo: "Due settimane, poi il foglio",
+        testo: "Dopo due settimane scarica il foglio per il medico: medie e conteggi, nessun giudizio.",
+      },
+    ],
+    colonne: ["Giorno", "Pesantezza (0–10)", "Sonno della notte prima", "Che cosa ha pesato", "Nel corpo", "Che cosa ho fatto per me", "Note"],
+    calcoli: [
+      "La media della pesantezza e quanti giorni da 7 in su.",
+      "L’andamento: la prima metà del periodo a confronto con la seconda.",
+      "Che cosa ha pesato più spesso, dove l’hai sentito, quali gesti hai fatto e in quanti giorni.",
+    ],
+    faq: [
+      {
+        d: "Il numero da 0 a 10 misura lo stress?",
+        r: "No: è il tuo modo di dire com’è andata la giornata. Non c’è un numero giusto. Serve a confrontare i giorni tra loro e a vedere l’andamento nel tempo.",
+      },
+      {
+        d: "Che cosa ci guadagno a scriverlo?",
+        r: "Spesso il diario mostra cose che a memoria sfuggono: quali giorni sono più pesanti, che cosa torna più spesso, quali gesti aiutano. Al medico serve per capire senza dover ricordare.",
+      },
+      {
+        d: "E se una sera sto molto male?",
+        r: "Non aspettare il diario. Se pensi di farti del male o sei in pericolo, chiama subito il 112. Puoi anche parlarne con il medico o con una persona di fiducia.",
+      },
+    ],
+    fonti: [
+      {
+        ente: "Organizzazione mondiale della sanità (OMS)",
+        titolo: "Doing What Matters in Times of Stress: guida illustrata",
+        url: "https://www.who.int/publications/i/item/9789240003927",
+      },
+      {
+        ente: "NHS (Servizio sanitario inglese)",
+        titolo: "Stress: segnali e che cosa aiuta",
+        url: "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/stress/",
+      },
+    ],
+    promemoria: { orari: ["21:30"], giorni: 14, testo: "Diario della giornata: un minuto per te." },
   },
 ];
 

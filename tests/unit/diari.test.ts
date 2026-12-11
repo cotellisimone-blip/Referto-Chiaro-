@@ -41,7 +41,7 @@ const VIETATE = [
 
 describe("diari: catalogo", () => {
   it("sei diari, ognuno con cinque passi, fonti e promemoria", () => {
-    expect(DIARI.map((d) => d.slug)).toEqual(["pressione", "glicemia", "cefalea", "sonno", "peso", "respiro", "intestino"]);
+    expect(DIARI.map((d) => d.slug)).toEqual(["pressione", "glicemia", "cefalea", "sonno", "peso", "respiro", "intestino", "stress"]);
     for (const d of DIARI) {
       expect(d.passi).toHaveLength(5);
       expect(d.fonti.length).toBeGreaterThanOrEqual(2);
@@ -278,6 +278,37 @@ describe("diario dell'intestino (5/12/2026)", () => {
   it("il foglio per il medico dell'intestino si genera", async () => {
     const d = getDiario("intestino")!;
     const oggi = "2026-12-05";
+    const bytes = await renderFoglioMedico(d, conId(vociEsempio(oggi)), { persona: "Tu", giorni: 14, oggi });
+    expect((await PDFDocument.load(bytes)).getPageCount()).toBeGreaterThan(0);
+    const vuoto = await renderDiarioVuoto(d);
+    expect((await PDFDocument.load(vuoto)).getPageCount()).toBeGreaterThan(0);
+  });
+});
+
+describe("diario dello stress (11/12/2026)", () => {
+  it("accetta un livello da 0 a 10 con cause, corpo e gesti conosciuti", () => {
+    const ok = (dati: unknown) => VoceInputSchema.safeParse({ diario: "stress", at: "2026-12-11T21:30", dati }).success;
+    expect(ok({ livello: 6, sonno: null, cause: [], corpo: [], gesti: [] })).toBe(true);
+    expect(ok({ livello: 0, sonno: "bene", cause: ["lavoro"], corpo: [], gesti: [] })).toBe(true);
+    expect(ok({ livello: 11, sonno: null, cause: [], corpo: [], gesti: [] })).toBe(false);
+    expect(ok({ livello: 5.5, sonno: null, cause: [], corpo: [], gesti: [] })).toBe(false);
+    expect(ok({ livello: 5, sonno: null, cause: ["inventata"], corpo: [], gesti: [] })).toBe(false);
+  });
+
+  it("riepilogo: media, sere pesanti e andamento sulle sere di esempio", async () => {
+    const { riepilogoStress } = await import("@/domain/diari/voci");
+    const oggi = "2026-12-11";
+    const r = riepilogoStress(conId(vociEsempio(oggi)), 14, oggi);
+    expect(r.giorni).toBe(13);
+    expect(r.media).not.toBeNull();
+    expect(r.media!).toBeGreaterThan(4);
+    expect(r.media!).toBeLessThan(7);
+    expect(r.primaMeta!).toBeGreaterThan(r.secondaMeta!);
+  });
+
+  it("il foglio per il medico dello stress si genera", async () => {
+    const d = getDiario("stress")!;
+    const oggi = "2026-12-11";
     const bytes = await renderFoglioMedico(d, conId(vociEsempio(oggi)), { persona: "Tu", giorni: 14, oggi });
     expect((await PDFDocument.load(bytes)).getPageCount()).toBeGreaterThan(0);
     const vuoto = await renderDiarioVuoto(d);

@@ -78,5 +78,25 @@ export function vociEsempio(oggi: string): NuovaVoce[] {
     const day = addDays(oggi, -(I.length - i));
     out.push({ diario: "intestino", profileId: null, at: `${day}T08:10`, note: i === 3 ? "Più fibre da ieri" : null, dati: { bristol, gonfiore, dolore } });
   });
+  // 11/12/2026: due settimane del diario dello stress, che scende un po' nella seconda settimana del percorso.
+  const ST: [number, "male" | "cosi" | "bene", ("lavoro" | "famiglia" | "attesa" | "soldi")[], ("collo" | "testa" | "pancia" | "stanchezza")[], ("respiro" | "movimento" | "pausa" | "persone" | "rilassamento")[]][] = [
+    [7, "male", ["lavoro"], ["collo", "testa"], []],
+    [8, "cosi", ["lavoro", "attesa"], ["collo"], ["respiro"]],
+    [6, "male", ["lavoro"], ["stanchezza"], ["movimento"]],
+    [7, "cosi", ["lavoro", "famiglia"], ["collo", "pancia"], ["respiro"]],
+    [5, "cosi", ["attesa"], ["collo"], ["respiro", "movimento"]],
+    [4, "bene", [], [], ["movimento", "persone"]],
+    [6, "cosi", ["lavoro"], ["testa"], ["rilassamento"]],
+    [5, "bene", ["lavoro"], ["collo"], ["respiro", "pausa"]],
+    [6, "cosi", ["soldi"], ["stanchezza"], ["movimento"]],
+    [4, "bene", ["lavoro"], [], ["respiro", "pausa"]],
+    [5, "cosi", ["famiglia"], ["collo"], ["persone"]],
+    [3, "bene", [], [], ["movimento", "respiro"]],
+    [4, "bene", ["lavoro"], [], ["pausa", "rilassamento"]],
+  ];
+  ST.forEach(([livello, sonno, cause, corpo, gesti], i) => {
+    const day = addDays(oggi, -(ST.length - i));
+    out.push({ diario: "stress", profileId: null, at: `${day}T21:40`, note: i === 4 ? "Arrivato il referto, era tutto a posto" : null, dati: { livello, sonno, cause, corpo, gesti } });
+  });
   return out;
 }

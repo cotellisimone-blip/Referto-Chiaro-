@@ -1,0 +1,19 @@
+/** Le fonti della sezione stress (consultate l'11/12/2026). */
+export const WHO_STRESS = { ente: "Organizzazione mondiale della sanità (OMS)", titolo: "Stress: domande e risposte", url: "https://www.who.int/news-room/questions-and-answers/item/stress" };
+export const WHO_GUIDA = { ente: "Organizzazione mondiale della sanità (OMS)", titolo: "Doing What Matters in Times of Stress: guida illustrata", url: "https://www.who.int/publications/i/item/9789240003927" };
+export const WHO_BURNOUT = { ente: "Organizzazione mondiale della sanità (OMS)", titolo: "Burn-out an «occupational phenomenon»: ICD-11", url: "https://www.who.int/news-room/detail/28-05-2019-burn-out-an-occupational-phenomenon-international-classification-of-diseases" };
+export const NHS_STRESS = { ente: "NHS", titolo: "Stress", url: "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/stress/" };
+export const NHS_ALLEVIARE = { ente: "NHS", titolo: "10 stress busters", url: "https://www.nhs.uk/conditions/stress-anxiety-depression/ways-relieve-stress/" };
+export const NHS_RESPIRO = { ente: "NHS", titolo: "Breathing exercises for stress", url: "https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/" };
+export const NHS_ANSIA = { ente: "NHS", titolo: "Generalised anxiety disorder in adults", url: "https://www.nhs.uk/mental-health/conditions/generalised-anxiety-disorder/overview/" };
+export const NHS_SEGNI_ANSIA = { ente: "NHS", titolo: "Anxiety disorder signs", url: "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/anxiety-disorder-signs/" };
+export const NHS_INFORM_RILASSAMENTO = { ente: "NHS inform (Scozia)", titolo: "Progressive muscle relaxation", url: "https://www.nhsinform.scot/healthy-living/mental-wellbeing/breathing-and-relaxation-exercises/progressive-muscle-relaxation" };
+export const NHS_INFORM_RESPIRO = { ente: "NHS inform (Scozia)", titolo: "Breathing and relaxation exercises for stress", url: "https://www.nhsinform.scot/healthy-living/mental-wellbeing/stress/breathing-and-relaxation-exercises-for-stress/" };
+export const NICE_ANSIA = { ente: "NICE", titolo: "Generalised anxiety disorder (GAD): informazioni per il pubblico", url: "https://www.nice.org.uk/guidance/cg113/ifp/chapter/generalised-anxiety-disorder-gad" };
+export const NICE_CAREGIVER = { ente: "NICE", titolo: "Supporting adult carers, quality statement 4: carers' breaks", url: "https://www.nice.org.uk/guidance/qs200/chapter/quality-statement-4-carers-breaks" };
+export const ODS_ASHWAGANDHA = { ente: "NIH, Office of Dietary Supplements", titolo: "Ashwagandha: is it helpful for stress, anxiety, or sleep?", url: "https://ods.od.nih.gov/factsheets/Ashwagandha-Consumer/" };
+export const LIVERTOX_ASHWAGANDHA = { ente: "NIH, LiverTox", titolo: "Ashwagandha", url: "https://www.ncbi.nlm.nih.gov/books/NBK548536/" };
+export const EMA_RODIOLA = { ente: "Agenzia europea per i medicinali (EMA)", titolo: "Rhodiolae roseae rhizoma et radix: monografia", url: "https://www.ema.europa.eu/en/medicines/herbal/rhodiolae-roseae-rhizoma-et-radix" };
+export const INPS_BONUS = { ente: "INPS", titolo: "Contributo per le spese di psicoterapia (bonus psicologo)", url: "https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.contributo-per-sostenere-le-spese-relative-a-sessioni-di-psicoterapia-bonus-psicologo.html" };
+export const LOMBARDIA_SALUTE_MENTALE = { ente: "Regione Lombardia", titolo: "Servizi per la tutela della salute mentale", url: "https://www.regione.lombardia.it/sanita/cure-specialistiche/servizi-per-la-tutela-della-salute-mentale" };
+export const TELEFONO_AMICO = { ente: "Telefono Amico Italia", titolo: "Ascolto per telefono e in chat", url: "https://www.telefonoamico.it" };
