@@ -44,6 +44,8 @@ export function TemaPage({
   prima,
   dopo,
   azioni,
+  genitore,
+  inCima,
 }: {
   tono: TemaTono;
   icona: string;
@@ -61,6 +63,10 @@ export function TemaPage({
   prima?: ReactNode;
   dopo?: ReactNode;
   azioni: { href: string; label: string; primary?: boolean }[];
+  /** 11/12/2026: la pagina che contiene questa, nel «sei qui» (es. Prenditi cura di te per Stress e Movimento). */
+  genitore?: { href: string; label: string };
+  /** 11/12/2026: pulsanti in cima, sotto il sottotitolo (es. «Ho bisogno di aiuto adesso»). */
+  inCima?: ReactNode;
 }) {
   // Il Punto di Partenza si può spegnere: allora i rimandi a lui spariscono, invece di portare a una pagina che non c'è.
   const pdp = puntoDiPartenzaEnabled();
@@ -72,7 +78,13 @@ export function TemaPage({
         <Ic id={icona} className="ht-art" />
         <div className="ht-wrap">
           <p className="ht-crumb">
-            <Link href="/">Home</Link> <span aria-hidden>/</span> <span>{kicker}</span>
+            <Link href="/">Home</Link> <span aria-hidden>/</span>{" "}
+            {genitore ? (
+              <>
+                <Link href={genitore.href}>{genitore.label}</Link> <span aria-hidden>/</span>{" "}
+              </>
+            ) : null}
+            <span>{kicker}</span>
           </p>
           <div className="ht-hero-g">
             <span className="ht-ico" aria-hidden="true">
@@ -87,6 +99,7 @@ export function TemaPage({
                 {titolo} <em><span>{em}</span></em>
               </h1>
               <p className="ht-lead">{lead}</p>
+              {inCima}
               {bozza ? (
                 <p className="ht-bozza" data-bozza="medico">
                   {bozzaTesto}

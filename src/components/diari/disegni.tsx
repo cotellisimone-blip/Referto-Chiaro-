@@ -204,6 +204,48 @@ const ART: Record<string, ReactNode> = {
       <rect x="45" y="58" width="30" height="16" rx="6" />
     </>
   ),
+  // 11/12/2026, diario dello stress.
+  "st-scala": (
+    <>
+      {Array.from({ length: 11 }, (_, i) => (
+        <rect key={i} x={6 + i * 10} y={70 - i * 4.5} width="7" height={14 + i * 4.5} rx="3" {...(i === 6 ? S : F)} />
+      ))}
+      <path d="M6 88h108" />
+      <text x="9" y="96" fontSize="9" stroke="none" fill="currentColor">0</text>
+      <text x="104" y="96" fontSize="9" stroke="none" fill="currentColor">10</text>
+    </>
+  ),
+  "st-sera": (
+    <>
+      <path d="M52 18a26 26 0 1 0 30 38 22 22 0 0 1-30-38z" {...F} />
+      <path d="M52 18a26 26 0 1 0 30 38 22 22 0 0 1-30-38z" />
+      <rect x="70" y="40" width="40" height="44" rx="6" {...F} />
+      <path d="M78 54h24M78 64h24M78 74h14" />
+      <path d="M96 12l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" {...S} />
+    </>
+  ),
+  "st-corpo": (
+    <>
+      <circle cx="60" cy="20" r="11" {...F} />
+      <circle cx="60" cy="20" r="11" />
+      <path d="M40 92V52a20 20 0 0 1 40 0v40" {...F} />
+      <path d="M40 92V52a20 20 0 0 1 40 0v40" />
+      <path d="M44 38c-6 2-12 0-16-4M76 38c6 2 12 0 16-4" />
+      <circle cx="49" cy="38" r="5" {...S} />
+      <circle cx="71" cy="38" r="5" {...S} />
+      <circle cx="60" cy="66" r="6" {...S} />
+    </>
+  ),
+  "st-gesto": (
+    <>
+      <circle cx="36" cy="48" r="24" {...F} />
+      <circle cx="36" cy="48" r="14" />
+      <circle cx="36" cy="48" r="24" />
+      <path d="M72 30l10 8-10 8M84 38H70" />
+      <path d="M72 62h36M72 74h26" />
+      <path d="M100 52l4 4 8-10" />
+    </>
+  ),
   "s-settimane": (
     <>
       <rect x="10" y="12" width="100" height="70" rx="10" {...F} />
@@ -347,6 +389,11 @@ export function Disegno({ art, className }: { art: string; className?: string })
 export function DiariSimboli() {
   return (
     <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true" focusable="false">
+      {/* 11/12/2026: diario dello stress, un'onda che si calma. */}
+      <symbol id="hb-i-stress" viewBox="0 0 32 32">
+        <circle cx="16" cy="16" r="12" fill="currentColor" fillOpacity=".14" />
+        <path d="M4 16c2.5-6 5-6 7 0s4.5 6 6.5 0 3.5-3 4.5 0 2.5 2 6 0" />
+      </symbol>
       <symbol id="hb-i-cuore" viewBox="0 0 32 32">
         <path d="M16 27S4.5 20 4.5 11.8A6.3 6.3 0 0 1 16 8.3a6.3 6.3 0 0 1 11.5 3.5C27.5 20 16 27 16 27z" fill="currentColor" fillOpacity=".18" />
         <path d="M7 16h5l2-4 3.5 8 2-4H25" />

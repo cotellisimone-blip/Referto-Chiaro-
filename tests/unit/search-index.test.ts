@@ -11,7 +11,8 @@ describe("ricerca del sito", () => {
     for (const i of index) expect(i.context.length).toBeLessThanOrEqual(120);
     // 5/12/2026: +26 pagine «valore alto/basso» (circa 5 KB).
     // 11/12/2026: +25 pagine del percorso alimentazione (circa 3 KB).
-    expect(JSON.stringify(index).length).toBeLessThan(96_000);
+    // 11/12/2026: +14 pagine e test della sezione stress (circa 2,5 KB).
+    expect(JSON.stringify(index).length).toBeLessThan(98_000);
   });
 
   it("una sigla trova prima la guida esatta", () => {

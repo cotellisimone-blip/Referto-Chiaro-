@@ -10,6 +10,9 @@ import type { Autovalutazione } from "@/content/sonno/schema";
 
 export type Risposte = Record<string, number | undefined>;
 
+/** 11/12/2026: le autovalutazioni dello stress hanno la stessa forma, con slug diversi. */
+export type AutovalutazioneLike = Omit<Autovalutazione, "slug"> & { slug: string };
+
 /** 27/11/2026: «Non lo so» è una risposta in ogni domanda. Non aggiunge punti, ma il risultato lo dice (può essere più basso del vero). */
 export const NON_LO_SO = -1;
 
@@ -23,9 +26,9 @@ export interface Esito {
   nonSo: number;
 }
 
-const conta = (d: Autovalutazione["domande"][number]) => d.contaNelPunteggio !== false;
+const conta = (d: AutovalutazioneLike["domande"][number]) => d.contaNelPunteggio !== false;
 
-export function calcolaEsito(a: Autovalutazione, r: Risposte): Esito {
+export function calcolaEsito(a: AutovalutazioneLike, r: Risposte): Esito {
   const valide = a.domande.filter(conta);
   const punti = valide.reduce((s, d) => s + Math.max(0, r[d.id] ?? 0), 0);
   const massimo = valide.reduce((s, d) => s + Math.max(...d.opzioni.map((o) => o.v)), 0);
@@ -50,6 +53,8 @@ export interface RisultatoSalvato {
 }
 
 export const CHIAVE_RISULTATI = "cp-sonno-autovalutazioni";
+/** 11/12/2026: le autovalutazioni dello stress vanno nel foglio del diario dello stress. */
+export const CHIAVE_RISULTATI_STRESS = "cp-stress-autovalutazioni";
 
 /** Una riga per il foglio del medico: «Quanto pesa l'insonnia (22/11/2026): molti segnali, 12 su 15 · Da più di tre mesi». */
 export function rigaPerIlMedico(x: RisultatoSalvato): string {
@@ -59,9 +64,9 @@ export function rigaPerIlMedico(x: RisultatoSalvato): string {
   return `${x.porta} (${g}/${m}/${a}): ${x.fascia.toLowerCase()}, ${x.punti} su ${x.massimo} con le domande di Cura Privata${extra}`;
 }
 
-function leggiTutti(): Record<string, RisultatoSalvato> {
+function leggiTutti(chiave = CHIAVE_RISULTATI): Record<string, RisultatoSalvato> {
   try {
-    const raw = window.localStorage.getItem(CHIAVE_RISULTATI);
+    const raw = window.localStorage.getItem(chiave);
     const v = raw ? JSON.parse(raw) : {};
     return v && typeof v === "object" ? v : {};
   } catch {
@@ -69,24 +74,24 @@ function leggiTutti(): Record<string, RisultatoSalvato> {
   }
 }
 
-export function leggiRisultati(): RisultatoSalvato[] {
-  return Object.values(leggiTutti()).sort((a, b) => a.slug.localeCompare(b.slug));
+export function leggiRisultati(chiave = CHIAVE_RISULTATI): RisultatoSalvato[] {
+  return Object.values(leggiTutti(chiave)).sort((a, b) => a.slug.localeCompare(b.slug));
 }
 
-export function salvaRisultato(x: RisultatoSalvato): boolean {
+export function salvaRisultato(x: RisultatoSalvato, chiave = CHIAVE_RISULTATI): boolean {
   try {
-    const tutti = leggiTutti();
+    const tutti = leggiTutti(chiave);
     tutti[x.slug] = x;
-    window.localStorage.setItem(CHIAVE_RISULTATI, JSON.stringify(tutti));
+    window.localStorage.setItem(chiave, JSON.stringify(tutti));
     return true;
   } catch {
     return false;
   }
 }
 
-export function cancellaRisultati(): void {
+export function cancellaRisultati(chiave = CHIAVE_RISULTATI): void {
   try {
-    window.localStorage.removeItem(CHIAVE_RISULTATI);
+    window.localStorage.removeItem(chiave);
   } catch {
     /* niente da fare */
   }

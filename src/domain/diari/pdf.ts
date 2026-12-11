@@ -23,6 +23,11 @@ import {
   riepilogoPressione,
   riepilogoRespiro,
   riepilogoIntestino,
+  riepilogoStress,
+  virgola,
+  CAUSE_STRESS,
+  CORPO_STRESS,
+  GESTI_DIARIO_STRESS,
   BRISTOL,
   riepilogoSonno,
   scartoBreve,
@@ -237,6 +242,19 @@ function colonneVuote(d: Diario): { cols: Col[]; rows: number } {
         { t: "Note", w: 26, sub: "tosse, notte, raffreddore" },
       ],
     };
+  if (d.slug === "stress")
+    return {
+      rows: 14,
+      cols: [
+        { t: "Giorno", w: 10 },
+        { t: "Pesantezza", w: 11, sub: "da 0 a 10" },
+        { t: "Sonno", w: 10, sub: "bene, così, male" },
+        { t: "Che cosa ha pesato", w: 22 },
+        { t: "Nel corpo", w: 16 },
+        { t: "Per me", w: 16, sub: "respiro, passi…" },
+        { t: "Note", w: 15 },
+      ],
+    };
   if (d.slug === "intestino")
     return {
       rows: 31,
@@ -376,6 +394,20 @@ export async function renderFoglioMedico(
       { t: "Più alto · più basso", v: r.max !== null ? `${r.max} · ${r.min}` : "—", s: "L/min, nel periodo" },
       { t: "Spray al bisogno", v: `${r.giorniConSpray} giorni`, s: `${r.sprayTotale} volte in tutto` },
     );
+  } else if (d.slug === "stress") {
+    const r = riepilogoStress(voci, opts.giorni, opts.oggi);
+    const top = <K extends string>(xs: { k: K; n: number }[], nomi: Record<K, string>) => (xs.length ? xs.slice(0, 3).map((x) => `${nomi[x.k].toLowerCase()} ${x.n}`).join(" · ") : "niente segnato");
+    boxes.push(
+      { t: "Pesantezza media", v: r.media !== null ? `${virgola(r.media)} / 10` : "—", s: `${r.giorni} sere compilate` },
+      { t: "Giorni da 7 in su", v: `${r.giorniPesanti}`, s: "nel periodo" },
+      { t: "Prima metà → seconda", v: r.primaMeta !== null && r.secondaMeta !== null ? `${virgola(r.primaMeta)} → ${virgola(r.secondaMeta)}` : "—", s: "media della pesantezza" },
+      { t: "Notti dormite male", v: `${r.nottiMale}`, s: "segnate nel diario" },
+    );
+    boxes2.push(
+      { t: "Che cosa ha pesato", v: r.cause[0] ? CAUSE_STRESS[r.cause[0].k] : "—", s: top(r.cause, CAUSE_STRESS) },
+      { t: "Nel corpo", v: r.corpo[0] ? CORPO_STRESS[r.corpo[0].k] : "—", s: top(r.corpo, CORPO_STRESS) },
+      { t: "Giorni con un gesto per sé", v: `${r.giorniConGesto}`, s: top(r.gesti, GESTI_DIARIO_STRESS) },
+    );
   } else if (d.slug === "intestino") {
     const r = riepilogoIntestino(voci, opts.giorni, opts.oggi);
     boxes.push(
@@ -435,7 +467,7 @@ export async function renderFoglioMedico(
   }
 
   // Le misure una per una
-  etichetta(c, { pressione: "Le misure, giorno per giorno", glicemia: "Le misure, una per una", cefalea: "Gli episodi", sonno: "Le notti, una per una", peso: "Le misure, una per una", respiro: "Le misure, giorno per giorno", intestino: "Volta per volta" }[d.slug], M, y);
+  etichetta(c, { pressione: "Le misure, giorno per giorno", glicemia: "Le misure, una per una", cefalea: "Gli episodi", sonno: "Le notti, una per una", peso: "Le misure, una per una", respiro: "Le misure, giorno per giorno", intestino: "Volta per volta", stress: "Sera per sera" }[d.slug], M, y);
   y -= 14;
   const footY = 60;
   let cols: Col[];
@@ -525,6 +557,29 @@ export async function renderFoglioMedico(
       const spray = v.reduce((a, x) => a + (x.dati.spray ?? 0), 0);
       return [giornoBreve(day), cell("mattina"), cell("sera"), cell("altro"), spray ? `${spray} ${spray === 1 ? "volta" : "volte"}` : "", v.map((x) => x.note).filter(Boolean).join("; ")];
     });
+  } else if (d.slug === "stress") {
+    cols = [
+      { t: "Giorno", w: 11 },
+      { t: "Pes.", w: 7, sub: "/10" },
+      { t: "Sonno", w: 9 },
+      { t: "Che cosa ha pesato", w: 24 },
+      { t: "Nel corpo", w: 17 },
+      { t: "Per sé", w: 17 },
+      { t: "Note", w: 15 },
+    ];
+    rows = xs.map((x) =>
+      x.diario === "stress"
+        ? [
+            giornoBreve(dayOf(x.at)),
+            String(x.dati.livello),
+            x.dati.sonno ? QUALITA_SONNO[x.dati.sonno].toLowerCase() : "",
+            x.dati.cause.map((k) => CAUSE_STRESS[k].toLowerCase()).join(", "),
+            x.dati.corpo.map((k) => CORPO_STRESS[k].toLowerCase()).join(", "),
+            x.dati.gesti.map((k) => GESTI_DIARIO_STRESS[k].toLowerCase()).join(", "),
+            x.note ?? "",
+          ]
+        : [],
+    );
   } else if (d.slug === "intestino") {
     cols = [
       { t: "Giorno", w: 13 },

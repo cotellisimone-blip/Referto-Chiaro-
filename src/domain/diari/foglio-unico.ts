@@ -10,6 +10,9 @@ import {
   riepilogoRespiro,
   riepilogoIntestino,
   riepilogoSonno,
+  riepilogoStress,
+  virgola,
+  CAUSE_STRESS,
   type VoceDiario,
 } from "./voci";
 
@@ -90,6 +93,14 @@ export function blocchiDiari(voci: VoceDiario[], oggi: string): BloccoDiario[] {
     const r = [`${String(i.alGiorno).replace(".", ",")} volte al giorno in media, in ${i.giorni} giorni compilati`, `Scala di Bristol: tipi 1–2 ${i.perGruppo.duri}, 3–5 ${i.perGruppo.medi}, 6–7 ${i.perGruppo.molli}`];
     if (i.giorniGonfiore || i.giorniDolore) r.push(`Giorni con gonfiore ${i.giorniGonfiore}, con dolore ${i.giorniDolore}`);
     out.push({ diario: "intestino", titolo: "Intestino, ultimi 14 giorni", periodo: per(i.dal, i.al), righe: r });
+  }
+
+  const st = riepilogoStress(voci, 14, oggi);
+  if (st.giorni && st.media !== null) {
+    const r = [`Pesantezza della giornata: media ${virgola(st.media)} su 10 in ${st.giorni} sere; da 7 in su ${st.giorniPesanti} ${st.giorniPesanti === 1 ? "sera" : "sere"}`];
+    if (st.cause[0]) r.push(`Ha pesato di più: ${st.cause.slice(0, 2).map((c) => CAUSE_STRESS[c.k].toLowerCase()).join(", ")}`);
+    r.push(`Giorni con un gesto per sé: ${st.giorniConGesto}`);
+    out.push({ diario: "stress", titolo: "Stress, ultimi 14 giorni", periodo: per(st.dal, st.al), righe: r });
   }
 
   return out;

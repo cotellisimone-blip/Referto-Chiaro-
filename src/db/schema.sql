@@ -811,3 +811,10 @@ ALTER TABLE beta_feedback ENABLE ROW LEVEL SECURITY;
 INSERT INTO schema_migrations(version) VALUES (17) ON CONFLICT DO NOTHING;
 -- v17 (segue): conto Stripe Connect dello specialista, per ricevere l'onorario direttamente (solo con STRIPE_CONNECT=true).
 ALTER TABLE physicians ADD COLUMN IF NOT EXISTS stripe_account_id text;
+
+-- ---------------------------------------------------------------------------
+-- Schema v18 (11/12/2026): il diario dello stress. Il vincolo si ricrea, come nella v15.
+-- ---------------------------------------------------------------------------
+ALTER TABLE diary_entries DROP CONSTRAINT IF EXISTS diary_entries_diary_check;
+ALTER TABLE diary_entries ADD CONSTRAINT diary_entries_diary_check CHECK (diary IN ('pressione', 'glicemia', 'cefalea', 'sonno', 'peso', 'respiro', 'intestino', 'stress'));
+INSERT INTO schema_migrations(version) VALUES (18) ON CONFLICT DO NOTHING;

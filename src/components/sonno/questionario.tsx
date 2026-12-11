@@ -3,14 +3,22 @@
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Ic } from "@/components/home-b/simboli";
-import type { Autovalutazione } from "@/content/sonno/schema";
-import { NON_LO_SO, calcolaEsito, salvaRisultato, type Risposte } from "@/domain/sonno/autovalutazione";
+import { CHIAVE_RISULTATI, NON_LO_SO, calcolaEsito, salvaRisultato, type AutovalutazioneLike, type Risposte } from "@/domain/sonno/autovalutazione";
 
 /**
  * Il questionario di un'autovalutazione del sonno (22/11/2026). Tutto nel browser: nessuna risposta va al server. Il
  * risultato si salva sul dispositivo solo se la persona tocca «Aggiungi al foglio per il medico».
  */
-export function Questionario({ a }: { a: Autovalutazione }) {
+export function Questionario({
+  a,
+  chiave = CHIAVE_RISULTATI,
+  diario = { href: "/area-personale/diari/sonno", label: "Domattina apri il diario del sonno: due minuti, ogni mattina", dove: "nel diario del sonno" },
+}: {
+  a: AutovalutazioneLike;
+  /** 11/12/2026: dove si salva il risultato (sonno o stress) e a quale diario porta. */
+  chiave?: string;
+  diario?: { href: string; label: string; dove: string };
+}) {
   const [r, setR] = useState<Risposte>({});
   const [visto, setVisto] = useState(false);
   const [salvato, setSalvato] = useState<null | "ok" | "no">(null);
@@ -45,7 +53,7 @@ export function Questionario({ a }: { a: Autovalutazione }) {
       data: new Date().toISOString().slice(0, 10),
       avvisi: esito.avvisi.map((v) => v.titolo),
       nonSo: esito.nonSo,
-    });
+    }, chiave);
     setSalvato(ok ? "ok" : "no");
   }
 
@@ -162,7 +170,7 @@ export function Questionario({ a }: { a: Autovalutazione }) {
             </button>
             <p className="sn-q-privacy" aria-live="polite">
               {salvato === "ok"
-                ? "Salvato solo su questo dispositivo: lo trovi nel diario del sonno e nel foglio della visita, quando la prepari."
+                ? `Salvato solo su questo dispositivo: lo trovi ${diario.dove} e nel foglio della visita, quando la prepari.`
                 : salvato === "no"
                   ? "Questo browser non permette di salvare: scrivi il risultato sul foglio a mano."
                   : "Si salvano solo il risultato e la data, su questo dispositivo. Puoi toglierli quando vuoi dal diario."}
@@ -172,8 +180,8 @@ export function Questionario({ a }: { a: Autovalutazione }) {
             <p className="sn-esito-poi-t">E adesso</p>
             <ul>
               <li>
-                <Link prefetch={false} href="/area-personale/diari/sonno" className="sn-vai sn-vai-piccolo" data-testid="esito-diario">
-                  <span className="sn-vai-t">Domattina apri il diario del sonno: due minuti, ogni mattina</span>
+                <Link prefetch={false} href={diario.href} className="sn-vai sn-vai-piccolo" data-testid="esito-diario">
+                  <span className="sn-vai-t">{diario.label}</span>
                   <span className="sn-vai-go" aria-hidden="true">
                     <Ic id="go" />
                   </span>

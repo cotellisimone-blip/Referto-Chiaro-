@@ -58,6 +58,7 @@ export default function MovimentoPage() {
       <TemaPage
         tono="mo"
         icona="mo"
+        genitore={{ href: "/prenditi-cura-di-te", label: "Prenditi cura di te" }}
         kicker="Movimento"
         titolo="Muoversi di più,"
         em="partendo da dove sei."

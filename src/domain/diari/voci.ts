@@ -91,6 +91,28 @@ export const BRISTOL: Record<number, string> = {
   7: "Liquida",
 };
 
+/**
+ * 11/12/2026 (sezione stress): il diario dello stress, una voce la sera. Quanto è stata pesante la giornata (0–10), come
+ * si è dormito la notte prima, che cosa ha pesato, dove si è sentito nel corpo, che cosa si è fatto per sé. Il sito
+ * conta e fa medie: non dice se lo stress è «alto».
+ */
+export const CAUSE_STRESS = { lavoro: "Lavoro o studio", famiglia: "Famiglia o relazioni", salute: "Salute", soldi: "Soldi", attesa: "Un'attesa (esame, risposta)", cura: "Assistere qualcuno", altro: "Altro" } as const;
+export type CausaStress = keyof typeof CAUSE_STRESS;
+export const CORPO_STRESS = { collo: "Collo e spalle", mascella: "Mascella", testa: "Mal di testa", pancia: "Stomaco o pancia", cuore: "Battito veloce", stanchezza: "Stanchezza" } as const;
+export type CorpoStress = keyof typeof CORPO_STRESS;
+export const GESTI_DIARIO_STRESS = { respiro: "Respiro", movimento: "Movimento", pausa: "Una pausa", persone: "Parlato con qualcuno", rilassamento: "Rilassamento", piacere: "Qualcosa che mi piace" } as const;
+export type GestoStress = keyof typeof GESTI_DIARIO_STRESS;
+
+export interface DatiStress {
+  /** Quanto è stata pesante la giornata, da 0 (per niente) a 10 (moltissimo). */
+  livello: number;
+  /** Come si è dormito la notte prima (facoltativo). */
+  sonno: QualitaSonno | null;
+  cause: CausaStress[];
+  corpo: CorpoStress[];
+  gesti: GestoStress[];
+}
+
 export type VoceDiario =
   | { id: string; profileId: string | null; diario: "pressione"; at: string; dati: DatiPressione; note: string | null; createdAt: string }
   | { id: string; profileId: string | null; diario: "glicemia"; at: string; dati: DatiGlicemia; note: string | null; createdAt: string }
@@ -98,7 +120,8 @@ export type VoceDiario =
   | { id: string; profileId: string | null; diario: "sonno"; at: string; dati: DatiSonno; note: string | null; createdAt: string }
   | { id: string; profileId: string | null; diario: "peso"; at: string; dati: DatiPeso; note: string | null; createdAt: string }
   | { id: string; profileId: string | null; diario: "respiro"; at: string; dati: DatiRespiro; note: string | null; createdAt: string }
-  | { id: string; profileId: string | null; diario: "intestino"; at: string; dati: DatiIntestino; note: string | null; createdAt: string };
+  | { id: string; profileId: string | null; diario: "intestino"; at: string; dati: DatiIntestino; note: string | null; createdAt: string }
+  | { id: string; profileId: string | null; diario: "stress"; at: string; dati: DatiStress; note: string | null; createdAt: string };
 
 /** «2026-11-21T07:32»: data e ora locali di chi misura (il mattino resta mattino anche in viaggio). */
 export const AT_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
@@ -238,6 +261,21 @@ export const VoceInputSchema = z.discriminatedUnion("diario", [
         .strict(),
     })
     .strict(),
+  z
+    .object({
+      diario: z.literal("stress"),
+      ...base,
+      dati: z
+        .object({
+          livello: z.number().int().min(0, "Scegli da 0 a 10.").max(10, "Scegli da 0 a 10."),
+          sonno: z.enum(["male", "cosi", "bene"]).nullable().optional(),
+          cause: z.array(z.enum(Object.keys(CAUSE_STRESS) as [CausaStress, ...CausaStress[]])).max(7).optional(),
+          corpo: z.array(z.enum(Object.keys(CORPO_STRESS) as [CorpoStress, ...CorpoStress[]])).max(6).optional(),
+          gesti: z.array(z.enum(Object.keys(GESTI_DIARIO_STRESS) as [GestoStress, ...GestoStress[]])).max(6).optional(),
+        })
+        .strict(),
+    })
+    .strict()
 ]);
 export type VoceInput = z.infer<typeof VoceInputSchema>;
 
@@ -268,6 +306,16 @@ export function normalizza(input: VoceInput): NuovaVoce {
   if (input.diario === "peso") return { diario: "peso", at: input.at, profileId, note, dati: { kg: Math.round(input.dati.kg * 10) / 10 } };
   if (input.diario === "intestino") return { diario: "intestino", at: input.at, profileId, note, dati: { bristol: input.dati.bristol, gonfiore: input.dati.gonfiore ?? false, dolore: input.dati.dolore ?? false } };
   if (input.diario === "respiro") return { diario: "respiro", at: input.at, profileId, note, dati: { pef: input.dati.pef, momento: input.dati.momento, spray: input.dati.spray ?? null } };
+  if (input.diario === "stress") {
+    const ordine = <K extends string>(xs: K[] | undefined, chiavi: Record<K, string>) => (Object.keys(chiavi) as K[]).filter((k) => xs?.includes(k));
+    return {
+      diario: "stress",
+      at: input.at,
+      profileId,
+      note,
+      dati: { livello: input.dati.livello, sonno: input.dati.sonno ?? null, cause: ordine(input.dati.cause, CAUSE_STRESS), corpo: ordine(input.dati.corpo, CORPO_STRESS), gesti: ordine(input.dati.gesti, GESTI_DIARIO_STRESS) },
+    };
+  }
   const d = input.dati;
   const dati: DatiCefalea =
     d.tipo === "nessuno"
@@ -703,6 +751,59 @@ export function riepilogoIntestino(all: VoceDiario[], giorni = 14, oggi = nowAt(
   };
 }
 
+export interface RiepilogoStress {
+  dal: string | null;
+  al: string | null;
+  /** Sere compilate (una voce per giorno: se ce ne sono due, conta l'ultima). */
+  giorni: number;
+  /** Media della pesantezza, un decimale. */
+  media: number | null;
+  /** Giorni con pesantezza da 7 in su. */
+  giorniPesanti: number;
+  /** Media della prima e della seconda metà del periodo compilato, per vedere l'andamento (null se pochi giorni). */
+  primaMeta: number | null;
+  secondaMeta: number | null;
+  /** Quante volte ogni causa, ogni segno nel corpo e ogni gesto, dal più frequente. */
+  cause: { k: CausaStress; n: number }[];
+  corpo: { k: CorpoStress; n: number }[];
+  gesti: { k: GestoStress; n: number }[];
+  /** Giorni con almeno un gesto per sé. */
+  giorniConGesto: number;
+  nottiMale: number;
+}
+
+const media1 = (xs: number[]) => (xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10 : null);
+function conteggi<K extends string>(xs: K[][], chiavi: Record<K, string>): { k: K; n: number }[] {
+  return (Object.keys(chiavi) as K[]).map((k) => ({ k, n: xs.filter((x) => x.includes(k)).length })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n);
+}
+
+export function riepilogoStress(all: VoceDiario[], giorni = 14, oggi = nowAt().slice(0, 10)): RiepilogoStress {
+  const xs = ordina(periodo(all.filter((x): x is Voce<"stress"> => x.diario === "stress"), giorni, oggi));
+  // Una voce per giorno: l'ultima scritta.
+  const perGiorno = new Map<string, Voce<"stress">>();
+  for (const x of xs) perGiorno.set(dayOf(x.at), x);
+  const gg = [...perGiorno.values()];
+  const liv = gg.map((x) => x.dati.livello);
+  const meta = Math.floor(liv.length / 2);
+  return {
+    dal: gg[0] ? dayOf(gg[0].at) : null,
+    al: gg.length ? dayOf(gg[gg.length - 1].at) : null,
+    giorni: gg.length,
+    media: media1(liv),
+    giorniPesanti: liv.filter((n) => n >= 7).length,
+    primaMeta: liv.length >= 6 ? media1(liv.slice(0, meta)) : null,
+    secondaMeta: liv.length >= 6 ? media1(liv.slice(liv.length - meta)) : null,
+    cause: conteggi(gg.map((x) => x.dati.cause), CAUSE_STRESS),
+    corpo: conteggi(gg.map((x) => x.dati.corpo), CORPO_STRESS),
+    gesti: conteggi(gg.map((x) => x.dati.gesti), GESTI_DIARIO_STRESS),
+    giorniConGesto: gg.filter((x) => x.dati.gesti.length > 0).length,
+    nottiMale: gg.filter((x) => x.dati.sonno === "male").length,
+  };
+}
+
+/** «6,5»: i decimali come si scrivono in italiano. */
+export const virgola = (n: number) => String(n).replace(".", ",");
+
 /** La voce in una riga, per gli elenchi e il foglio: «128/82 · 66 battiti», «104 mg/dL · a digiuno», «Forte · 4 ore». */
 export function rigaVoce(v: VoceDiario): string {
   if (v.diario === "pressione") return `${v.dati.sys}/${v.dati.dia}${v.dati.bpm ? ` · ${v.dati.bpm} battiti` : ""}`;
@@ -720,6 +821,12 @@ export function rigaVoce(v: VoceDiario): string {
     const p = [`Tipo ${v.dati.bristol} · ${BRISTOL[v.dati.bristol]!.toLowerCase()}`];
     if (v.dati.gonfiore) p.push("gonfiore");
     if (v.dati.dolore) p.push("dolore alla pancia");
+    return p.join(" · ");
+  }
+  if (v.diario === "stress") {
+    const p = [`Pesantezza ${v.dati.livello} su 10`];
+    if (v.dati.cause.length) p.push(v.dati.cause.map((c) => CAUSE_STRESS[c].toLowerCase()).join(", "));
+    if (v.dati.gesti.length) p.push(`fatto: ${v.dati.gesti.map((g) => GESTI_DIARIO_STRESS[g].toLowerCase()).join(", ")}`);
     return p.join(" · ");
   }
   if (v.diario === "respiro") {

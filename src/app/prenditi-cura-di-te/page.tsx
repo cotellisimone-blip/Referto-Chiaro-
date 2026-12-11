@@ -25,7 +25,7 @@ const AREE: Area[] = [
   { href: "/prevenzione/alimentazione", icon: Leaf, k: "Gratis", t: "Alimentazione", d: "Le basi che valgono per quasi tutti, peso e girovita, le diete più note spiegate.", art: ["Varietà nel piatto", "Meno sale", "Acqua"] },
   { href: "/prevenzione/intestino-e-microbiota", icon: Waves, k: "Gratis", t: "Intestino e microbiota", d: "Che cos’è il microbiota, fibre e cibi fermentati, i probiotici ceppo per ceppo.", art: ["Fibre", "Fermentati", "Probiotici"] },
   { href: "/integratori", icon: Pill, k: "Gratis", t: "Integratori e probiotici", d: `${INTEGRATORI.length} schede: che cosa sono, che cosa dicono gli studi, che cosa chiedere al medico.`, art: ["Vitamina D", "Ferro", "Omega-3"] },
-  { href: "/prenditi-cura-di-te/stress", icon: Wind, k: "Gratis · respiro guidato", t: "Stress", d: "Respiro, pause, sonno e movimento: che cosa aiuta, e quando chiedere aiuto.", art: ["Respiro guidato", "Pause", "Chiedere aiuto"] },
+  { href: "/prenditi-cura-di-te/stress", icon: Wind, k: "Gratis · percorso di due settimane", t: "Stress", d: "Respiro, rilassamento, un percorso di due settimane, il diario per il medico e chi chiamare quando pesa troppo.", art: ["Percorso «Rallentare»", "Diario dello stress", "Chiedere aiuto"] },
   { href: "/prenditi-cura-di-te/movimento", icon: Footprints, k: "Gratis · contatore", t: "Movimento", d: "Quanto muoversi secondo l’Organizzazione mondiale della sanità, partendo da zero.", art: ["150 minuti", "Contatore", "Due settimane"] },
 ];
 

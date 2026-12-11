@@ -124,4 +124,6 @@ export const EXTRA_PAGES = [
   { href: "/prevenzione/prenota-esami", label: "Prenota gli esami di base" },
   { href: "/per-i-partner", label: "Per assicurazioni e partner" },
   { href: "/accedi", label: "Area personale" },
+  // 11/12/2026: la sezione stress, con il suo percorso.
+  { href: "/prenditi-cura-di-te/stress", label: "Stress: respiro, percorso e chi chiamare" },
 ] as const;

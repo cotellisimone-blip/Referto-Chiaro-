@@ -1,0 +1,143 @@
+/*
+ * Sezione stress (11/12/2026, «sezione più debole»). Si appoggia a temi.css, malattie.css, sonno.css (stessa veste
+ * delle pagine del sonno, colore «st») e strumenti.css. Prefisso st-. Testo mai sotto i 14 px, ogni elemento da toccare
+ * alto almeno 44 px; con il movimento ridotto il cerchio non si muove e restano le parole.
+ */
+
+/* ---------- Scelte a pastiglia (ritmo, durata, orari) ---------- */
+.st-scelte{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.st-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;min-height:56px;padding:.4rem .5rem;border-radius:16px;border:2px solid var(--color-line);background:var(--color-paper);color:var(--color-ink);font-weight:800;font-size:1rem;line-height:1.2;cursor:pointer;text-align:center}
+.st-chip small{font-size:.875rem;font-weight:600;color:var(--color-muted)}
+.st-chip[aria-pressed="true"]{border-color:var(--color-teal);background:var(--color-mist);box-shadow:inset 0 0 0 1px var(--color-teal)}
+.st-chip:disabled:not([aria-pressed="true"]){opacity:.55;cursor:default}
+.st-chip:focus-visible,.st-tondo:focus-visible,.st-perc-n:focus-visible{outline:3px solid var(--color-focus);outline-offset:2px}
+.st-scelte-pic{display:flex;flex-wrap:wrap}
+.st-chip-pic{min-height:48px;padding:.35rem .95rem;flex-direction:row}
+
+/* ---------- Respiro ---------- */
+.st-resp{justify-items:center;text-align:center;max-width:40rem}
+.st-stage{display:grid;place-items:center;width:100%;padding:.6rem 0}
+.st-cerchio{--st-dur:.4s;position:relative;width:min(62vw,230px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--color-teal) 92%,#fff) 0 34%,color-mix(in srgb,var(--color-teal) 26%,transparent) 35% 62%,color-mix(in srgb,var(--color-teal) 10%,transparent) 63%);
+  box-shadow:0 0 0 1.5px color-mix(in srgb,var(--color-teal) 30%,transparent),0 18px 50px -24px color-mix(in srgb,var(--color-teal) 70%,transparent);
+  transform:scale(.62);transition:transform var(--st-dur) ease-in-out}
+.st-cerchio.is-in{transform:scale(1)}
+.st-cerchio.is-out{transform:scale(.62)}
+.st-cerchio-n{font-size:2.4rem;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px rgb(0 0 0 / .25)}
+.st-resp-t{margin:0;font-size:1.375rem;font-weight:800;line-height:1.3;min-height:1.8em;color:var(--color-ink)}
+.st-azioni{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.6rem 1rem;width:100%}
+.st-azioni-sx{justify-content:flex-start}
+.st-btn-big{min-height:56px;padding-inline:1.6rem;font-size:1.0625rem}
+.st-opzioni{display:grid;gap:.75rem;width:100%;justify-items:center}
+.st-opzioni .st-scelte-pic{justify-content:center}
+.st-toggle{display:flex;align-items:center;gap:.6rem;min-height:44px;font-size:1rem;font-weight:700;color:var(--color-ink);cursor:pointer;text-align:left}
+.st-toggle input{width:24px!important;height:24px;min-height:0!important;flex:none;accent-color:var(--color-teal-deep)}
+.st-sett{display:grid;gap:.5rem;justify-items:center;width:100%;padding-top:.85rem;border-top:1px solid var(--color-line)}
+.st-sett-t{margin:0;font-size:1rem;color:var(--color-muted)}
+.st-sett-t b{color:var(--color-ink)}
+.st-sett-g{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,40px));gap:6px}
+.st-sett-g li{position:relative;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:.875rem;font-weight:800;color:var(--color-muted);border:1.5px solid var(--color-line)}
+.st-sett-g li[data-oggi]{border-color:var(--color-teal)}
+.st-sett-g li[data-fatto]{background:var(--color-teal-deep);border-color:var(--color-teal-deep);color:#fff}
+.st-sett-g li[data-fatto] span{display:none}
+.st-sett-g svg{width:18px;height:18px}
+
+/* ---------- Guide a tempo (rilassamento, pausa) ---------- */
+.st-guida{max-width:46rem}
+.st-guida-h{display:grid;gap:.2rem}
+.st-guida-barra{height:8px;border-radius:999px;background:var(--color-line);overflow:hidden}
+.st-guida-barra i{display:block;height:100%;border-radius:inherit;background:var(--color-teal);transition:width 1s linear}
+.st-guida-c{position:relative;min-height:9.5rem;padding:1.1rem 1.15rem;border-radius:18px;background:var(--color-mist)}
+.st-guida[data-tipo="stringi"] .st-guida-c{background:color-mix(in srgb,#f0a24b 18%,var(--color-paper))}
+.st-guida-t{margin:0;padding-right:3.4rem;font-size:1.3125rem;font-weight:800;line-height:1.3;color:var(--color-ink)}
+.st-guida-s{margin:.45rem 0 0;font-size:1.0625rem;line-height:1.55;color:var(--color-ink)}
+.st-guida-n{position:absolute;top:.9rem;right:1rem;margin:0;width:2.8rem;height:2.8rem;border-radius:50%;display:grid;place-items:center;font-size:1.25rem;font-weight:800;font-variant-numeric:tabular-nums;background:var(--color-paper);color:var(--color-ink)}
+.st-tondo{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--color-line);background:var(--color-paper);color:var(--color-ink);cursor:pointer}
+.st-tondo:disabled{opacity:.4;cursor:default}
+.st-tondo svg{width:22px;height:22px}
+
+/* ---------- Promemoria ---------- */
+.st-prom{max-width:46rem}
+
+/* ---------- Percorso di due settimane ---------- */
+.st-perc{max-width:52rem;margin-top:1.2rem}
+.st-perc-oggi{display:grid;gap:.4rem;padding:1.05rem 1.1rem 1.15rem;border-radius:18px;background:var(--color-mist)}
+.st-perc-oggi .ht-kicker{margin:0}
+.st-perc-t{margin:0;font-family:var(--serif,inherit);font-size:1.4375rem;font-weight:600;line-height:1.25;color:var(--color-ink)}
+.st-perc-s{margin:0;font-size:1.0625rem;line-height:1.55;color:var(--color-ink)}
+.st-perc-oggi .st-azioni{margin-top:.4rem}
+.st-perc-sett{display:grid;gap:.45rem}
+.st-perc-sett-t{margin:0;font-size:.9375rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--color-muted)}
+.st-perc-l{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.st-perc-l li{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.75rem;padding:.2rem 0}
+.st-perc-n{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--color-line);background:var(--color-paper);color:var(--color-ink);font-weight:800;font-size:1rem;cursor:pointer}
+.st-perc-n:disabled{cursor:default}
+.st-perc-n svg{width:20px;height:20px}
+.st-perc-l li[data-stato="fatto"] .st-perc-n{background:var(--color-teal-deep);border-color:var(--color-teal-deep);color:#fff}
+.st-perc-l li[data-stato="oggi"] .st-perc-n{border:2.5px solid var(--color-teal);box-shadow:0 0 0 4px color-mix(in srgb,var(--color-teal) 18%,transparent)}
+.st-perc-l li[data-stato="dopo"] .st-perc-n{border-style:dashed}
+.st-perc-g{font-size:1rem;line-height:1.45;color:var(--color-ink)}
+.st-perc-l li[data-stato="oggi"] .st-perc-g{font-weight:800}
+.st-perc-fine{margin:0;font-size:1rem;line-height:1.5;color:var(--color-muted)}
+@media (min-width:760px){.st-perc{grid-template-columns:repeat(2,minmax(0,1fr))}.st-perc>.st-perc-oggi,.st-perc>.ss-nota,.st-perc>.st-perc-fine{grid-column:1/-1}}
+
+/* ---------- Diario: livello 0–10 ---------- */
+.dra-livello{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.dra-livello .dra-chip{align-items:center;padding:.3rem 0;min-height:48px;font-size:1.0625rem;
+  border-color:color-mix(in srgb,hsl(calc(150 - var(--liv,0) * 14) 60% 42%) 55%,var(--color-line))}
+.dra-livello .dra-chip[aria-pressed="true"]{background:hsl(calc(150 - var(--liv,0) * 14) 60% 40%);border-color:transparent;color:#fff;box-shadow:none}
+@media (min-width:560px){.dra-livello{grid-template-columns:repeat(11,minmax(0,1fr))}}
+
+/* ---------- Pagine: in cima, aiuto, hub ---------- */
+.st-cima{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.2rem}
+.st-sos-btn{display:inline-flex;align-items:center;gap:.5rem;min-height:52px;padding:.6rem 1.15rem;border-radius:999px;font-weight:800;font-size:1.0625rem;text-decoration:none;color:#fff;background:#a3283a;box-shadow:0 10px 24px -14px #a3283a}
+.st-sos-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.st-sos-btn:focus-visible{outline:3px solid var(--focus,var(--color-focus));outline-offset:3px}
+:root[data-theme="dark"] .st-sos-btn{background:#d9475b}
+
+.st-aiuto{display:grid;gap:1rem;max-width:56rem}
+.st-aiuto-sos{display:grid;gap:.6rem;padding:1.15rem 1.2rem 1.2rem;border-radius:22px;background:color-mix(in srgb,#a3283a 9%,var(--color-paper));border:2px solid color-mix(in srgb,#a3283a 45%,transparent)}
+.st-aiuto-sos p{margin:0;font-size:1.0625rem;line-height:1.55;color:var(--color-ink)}
+.st-aiuto-sos .st-aiuto-h{font-size:1.25rem;font-weight:800}
+.st-aiuto-num{display:flex;flex-wrap:wrap;gap:.6rem}
+.st-tel{display:inline-flex;align-items:center;gap:.5rem;min-height:52px;padding:.55rem 1.1rem;border-radius:999px;font-weight:800;font-size:1.0625rem;text-decoration:none;border:2px solid currentColor;color:var(--color-ink);background:var(--color-paper)}
+.st-tel-sos{background:#a3283a;border-color:#a3283a;color:#fff}
+:root[data-theme="dark"] .st-tel-sos{background:#d9475b;border-color:#d9475b}
+.st-tel svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.st-tel:focus-visible{outline:3px solid var(--color-focus);outline-offset:2px}
+.st-aiuto-l{list-style:none;margin:0;padding:0;display:grid;gap:.6rem}
+@media (min-width:760px){.st-aiuto-l{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.st-aiuto-l li{display:grid;gap:.3rem;padding:1rem 1.05rem 1.05rem;border-radius:18px;border:1px solid var(--color-line);background:var(--color-paper)}
+.st-aiuto-k{margin:0;font-size:.875rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ta,var(--color-teal-deep))}
+.st-aiuto-t{margin:0;font-size:1.125rem;font-weight:800;line-height:1.35;color:var(--color-ink)}
+.st-aiuto-d{margin:0;font-size:1rem;line-height:1.55;color:var(--color-muted)}
+.st-aiuto-d a,.st-aiuto-sos a:not(.st-tel){color:var(--color-ink);font-weight:800;text-decoration:underline;text-underline-offset:.2em}
+
+/* Gesti «che cosa aiuta», con perché e quanto */
+.st-gesti{list-style:none;margin:1.2rem 0 0;padding:0;display:grid;gap:.75rem}
+@media (min-width:760px){.st-gesti{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1100px){.st-gesti{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.st-gesto{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.3rem .85rem;align-content:start;padding:1.05rem 1.1rem 1.15rem;border-radius:22px;border:1px solid var(--line,var(--color-line));background:var(--card,var(--color-paper))}
+.st-gesto-ico{grid-row:span 2;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:var(--ta);background:var(--tb)}
+.st-gesto-ico svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.st-gesto-t{margin:0;font-size:1.1875rem;font-weight:800;line-height:1.3;color:var(--ink)}
+.st-gesto-q{margin:0;font-size:.9375rem;font-weight:700;color:var(--ta)}
+.st-gesto-d{grid-column:1/-1;margin:.35rem 0 0;font-size:1.0625rem;line-height:1.55;color:var(--soft)}
+.st-gesto-d b{color:var(--ink)}
+.st-gesto-a{grid-column:1/-1;justify-self:start;display:inline-flex;align-items:center;gap:.35rem;min-height:44px;margin-top:.15rem;font-weight:800;color:var(--ink);text-decoration:underline;text-underline-offset:.2em}
+
+/* Strumenti nell'hub: titolo + strumento */
+.st-strum{display:grid;gap:1rem;justify-items:start}
+.st-strum .ss-box{width:100%}
+.st-strum-h{max-width:46rem}
+.st-strum-h .ml-p{margin-top:.4rem}
+
+/* Collegati (mal di testa, pressione, sonno) */
+.st-collegati{list-style:none;margin:1rem 0 0;padding:0;display:grid;gap:.6rem}
+@media (min-width:760px){.st-collegati{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+@media (prefers-reduced-motion:reduce){
+  .st-cerchio{transition:none;transform:scale(.85)!important}
+  .st-guida-barra i{transition:none}
+}
+.st-cima-azioni{margin-top:.6rem}
