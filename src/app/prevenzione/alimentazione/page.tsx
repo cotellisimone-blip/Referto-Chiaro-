@@ -7,6 +7,14 @@ import { GirovitaBmi } from "@/components/strumenti-salute/girovita";
 import { FaqVisibili, SezioneStrumento } from "@/components/strumenti-salute/sezione";
 import { MENU_STAGIONE } from "@/content/benessere";
 import { PerStagione } from "@/components/strumenti-salute/per-stagione";
+import Link from "next/link";
+import { Ic } from "@/components/home-b/simboli";
+import { AlimSimboli } from "@/components/alimentazione/simboli";
+import { MappaPercorso } from "@/components/alimentazione/progresso";
+import { DIETE, PROVE_TESTO, TAPPE, alimHref } from "@/content/alimentazione";
+import "@/components/malattie/malattie.css";
+import "@/components/sonno/sonno.css";
+import "@/components/alimentazione/alimentazione.css";
 
 const GIORNI = ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"];
 
@@ -28,8 +36,8 @@ const FAQ = [
 ];
 
 export const metadata: Metadata = {
-  title: "Alimentazione, peso e forma",
-  description: "Le basi di una sana alimentazione dalle linee guida pubbliche, e le schede in preparazione su diete, proteine e aminoacidi, recupero dopo lo sport.",
+  title: "Alimentazione: il percorso e le diete",
+  description: "Un percorso gratuito in 12 tappe per imparare a mangiare bene, e 13 diete spiegate con le prove: mediterranea, chetogenica, digiuno intermittente, vegana.",
   alternates: { canonical: "/prevenzione/alimentazione" },
 };
 
@@ -49,17 +57,6 @@ const SEZIONI: TemaSezione[] = [
       { titolo: "Meno sale e zuccheri aggiunti", testo: "Ci sono anche dove non si vedono, nei prodotti confezionati: l’etichetta aiuta a capire." },
       { titolo: "Acqua", testo: "È la bevanda di ogni giorno. Per l’alcol, meno se ne beve e meglio è." },
       { titolo: "Movimento", testo: "Per gli adulti, l’Organizzazione mondiale della sanità indica almeno 150 minuti a settimana di attività moderata, come camminare a passo svelto." },
-    ],
-  },
-  {
-    id: "diete",
-    kicker: "Diete",
-    titolo: "Prima di cominciare una dieta",
-    testo: "Se una dieta toglie interi gruppi di alimenti, o promette molti chili in poche settimane, è meglio parlarne prima con il medico o con un dietista.",
-    voci: [
-      { titolo: "Peso e girovita", testo: "Che cosa dicono l’indice di massa corporea e la circonferenza della vita, e i loro limiti. Calcolali qui sotto.", href: "#girovita", go: "Calcola" },
-      { titolo: "Le diete più note, in breve", tag: "In preparazione", testo: "Mediterranea, chetogenica, digiuno intermittente: che cosa sappiamo, e che cosa no." },
-      { titolo: "Senza glutine, senza lattosio", testo: "Toglierli ha senso quando lo indica il medico. Per la celiachia, gli esami si fanno prima di togliere il glutine.", href: "/guide/esami-per-la-celiachia" },
     ],
   },
   {
@@ -105,14 +102,15 @@ export default function AlimentazionePage() {
         tono="al"
         icona="al"
         kicker="Alimentazione, peso e forma"
-        stato="In preparazione"
-        titolo="Mangiare bene,"
-        em="senza mode."
-        lead="Diete, proteine e aminoacidi, recupero dopo lo sport: stiamo preparando le schede, scritte sulle linee guida pubbliche e riviste da un medico. Qui trovi già le basi."
+        titolo="Imparare a mangiare,"
+        em="una settimana alla volta."
+        lead="Un percorso gratuito in 12 tappe per costruire abitudini che restano, e 13 diete e regimi alimentari spiegati con quello che dicono davvero gli studi, dalla mediterranea alla chetogenica."
         sezioni={SEZIONI}
+        prima={<PercorsoEDiete />}
         dopo={<Strumenti />}
         azioni={[
-          { href: "/lettura-referti#guida-personale", label: "La tua guida personale", primary: true },
+          { href: alimHref("da-dove-parti"), label: "Comincia il percorso", primary: true },
+          { href: "/lettura-referti#guida-personale", label: "La tua guida personale" },
           { href: "/integratori", label: "Integratori, spiegati" },
           { href: "/guide", label: "Le guide agli esami" },
         ]}
@@ -169,6 +167,95 @@ function Strumenti() {
       <SezioneStrumento id="domande" kicker="Domande frequenti" titolo="Peso, proteine, girovita">
         <FaqVisibili faq={FAQ} />
       </SezioneStrumento>
+    </>
+  );
+}
+
+const FACILE: Record<string, string> = { facile: "Facile", media: "Un po' di impegno", impegnativa: "Impegnativa" };
+
+/** 11/12/2026: il percorso in 12 tappe e le 13 schede delle diete, subito sotto il titolo. */
+function PercorsoEDiete() {
+  const tappe = TAPPE.map((t) => ({ slug: t.slug, numero: t.numero, porta: t.porta, riga: t.riga, icona: t.icona, href: alimHref(t.slug) }));
+  return (
+    <>
+      <AlimSimboli />
+      <section id="percorso" className="ht-sec al" aria-labelledby="percorso-titolo">
+        <div className="ht-wrap">
+          <div className="ht-sec-h">
+            <p className="ht-kicker">Il percorso · 12 settimane · Gratis</p>
+            <h2 id="percorso-titolo">Dodici tappe, una a settimana</h2>
+            <p>Cinque minuti di lettura, un piccolo impegno, alcune cose da provare e spuntare. Niente calorie da contare e niente divieti: abitudini piccole che restano. Le spunte restano solo sul tuo telefono.</p>
+          </div>
+          <MappaPercorso tappe={tappe} />
+        </div>
+      </section>
+
+      <section id="diete" className="ht-sec al sn" aria-labelledby="diete-titolo">
+        <div className="ht-wrap">
+          <div className="ht-sec-h">
+            <p className="ht-kicker">Diete e regimi alimentari</p>
+            <h2 id="diete-titolo">Tredici diete, messe alla prova</h2>
+            <p>Per ognuna le stesse voci: che cosa si mangia, che cosa si toglie, quanto sono solide le prove, quanto è facile seguirla e chi deve parlarne prima con il medico.</p>
+          </div>
+          <ul className="al-diete">
+            {DIETE.map((d) => (
+              <li key={d.slug}>
+                <Link prefetch={false} href={alimHref(d.slug)} className="al-dieta">
+                  <span className="al-dieta-h">
+                    <Ic id={d.icona} />
+                    <span className="al-dieta-t">{d.porta}</span>
+                  </span>
+                  <span className="al-dieta-d">{d.riga}</span>
+                  <span className="al-badge-r">
+                    <span className="al-badge" data-prove={d.scheda.prove}>
+                      {PROVE_TESTO[d.scheda.prove]}
+                    </span>
+                    <span className="al-badge al-badge-line">{FACILE[d.scheda.facile]}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          <div className="sn-tab-w" id="confronto">
+            <div className="ml-numeri sn-tab" data-colonne={3}>
+              <table>
+                <caption className="sr-only">Le diete a confronto</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Dieta</th>
+                    <th scope="col">Prove</th>
+                    <th scope="col">Che cosa si toglie</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {DIETE.map((d) => (
+                    <tr key={d.slug}>
+                      <th scope="row" data-label="Dieta">
+                        <Link prefetch={false} href={alimHref(d.slug)}>{d.porta}</Link>
+                      </th>
+                      <td data-label="Prove">{PROVE_TESTO[d.scheda.prove]}</td>
+                      <td data-label="Che cosa si toglie">{d.scheda.tolti}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="sn-riquadro sn-riquadro-attenzione al-avviso" role="note">
+            <span className="sn-riquadro-ico" aria-hidden="true">
+              <Ic id="allarme" />
+            </span>
+            <div>
+              <p className="sn-riquadro-t">Prima di cambiare dieta</p>
+              <p className="sn-riquadro-d">
+                Se una dieta toglie interi gruppi di alimenti o promette molti chili in poche settimane, parlane prima con il medico o con un dietista. Vale soprattutto con il diabete, malattie dei reni o del fegato, in gravidanza, per ragazzi e anziani, e per chi ha avuto disturbi alimentari.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
     </>
   );
 }
