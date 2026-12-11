@@ -37,7 +37,7 @@ const FAQ = [
 
 export const metadata: Metadata = {
   title: "Alimentazione: il percorso e le diete",
-  description: "Un percorso gratuito in 12 tappe per imparare a mangiare bene, e 13 diete spiegate con le prove: mediterranea, chetogenica, digiuno intermittente, vegana e altre.",
+  description: "Un percorso gratuito in 12 tappe per imparare a mangiare bene, e 13 diete spiegate con le prove: mediterranea, chetogenica, digiuno intermittente, vegana.",
   alternates: { canonical: "/prevenzione/alimentazione" },
 };
 
