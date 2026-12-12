@@ -1,0 +1,127 @@
+/*
+ * Sezione movimento (12/12/2026, «sezione più debole»). Si appoggia a temi.css, malattie.css, sonno.css, stress.css
+ * (pastiglie, percorso) e strumenti.css. Prefissi mo- ed es- (esercizi). Testo mai sotto i 14 px, ogni elemento da
+ * toccare alto almeno 44 px; con il movimento ridotto gli omini non si muovono e le due posizioni restano visibili.
+ */
+
+/* ---------- Movimento con… ---------- */
+.mo-con{margin-top:1.6rem}
+.mo-con-l{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:900px){.mo-con-l{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.mo-con-a{display:flex;align-items:center;gap:.6rem;min-height:60px;height:100%;padding:.55rem .7rem;border-radius:16px;border:1.5px solid var(--color-line);background:var(--color-paper);color:inherit;text-decoration:none;transition:border-color .2s}
+.mo-con-a:hover{border-color:var(--ta)}
+.mo-con-a:focus-visible{outline:3px solid var(--color-focus);outline-offset:2px}
+.mo-con-t{font-weight:800;font-size:1rem;line-height:1.25;min-width:0}
+
+/* ---------- La settimana ---------- */
+.mo-sett{max-width:52rem}
+.mo-sett-num{list-style:none;margin:.75rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.4rem .9rem;font-size:.9375rem;color:var(--color-muted)}
+.mo-sett-num li{display:inline-flex;align-items:center;gap:.3rem}
+.mo-sett-num b{color:var(--color-ink);font-size:1.0625rem}
+.mo-sett-num svg{width:1rem;height:1rem;color:var(--color-teal-deep)}
+.mo-gruppi{margin-bottom:.6rem}
+.mo-att{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+@media (min-width:640px){.mo-att{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mo-att-b{display:grid;gap:.2rem;width:100%;min-height:56px;padding:.65rem .85rem;border-radius:16px;border:2px solid var(--color-line);background:var(--color-paper);color:var(--color-ink);text-align:left;cursor:pointer;font:inherit}
+.mo-att-b[aria-pressed="true"]{border-color:var(--color-teal);background:var(--color-mist);box-shadow:inset 0 0 0 1px var(--color-teal)}
+.mo-att-b:focus-visible,.mo-seduta:focus-visible,.mo-pm:focus-visible{outline:3px solid var(--color-focus);outline-offset:2px}
+.mo-att-t{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;font-weight:800;font-size:1rem;line-height:1.3}
+.mo-att-d{font-size:.9375rem;line-height:1.45;color:var(--color-muted)}
+.mo-int{justify-self:start;display:inline-flex;padding:.12rem .55rem;border-radius:999px;font-size:.875rem;font-weight:800;background:color-mix(in srgb,var(--color-teal) 14%,transparent);color:var(--color-teal-deep)}
+.mo-int[data-int="leggera"]{background:color-mix(in srgb,var(--color-muted) 14%,transparent);color:var(--color-muted)}
+.mo-int[data-int="intensa"]{background:color-mix(in srgb,#e0803a 18%,transparent);color:#9a4a12}
+:root[data-theme="dark"] .mo-int[data-int="intensa"]{color:#f5b27e}
+.mo-msg{padding:.55rem .8rem;border-radius:12px;background:color-mix(in srgb,var(--color-teal) 8%,transparent);color:var(--color-ink)}
+.mo-voci{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.mo-voci li{display:grid;grid-template-columns:3rem minmax(0,1fr) auto;align-items:center;gap:.5rem;padding:.1rem .1rem .1rem .6rem;border-radius:12px;border:1px solid var(--color-line)}
+.mo-voci-g{font-weight:800;font-size:.9375rem;color:var(--color-muted)}
+.mo-voci-t{font-size:1rem;line-height:1.35}
+.mo-voci .ss-link{min-width:44px;justify-content:center}
+.mo-riep{display:grid;gap:.35rem;padding:1rem 1.05rem;border-radius:18px;background:var(--color-mist)}
+.mo-riep.is-domenica{background:color-mix(in srgb,var(--color-teal) 16%,var(--color-paper));box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--color-teal) 40%,transparent)}
+.mo-riep .ht-kicker{margin:0}
+.mo-riep-t{margin:0;font-size:1.125rem;font-weight:700;line-height:1.45;color:var(--color-ink)}
+
+/* ---------- Intensità ---------- */
+@media (min-width:900px){.mo-int-box{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+.mo-parlare{display:grid;gap:8px}
+.mo-fatica{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.6rem}
+.mo-fatica input[type="range"]{width:100%;min-height:44px;padding:0;border:0;background:transparent;accent-color:var(--color-teal-deep)}
+.mo-pm{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--color-line);background:var(--color-paper);color:var(--color-ink);cursor:pointer}
+.mo-pm svg{width:20px;height:20px}
+.mo-fatica-n{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.8rem;margin:0;padding:.7rem .9rem;border-radius:16px;background:var(--color-mist);font-size:1.0625rem;line-height:1.45}
+.mo-fatica-n b{font-family:var(--font-fraunces),Georgia,serif;font-weight:500;font-size:2.2rem;line-height:1;color:var(--color-teal-deep);min-width:2.2ch;text-align:center}
+.mo-fatica-n[data-int="intensa"] b{color:#b4561a}
+.mo-fatica-n[data-int="massimo"]{background:color-mix(in srgb,var(--color-warn) 14%,transparent)}
+:root[data-theme="dark"] .mo-fatica-n[data-int="intensa"] b{color:#f5b27e}
+.mo-idee{margin:0;padding-left:1.2rem;display:grid;gap:.3rem;line-height:1.5}
+
+/* ---------- Percorso ---------- */
+.mo-perc{max-width:52rem}
+.mo-livelli{display:grid;gap:8px}
+@media (min-width:760px){.mo-livelli{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mo-consigliato{display:inline-flex;padding:.1rem .5rem;border-radius:999px;font-size:.8125rem;font-weight:800;background:var(--color-teal-deep);color:#fff}
+.mo-oggi{display:grid;gap:.45rem;padding:1.05rem 1.1rem 1.15rem;border-radius:18px;background:var(--color-mist)}
+.mo-oggi .ht-kicker{margin:0}
+.mo-sedute{list-style:none;margin:.2rem 0 0;padding:0;display:grid;gap:6px}
+.mo-seduta{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.75rem;width:100%;min-height:56px;padding:.45rem .7rem;border-radius:14px;border:1.5px solid var(--color-line);background:var(--color-paper);color:var(--color-ink);font:inherit;font-size:1rem;line-height:1.4;text-align:left;cursor:pointer}
+.mo-seduta-c{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--color-line);font-weight:800}
+.mo-seduta-c svg{width:18px;height:18px}
+.mo-seduta[aria-pressed="true"]{border-color:var(--color-teal-deep)}
+.mo-seduta[aria-pressed="true"] .mo-seduta-c{background:var(--color-teal-deep);border-color:var(--color-teal-deep);color:#fff}
+.mo-mappa{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.mo-mappa li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.7rem;padding:.25rem 0}
+.mo-mappa-n{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1.5px dashed var(--color-line);font-weight:800;font-size:.9375rem}
+.mo-mappa-n svg{width:18px;height:18px}
+.mo-mappa li[data-stato="fatta"] .mo-mappa-n{background:var(--color-teal-deep);border:1.5px solid var(--color-teal-deep);color:#fff}
+.mo-mappa li[data-stato="oggi"] .mo-mappa-n{border:2.5px solid var(--color-teal);box-shadow:0 0 0 4px color-mix(in srgb,var(--color-teal) 18%,transparent)}
+.mo-mappa li[data-stato="oggi"] .mo-mappa-t{font-weight:800}
+.mo-mappa-t{font-size:1rem;line-height:1.4}
+.mo-mappa-s{font-size:.875rem;color:var(--color-muted);font-weight:700}
+
+/* ---------- Promemoria ---------- */
+.mo-giorni{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.mo-giorni .st-chip{min-height:48px;padding:.2rem;font-size:.9375rem}
+
+/* ---------- Foglio «Prima di cominciare» ---------- */
+.mo-foglio{max-width:52rem}
+.mo-check{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.mo-check .st-toggle{align-items:flex-start;padding:.35rem 0;line-height:1.4}
+.mo-check .st-toggle input{margin-top:.1rem}
+.mo-foglio-carta{padding:1.2rem 1.25rem;border-radius:14px;border:1.5px dashed var(--color-line);background:var(--color-paper);color:var(--color-ink)}
+.mo-foglio-carta ul,.mo-foglio-carta ol{margin:.2rem 0 0;padding-left:1.25rem;display:grid;gap:.3rem;line-height:1.5}
+.mo-foglio-h{margin:0;font-family:var(--font-fraunces),Georgia,serif;font-size:1.5rem;font-weight:500}
+.mo-foglio-sub{margin:.2rem 0 0;font-size:.875rem;color:var(--color-muted)}
+.mo-foglio-k{margin:1rem 0 0;font-size:.875rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--color-muted)}
+.mo-foglio-righe{display:grid;gap:1.6rem;margin-top:1rem}
+.mo-foglio-righe span{display:block;border-bottom:1px solid var(--color-line)}
+@media print{
+  body *{visibility:hidden}
+  .mo-foglio-carta,.mo-foglio-carta *{visibility:visible}
+  .mo-foglio-carta{position:absolute;inset:0 auto auto 0;width:100%;border:0;padding:0;color:#000;background:#fff}
+}
+
+/* ---------- Esercizi disegnati ---------- */
+.es-lista{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+@media (min-width:700px){.es-lista{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1100px){.es-lista{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.es-card{display:grid;align-content:start;gap:.45rem;padding:1rem 1.05rem 1.15rem;border-radius:22px;border:1px solid var(--color-line);background:var(--color-paper)}
+.es-card .ht-kicker{margin:.2rem 0 0}
+.es-t{margin:0;font-size:1.25rem;font-weight:800;line-height:1.25}
+.es-svg{display:block;width:100%;height:auto;max-height:200px;border-radius:16px;background:var(--color-mist);fill:none;stroke:var(--color-ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.es-svg .es-ogg{stroke:var(--color-muted);stroke-width:3.5;opacity:.75}
+.es-svg .es-pav{stroke:var(--color-line);stroke-width:3}
+.es-svg .es-testa{fill:var(--color-paper)}
+.es-svg .es-a,.es-svg .es-b{animation:es-alterna 3.2s ease-in-out infinite}
+.es-svg .es-a{stroke:var(--color-teal-deep)}
+.es-svg .es-b{stroke:var(--color-teal-deep);animation-delay:-1.6s}
+@keyframes es-alterna{0%,38%{opacity:1}50%,88%{opacity:0}100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  .es-svg .es-a,.es-svg .es-b{animation:none}
+  .es-svg .es-a{opacity:.35}
+}
+.es-come{margin:0;padding-left:1.25rem;display:grid;gap:.3rem;font-size:1rem;line-height:1.5}
+.es-dl{margin:.2rem 0 0;display:grid;gap:.35rem}
+.es-dl div{display:grid;grid-template-columns:6.5rem minmax(0,1fr);gap:.5rem;font-size:.9375rem;line-height:1.45}
+.es-dl dt{font-weight:800;color:var(--color-muted)}
+.es-dl dd{margin:0}

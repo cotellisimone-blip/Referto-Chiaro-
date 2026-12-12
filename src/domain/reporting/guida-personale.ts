@@ -46,12 +46,17 @@ const isOut = (p: RangePosition) => p === "above-range" || p === "below-range";
 
 /** Esami del referto su cui l'alimentazione pesa, per le indicazioni generali (non la lipoproteina(a), che non cambia con la dieta). */
 const ALIMENTAZIONE = new Set(["colesterolo-totale", "colesterolo-hdl", "colesterolo-ldl", "colesterolo-non-hdl", "trigliceridi", "glicemia", "emoglobina-glicata", "acido-urico"]);
+/**
+ * 12/12/2026 (sezione movimento, punto 19): esami su cui pesa anche il movimento. Se uno è fuori dall'intervallo, la
+ * guida propone di cominciare il percorso del movimento dall'autovalutazione: una lettura, non una prescrizione.
+ */
+const MOVIMENTO = new Set(["colesterolo-totale", "colesterolo-hdl", "colesterolo-ldl", "colesterolo-non-hdl", "trigliceridi", "glicemia", "emoglobina-glicata"]);
 /** Esami dell'intestino: rimandano agli esami spiegati nella pagina dell'intestino. */
 const INTESTINO = new Set(["calprotectina-fecale", "sangue-occulto-nelle-feci", "helicobacter-pylori", "esami-per-la-celiachia"]);
 
 const TITOLI: Record<GuidaTema, string> = {
   integratori: "Integratori: solo dopo aver sentito il medico",
-  alimentazione: "Alimentazione, peso e forma",
+  alimentazione: "Alimentazione, movimento e forma",
   intestino: "Intestino e microbiota",
   esami: "Le guide ai tuoi esami",
   visita: "Per preparare la visita",
@@ -81,6 +86,7 @@ export function buildGuidaPersonale(explanation: Pick<Explanation, "items">): Gu
   const viste = new Set<string>();
   let cibo = false;
   let intestino = false;
+  let movimento: string | null = null;
 
   for (const it of explanation.items) {
     const guida = guideForExam(it.nameExact);
@@ -120,6 +126,8 @@ export function buildGuidaPersonale(explanation: Pick<Explanation, "items">): Gu
       }
     }
 
+    if (MOVIMENTO.has(guida.slug) && fuori && !movimento) movimento = guida.examName;
+
     if (INTESTINO.has(guida.slug) && !intestino) {
       intestino = true;
       righe.intestino.push({ titolo: "Gli esami dell’intestino", motivo: `Nel tuo referto c’è ${guida.examName}: quando lo chiede il medico, e gli altri esami che gli stanno accanto.`, href: "/prevenzione/intestino-e-microbiota#esami", fuori });
@@ -129,6 +137,14 @@ export function buildGuidaPersonale(explanation: Pick<Explanation, "items">): Gu
   // Esami legati all'alimentazione tutti dentro l'intervallo: restano le basi, che valgono per tutti.
   if (cibo && !righe.alimentazione.length) {
     righe.alimentazione.push({ titolo: "Le basi di una sana alimentazione", motivo: "Nel tuo referto ci sono esami legati anche a quello che mangi: le indicazioni generali, per tutti.", href: "/prevenzione/alimentazione#basi", fuori: false });
+  }
+  if (movimento) {
+    righe.alimentazione.push({
+      titolo: "Muoversi: da dove parti e otto settimane per cominciare",
+      motivo: `${movimento} è fuori dall’intervallo: anche il movimento conta, in generale. Sette domande per capire il tuo livello, poi un percorso da parlare con il medico.`,
+      href: "/prenditi-cura-di-te/movimento/autovalutazione-da-dove-parti",
+      fuori: true,
+    });
   }
   if (cibo) {
     righe.intestino.push({ titolo: "Equilibrio intestinale: fibre, fermentati, probiotici", motivo: "Le fibre sono tra le basi di un’alimentazione varia: che cosa sono e dove si trovano.", href: "/prevenzione/intestino-e-microbiota#a-tavola", fuori: false });

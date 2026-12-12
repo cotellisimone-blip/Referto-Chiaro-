@@ -8,7 +8,7 @@
  * I testi sulla salute sono BOZZE: li rivede un medico prima della pubblicazione, e la pagina lo dice.
  */
 
-export type DiarioSlug = "pressione" | "glicemia" | "cefalea" | "sonno" | "peso" | "respiro" | "intestino" | "stress";
+export type DiarioSlug = "pressione" | "glicemia" | "cefalea" | "sonno" | "peso" | "respiro" | "intestino" | "stress" | "movimento";
 
 export interface Passo {
   /** Chiave del disegno (src/components/diari/disegni.tsx). */
@@ -646,6 +646,79 @@ export const DIARI: Diario[] = [
       },
     ],
     promemoria: { orari: ["21:30"], giorni: 14, testo: "Diario della giornata: un minuto per te." },
+  },
+  {
+    // 12/12/2026 (sezione movimento): una voce per attività. Somma i minuti della settimana come l'OMS (intensi doppi),
+    // conta i giorni di forza e di equilibrio, i passi se la persona li scrive. Niente calorie, niente «abbastanza».
+    slug: "movimento",
+    nome: "Movimento",
+    titolo: "Il diario del",
+    em: "movimento.",
+    lead: "Che cosa hai fatto, per quanti minuti, con che fatica e come ti sei sentito dopo. Le somme della settimana le facciamo noi, come le contano le linee guida: un minuto intenso vale due moderati.",
+    perChi: "Per chi segue il percorso di otto settimane, ricomincia dopo una pausa o vuole mostrare al medico come si muove davvero.",
+    quando: "Ogni volta che ti muovi apposta, anche dieci minuti. Se il medico o il fisioterapista ti hanno dato un programma, segui il loro.",
+    tono: "es",
+    icona: "movimento",
+    passi: [
+      {
+        art: "mo-scelta",
+        titolo: "Che cosa hai fatto",
+        testo: "Scegli dall'elenco «che cosa conta»: camminare svelto, bici, ballo, orto, esercizi con la sedia. L'intensità abituale la mettiamo noi, tu puoi cambiarla.",
+      },
+      {
+        art: "mo-orologio",
+        titolo: "Quanti minuti",
+        testo: "Anche dieci minuti contano. Se hai fatto tre camminate nella giornata, scrivile una per una o tutte insieme.",
+      },
+      {
+        art: "mo-parlare",
+        titolo: "Con il test del parlare",
+        testo: "Se parli ma non canti è moderata, se dici poche parole alla volta è intensa. La fatica da 0 a 10 è facoltativa: serve a vedere come cambia nelle settimane.",
+      },
+      {
+        art: "mo-dopo",
+        titolo: "Come ti senti dopo",
+        testo: "Meglio, uguale, più stanco o con fastidi. Se un fastidio torna spesso, è una cosa da dire al medico, e il foglio la mette in vista.",
+      },
+      {
+        art: "s-settimane",
+        titolo: "Le settimane, poi il foglio",
+        testo: "Ogni settimana vedi i minuti verso i 150, i giorni di forza e quelli di equilibrio. Il foglio per il medico li mette in fila.",
+      },
+    ],
+    colonne: ["Giorno", "Attività", "Minuti", "Intensità", "Fatica (0–10)", "Come mi sento dopo", "Passi del giorno", "Note"],
+    calcoli: [
+      "I minuti di ogni settimana, da lunedì a domenica: i moderati contano uno, gli intensi due, i leggeri si vedono a parte.",
+      "Quante settimane intere sono arrivate a 150 minuti, i giorni con esercizi di forza e quelli di equilibrio.",
+      "La fatica media, la media dei passi nei giorni in cui li hai scritti, le attività che fai di più.",
+    ],
+    faq: [
+      {
+        d: "Perché un minuto intenso vale due?",
+        r: "Le linee guida dell'Organizzazione mondiale della sanità indicano 150–300 minuti moderati alla settimana, oppure 75–150 intensi, o un misto. Contare gli intensi due volte è il modo più semplice per sommarli.",
+      },
+      {
+        d: "La camminata lenta non conta?",
+        r: "Conta per stare meno seduti, e il diario la mostra. Nei 150 minuti entrano le attività almeno moderate: quelle in cui ti scaldi e respiri più svelto.",
+      },
+      {
+        d: "E se dopo ho dolore o fiato corto?",
+        r: "Segnalo in «come mi sento dopo» e nella nota, e parlane con il medico. Dolore al petto, fiato che non torna o svenimento durante lo sforzo: fermati e chiama il 112.",
+      },
+    ],
+    fonti: [
+      {
+        ente: "Organizzazione mondiale della sanità (OMS)",
+        titolo: "Linee guida su attività fisica e sedentarietà (2020)",
+        url: "https://www.who.int/publications/i/item/9789240015128",
+      },
+      {
+        ente: "Ministero della Salute",
+        titolo: "Prime linee di indirizzo nazionali sull'attività fisica",
+        url: "https://www.salute.gov.it/new/it/news-e-media/notizie/prime-linee-di-indirizzo-nazionali-sullattivita-fisica/",
+      },
+    ],
+    promemoria: { orari: ["18:00"], giorni: 56, testo: "Diario del movimento: che cosa hai fatto oggi?" },
   },
 ];
 

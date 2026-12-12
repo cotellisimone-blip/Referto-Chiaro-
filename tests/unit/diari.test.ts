@@ -41,7 +41,7 @@ const VIETATE = [
 
 describe("diari: catalogo", () => {
   it("sei diari, ognuno con cinque passi, fonti e promemoria", () => {
-    expect(DIARI.map((d) => d.slug)).toEqual(["pressione", "glicemia", "cefalea", "sonno", "peso", "respiro", "intestino", "stress"]);
+    expect(DIARI.map((d) => d.slug)).toEqual(["pressione", "glicemia", "cefalea", "sonno", "peso", "respiro", "intestino", "stress", "movimento"]);
     for (const d of DIARI) {
       expect(d.passi).toHaveLength(5);
       expect(d.fonti.length).toBeGreaterThanOrEqual(2);
@@ -310,6 +310,69 @@ describe("diario dello stress (11/12/2026)", () => {
     const d = getDiario("stress")!;
     const oggi = "2026-12-11";
     const bytes = await renderFoglioMedico(d, conId(vociEsempio(oggi)), { persona: "Tu", giorni: 14, oggi });
+    expect((await PDFDocument.load(bytes)).getPageCount()).toBeGreaterThan(0);
+    const vuoto = await renderDiarioVuoto(d);
+    expect((await PDFDocument.load(vuoto)).getPageCount()).toBeGreaterThan(0);
+  });
+});
+
+describe("diario del movimento (12/12/2026)", () => {
+  it("accetta solo attività dell'elenco, minuti plausibili e fatica da 0 a 10", () => {
+    const ok = (dati: unknown) => VoceInputSchema.safeParse({ diario: "movimento", at: "2026-12-12T18:00", dati }).success;
+    expect(ok({ attivita: "cammino-svelto", minuti: 30 })).toBe(true);
+    expect(ok({ attivita: "corsa", minuti: 20, intensita: "intensa", fatica: 7, dopo: "meglio", passi: 9000 })).toBe(true);
+    expect(ok({ attivita: "inventata", minuti: 30 })).toBe(false);
+    expect(ok({ attivita: "corsa", minuti: 0 })).toBe(false);
+    expect(ok({ attivita: "corsa", minuti: 601 })).toBe(false);
+    expect(ok({ attivita: "corsa", minuti: 20, fatica: 11 })).toBe(false);
+    expect(ok({ attivita: "corsa", minuti: 20, calorie: 300 })).toBe(false);
+  });
+
+  it("normalizza con l'intensità abituale dell'attività", async () => {
+    const { normalizza } = await import("@/domain/diari/voci");
+    const v = normalizza({ diario: "movimento", at: "2026-12-12T18:00", dati: { attivita: "salita", minuti: 10 } });
+    expect(v.dati).toEqual({ attivita: "salita", minuti: 10, intensita: "intensa", fatica: null, dopo: null, passi: null });
+  });
+
+  it("riepilogo: settimane da lunedì, intensi doppi, leggeri fuori dai 150, forza ed equilibrio", async () => {
+    const { riepilogoMovimento, lunediDi } = await import("@/domain/diari/voci");
+    expect(lunediDi("2026-12-12")).toBe("2026-12-07");
+    expect(lunediDi("2026-12-07")).toBe("2026-12-07");
+    const v = (at: string, attivita: string, minuti: number, intensita: "leggera" | "moderata" | "intensa", passi: number | null = null) => ({
+      id: at + attivita,
+      profileId: null,
+      diario: "movimento" as const,
+      at,
+      note: null,
+      createdAt: at,
+      dati: { attivita, minuti, intensita, fatica: 5, dopo: "meglio" as const, passi },
+    });
+    const voci = [
+      v("2026-11-30T18:00", "cammino-svelto", 100, "moderata", 6000),
+      v("2026-12-02T18:00", "corsa", 30, "intensa", 8000),
+      v("2026-12-03T18:00", "cammino-lento", 60, "leggera"),
+      v("2026-12-04T18:00", "esercizi-forza", 15, "moderata"),
+      v("2026-12-08T18:00", "tai-chi", 30, "leggera"),
+    ];
+    const r = riepilogoMovimento(voci, 28, "2026-12-12");
+    expect(r.settimane.map((s) => s.lunedi)).toEqual(["2026-11-30", "2026-12-07"]);
+    expect(r.settimane[0].minuti150).toBe(100 + 60 + 15);
+    expect(r.settimane[0].minutiTutti).toBe(100 + 30 + 60 + 15);
+    expect(r.settimane[0].giorniForza).toBe(1);
+    expect(r.settimane[1].giorniEquilibrio).toBe(1);
+    expect(r.settimaneA150).toBe(1);
+    expect(r.mediaPassi).toBe(7000);
+    expect(r.attivita[0].id).toBe("cammino-svelto");
+  });
+
+  it("gli esempi crescono e il foglio per il medico si genera", async () => {
+    const { riepilogoMovimento } = await import("@/domain/diari/voci");
+    const oggi = "2026-12-12";
+    const r = riepilogoMovimento(conId(vociEsempio(oggi)), 28, oggi);
+    expect(r.voci).toBe(18);
+    expect(r.settimane.length).toBeGreaterThanOrEqual(4);
+    const d = getDiario("movimento")!;
+    const bytes = await renderFoglioMedico(d, conId(vociEsempio(oggi)), { persona: "Tu", giorni: 28, oggi });
     expect((await PDFDocument.load(bytes)).getPageCount()).toBeGreaterThan(0);
     const vuoto = await renderDiarioVuoto(d);
     expect((await PDFDocument.load(vuoto)).getPageCount()).toBeGreaterThan(0);

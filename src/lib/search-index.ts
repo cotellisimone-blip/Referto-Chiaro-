@@ -6,6 +6,7 @@ import { MALATTIE, malattiaHref } from "@/content/malattie";
 import { VALORI, valoreHref } from "@/content/valori";
 import { AUTOVALUTAZIONI, SONNO_PAGINE } from "@/content/sonno";
 import { AUTOVALUTAZIONI_STRESS, STRESS_PAGINE, stressHref } from "@/content/stress";
+import { AUTOVALUTAZIONI_MOVIMENTO, MOVIMENTO_PAGINE, movimentoHref } from "@/content/movimento";
 import { ALIM_PAGINE, alimHref } from "@/content/alimentazione";
 import { MAIN_NAV, FOOTER_NAV, LEGAL_NAV, EXTRA_PAGES } from "@/components/site/nav";
 import { puntoDiPartenzaEnabled } from "@/lib/feature-flags";
@@ -24,6 +25,7 @@ const PAGE_CONTEXT: Record<string, string> = {
   "/punto-di-partenza": "Passo 1, gratis: poche domande e la tua mappa da portare al medico",
   "/prevenzione": "Passo 2, gratis: esami di base, screening per età, guide agli esami, promemoria",
   "/prenditi-cura-di-te": "Passo 5, gratis: sonno, alimentazione, intestino e microbiota, integratori e probiotici",
+  "/prenditi-cura-di-te/movimento": "Passo 5, gratis: da dove parti, percorso di 8 settimane, esercizi disegnati, minuti della settimana",
   "/prenditi-cura-di-te/stress": "Passo 5, gratis: respiro guidato, rilassamento, percorso di due settimane, diario e chi chiamare",
   "/lettura-referti": "Passo 3: il tuo referto spiegato riga per riga, in parole semplici",
   "/secondo-parere": mediciEnabled() ? "Passo 4: uno specialista verificato legge i tuoi documenti e ti risponde per iscritto, con un parere firmato" : "Passo 4, in arrivo: il secondo parere scritto di uno specialista. Lista d'attesa",
@@ -40,7 +42,7 @@ const PAGE_CONTEXT: Record<string, string> = {
   "/famiglia": "I referti di tutta la famiglia, i numeri nel tempo, i promemoria",
   "/strumenti/domande-per-il-medico": "Prepara la lista delle domande per la visita",
   "/malattie": "Dieci aree spiegate bene: pressione, diabete, mal di testa, sonno, peso, asma, colesterolo, tiroide, anemia, fegato",
-  "/diari": "Gratis: pressione, glicemia, mal di testa, sonno, peso, respiro, intestino, stress. Il foglio da stampare",
+  "/diari": "Gratis: pressione, glicemia, mal di testa, sonno, peso, respiro, intestino, stress, movimento. Il foglio da stampare",
 };
 
 /** Parole con cui si cerca una pagina senza conoscerne il nome. */
@@ -59,7 +61,7 @@ const PAGE_ALIASES: Record<string, string[]> = {
   "/referti/esempio": ["esempio", "prova", "demo", "pdf", "report"],
   "/contatti": ["assistenza", "aiuto", "email", "telefono", "scrivere"],
   "/strumenti": ["strumenti", "strumenti gratuiti", "gratis"],
-  "/diari": ["diario", "diari", "pressione", "misurare la pressione", "pressione a casa", "ipertensione", "glicemia a casa", "glucometro", "diabete", "mal di testa", "cefalea", "emicrania", "diario pressorio", "diario del sonno", "sonno", "insonnia", "dormire male", "peso", "pesarsi", "bilancia", "picco di flusso", "peak flow", "asma", "respiro", "intestino", "scala di bristol", "stitichezza", "diarrea", "pancia gonfia", "diario dello stress"],
+  "/diari": ["diario", "diari", "pressione", "misurare la pressione", "pressione a casa", "ipertensione", "glicemia a casa", "glucometro", "diabete", "mal di testa", "cefalea", "emicrania", "diario pressorio", "diario del sonno", "sonno", "insonnia", "dormire male", "peso", "pesarsi", "bilancia", "picco di flusso", "peak flow", "asma", "respiro", "intestino", "scala di bristol", "stitichezza", "diarrea", "pancia gonfia", "diario dello stress", "diario del movimento", "diario attività fisica"],
   "/glossario": ["glossario", "sigle", "parole", "dizionario", "significato"],
   "/malattie": ["malattie", "malattia", "disturbi", "patologie", "spiegazione malattie"],
 };
@@ -151,6 +153,15 @@ export function buildSearchIndex(): SearchItem[] {
       href: stressHref(a.slug),
       context: `Stress · ${a.domande.length} domande scritte da noi, con le fonti`,
       aliases: ["test stress", "test burnout", "questionario stress", `test ${a.porta.toLowerCase()}`],
+    })),
+    // 12/12/2026: la sezione movimento.
+    ...MOVIMENTO_PAGINE.map((p) => ({ kind: "malattia" as const, title: p.porta, href: movimentoHref(p.slug), context: `Movimento · ${shorten(p.riga, 70)}`, aliases: p.ricerche.slice(0, 3) })),
+    ...AUTOVALUTAZIONI_MOVIMENTO.map((a) => ({
+      kind: "malattia" as const,
+      title: `Autovalutazione: ${a.porta.toLowerCase()}`,
+      href: movimentoHref(a.slug),
+      context: `Movimento · ${a.domande.length} domande scritte da noi, con le fonti`,
+      aliases: ["test attività fisica", "quanto mi muovo", "test equilibrio", `test ${a.porta.toLowerCase()}`],
     })),
   ];
   // 5/12/2026 (punto 3): i valori alti o bassi, con le frasi che la gente scrive («tsh 6», «ferritina bassa sintomi»).

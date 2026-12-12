@@ -67,7 +67,7 @@ test("punto 8 · la ricerca trova gli integratori e, se non trova, propone le tr
   const campo = page.getByRole("dialog").locator("input[type=search]");
   await campo.fill("omega");
   await expect(page.getByRole("dialog").locator('a[href^="/integratori/"]').first()).toBeVisible();
-  await campo.fill("dolore al ginocchio");
+  await campo.fill("gomme da neve"); // 12/12/2026: «dolore al ginocchio» ora trova il movimento con l'artrosi
   const sezioni = page.getByTestId("search-sezioni");
   await expect(sezioni).toBeVisible();
   expect(await sezioni.locator("a").evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual(["/punto-di-partenza", "/prevenzione", "/lettura-referti", "/prenditi-cura-di-te"]); // 27/11/2026: i passi del percorso (senza medici, niente passo 4)

@@ -11,6 +11,7 @@ import {
   riepilogoIntestino,
   riepilogoSonno,
   riepilogoStress,
+  riepilogoMovimento,
   virgola,
   CAUSE_STRESS,
   type VoceDiario,
@@ -101,6 +102,16 @@ export function blocchiDiari(voci: VoceDiario[], oggi: string): BloccoDiario[] {
     if (st.cause[0]) r.push(`Ha pesato di più: ${st.cause.slice(0, 2).map((c) => CAUSE_STRESS[c.k].toLowerCase()).join(", ")}`);
     r.push(`Giorni con un gesto per sé: ${st.giorniConGesto}`);
     out.push({ diario: "stress", titolo: "Stress, ultimi 14 giorni", periodo: per(st.dal, st.al), righe: r });
+  }
+
+  const mo = riepilogoMovimento(voci, 28, oggi);
+  if (mo.voci) {
+    const forza = mo.settimane.reduce((a, x) => a + x.giorniForza, 0);
+    const r = [`Minuti per settimana (moderati, intensi doppi): ${mo.settimane.map((x) => x.minuti150).join(", ")}`, `Giorni attivi ${mo.giorniAttivi}; giorni con esercizi di forza ${forza}`];
+    if (mo.mediaPassi !== null) r.push(`Passi: media ${mo.mediaPassi.toLocaleString("it-IT")} in ${mo.giorniPassi} giorni`);
+    const peggio = mo.dopo.find((x) => x.k === "peggio");
+    if (peggio) r.push(`Dopo lo sforzo più stanco o con fastidi: ${peggio.n} ${peggio.n === 1 ? "volta" : "volte"}`);
+    out.push({ diario: "movimento", titolo: "Movimento, ultime 4 settimane", periodo: per(mo.dal, mo.al), righe: r });
   }
 
   return out;

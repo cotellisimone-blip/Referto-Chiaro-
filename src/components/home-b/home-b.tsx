@@ -45,7 +45,7 @@ const VUOI = [
   { label: "La pancia", href: "/prevenzione/intestino-e-microbiota#fibre" },
   { label: "Il peso", href: "/prevenzione/alimentazione#girovita" },
   { label: "Mangiare meglio", href: "/prevenzione/alimentazione#piatto" },
-  { label: "Muovermi di più", href: "/prenditi-cura-di-te/movimento#contatore" },
+  { label: "Muovermi di più", href: "/prenditi-cura-di-te/movimento/autovalutazione-da-dove-parti" },
   { label: "Lo stress", href: "/prenditi-cura-di-te/stress#respiro" },
   { label: "Capire un integratore", href: "/integratori#cerca" },
 ];
@@ -661,14 +661,14 @@ export function HomeB() {
               </span>
               <ul className="hb-tl" aria-label="Da leggere">
                 <li>
-                  <Link href="/prenditi-cura-di-te/movimento#conta">Che cosa conta come movimento</Link>
+                  <Link href="/prenditi-cura-di-te/movimento#settimana">Che cosa conta come movimento</Link>
                 </li>
                 <li>
-                  <Link href="/prenditi-cura-di-te/movimento#prima">Se hai una malattia del cuore</Link>
+                  <Link href="/prenditi-cura-di-te/movimento/dopo-un-problema-al-cuore">Muoversi dopo un problema al cuore</Link>
                 </li>
               </ul>
-              <Link href="/prenditi-cura-di-te/movimento#contatore" className="hb-inizia">
-                Conta i minuti <ArrowRight aria-hidden />
+              <Link href="/prenditi-cura-di-te/movimento/percorso-otto-settimane" className="hb-inizia">
+                Inizia: 8 settimane <ArrowRight aria-hidden />
               </Link>
             </div>
             <div className="hb-tile hb-tile-x hb-k-st">

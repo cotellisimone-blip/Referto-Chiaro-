@@ -246,6 +246,50 @@ const ART: Record<string, ReactNode> = {
       <path d="M100 52l4 4 8-10" />
     </>
   ),
+  // 12/12/2026, diario del movimento.
+  "mo-scelta": (
+    <>
+      <rect x="8" y="14" width="48" height="20" rx="10" {...S} />
+      <rect x="62" y="14" width="50" height="20" rx="10" {...F} />
+      <rect x="8" y="42" width="60" height="20" rx="10" {...F} />
+      <rect x="74" y="42" width="38" height="20" rx="10" {...F} />
+      <rect x="8" y="70" width="40" height="20" rx="10" {...F} />
+      <path d="M20 24l5 5 9-10" />
+    </>
+  ),
+  "mo-orologio": (
+    <>
+      <circle cx="60" cy="52" r="34" {...F} />
+      <circle cx="60" cy="52" r="34" />
+      <path d="M60 52V30M60 52l14 8" />
+      <path d="M60 52 L60 18 A34 34 0 0 1 89.4 35 Z" {...S} />
+      <path d="M52 10h16" />
+    </>
+  ),
+  "mo-parlare": (
+    <>
+      <circle cx="30" cy="34" r="12" {...F} />
+      <circle cx="30" cy="34" r="12" />
+      <path d="M30 46v24M30 54l-12 10M30 54l12 6M30 70l-10 18M30 70l12 16" />
+      <path d="M54 22h52a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6H70l-10 9v-9h-6a6 6 0 0 1-6-6V28a6 6 0 0 1 6-6z" {...F} />
+      <path d="M54 22h52a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6H70l-10 9v-9h-6a6 6 0 0 1-6-6V28a6 6 0 0 1 6-6z" />
+      <path d="M62 34h36M62 42h22" />
+    </>
+  ),
+  "mo-dopo": (
+    <>
+      <circle cx="28" cy="50" r="18" {...F} />
+      <circle cx="60" cy="50" r="18" {...S} />
+      <circle cx="92" cy="50" r="18" {...F} />
+      <path d="M20 54c4 5 12 5 16 0M52 52h16M84 58c4-5 12-5 16 0" />
+      <circle cx="22" cy="45" r="1.5" />
+      <circle cx="34" cy="45" r="1.5" />
+      <circle cx="54" cy="45" r="1.5" />
+      <circle cx="66" cy="45" r="1.5" />
+      <circle cx="86" cy="45" r="1.5" />
+      <circle cx="98" cy="45" r="1.5" />
+    </>
+  ),
   "s-settimane": (
     <>
       <rect x="10" y="12" width="100" height="70" rx="10" {...F} />
@@ -389,6 +433,12 @@ export function Disegno({ art, className }: { art: string; className?: string })
 export function DiariSimboli() {
   return (
     <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true" focusable="false">
+      {/* 12/12/2026: diario del movimento, una persona che cammina. */}
+      <symbol id="hb-i-movimento" viewBox="0 0 32 32">
+        <circle cx="16" cy="16" r="13" fill="currentColor" fillOpacity=".14" />
+        <circle cx="17.5" cy="7.5" r="2.4" />
+        <path d="M17 11l-2.5 7 4 3.5 1.5 6M14.5 18l-3 7M16.5 12.5l4.5 3 3-1M16 12.5l-4 2.5-1.5 3.5" />
+      </symbol>
       {/* 11/12/2026: diario dello stress, un'onda che si calma. */}
       <symbol id="hb-i-stress" viewBox="0 0 32 32">
         <circle cx="16" cy="16" r="12" fill="currentColor" fillOpacity=".14" />

@@ -26,7 +26,7 @@ const AREE: Area[] = [
   { href: "/prevenzione/intestino-e-microbiota", icon: Waves, k: "Gratis", t: "Intestino e microbiota", d: "Che cos’è il microbiota, fibre e cibi fermentati, i probiotici ceppo per ceppo.", art: ["Fibre", "Fermentati", "Probiotici"] },
   { href: "/integratori", icon: Pill, k: "Gratis", t: "Integratori e probiotici", d: `${INTEGRATORI.length} schede: che cosa sono, che cosa dicono gli studi, che cosa chiedere al medico.`, art: ["Vitamina D", "Ferro", "Omega-3"] },
   { href: "/prenditi-cura-di-te/stress", icon: Wind, k: "Gratis · percorso di due settimane", t: "Stress", d: "Respiro, rilassamento, un percorso di due settimane, il diario per il medico e chi chiamare quando pesa troppo.", art: ["Percorso «Rallentare»", "Diario dello stress", "Chiedere aiuto"] },
-  { href: "/prenditi-cura-di-te/movimento", icon: Footprints, k: "Gratis · contatore", t: "Movimento", d: "Quanto muoversi secondo l’Organizzazione mondiale della sanità, partendo da zero.", art: ["150 minuti", "Contatore", "Due settimane"] },
+  { href: "/prenditi-cura-di-te/movimento", icon: Footprints, k: "Gratis · percorso", t: "Movimento", d: "Da dove parti, un percorso di otto settimane su tre livelli, esercizi disegnati e il movimento con una malattia.", art: ["150 minuti", "8 settimane", "Esercizi"] },
 ];
 
 /**

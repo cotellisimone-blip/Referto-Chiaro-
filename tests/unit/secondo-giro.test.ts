@@ -75,7 +75,9 @@ describe("punto 1: la ricerca capisce come si scrive davvero", () => {
 describe("punto 1 · niente risultati a caso", () => {
   test("«mal di testa» non diventa «testosterone»: nessun risultato, e la ricerca propone le tre sezioni", () => {
     const index = buildSearchIndex();
-    for (const q of ["dolore al ginocchio", "pizza margherita"]) expect(searchSite(index, q, 6).items, q).toEqual([]);
+    // 12/12/2026: «dolore al ginocchio» ora trova la pagina del movimento con l'artrosi del ginocchio, e solo quella.
+    for (const q of ["gomme da neve", "pizza margherita"]) expect(searchSite(index, q, 6).items, q).toEqual([]);
+    expect(searchSite(index, "dolore al ginocchio", 6).items.map((i) => i.href)).toEqual(["/prenditi-cura-di-te/movimento/con-l-artrosi-del-ginocchio"]);
     // 21/11/2026: con i diari della salute «mal di testa» trova il diario, e solo quello (mai «testosterone»).
     // 22/11/2026: prima la pagina «Mal di testa» della sezione Malattie, poi il diario.
     const mdt = searchSite(index, "mal di testa", 6).items.map((i) => i.href);
