@@ -63,7 +63,7 @@ describe("sezione stress: le pagine (11/12/2026)", () => {
       }
       if (path.startsWith("/prenditi-cura-di-te/sonno/")) return Boolean(getSonnoPagina(path.slice("/prenditi-cura-di-te/sonno/".length)));
       if (path.startsWith("/malattie/")) return malattie.has(path.slice(10));
-      return ["/lettura-referti", "/integratori", "/famiglia", "/area-personale/diari/stress", "/diari/stress", "/strumenti/domande-per-il-medico", "/prevenzione/intestino-e-microbiota", "/prenditi-cura-di-te/movimento"].includes(path);
+      return ["/lettura-referti", "/integratori", "/famiglia", "/area-personale/diari/stress", "/diari/stress", "/strumenti/domande-per-il-medico", "/prevenzione/intestino-e-microbiota", "/prenditi-cura-di-te/movimento", "/prevenzione/screening/mi-hanno-richiamato"].includes(path);
     };
     for (const p of STRESS_PAGINE) {
       for (const s of p.sezioni) for (const b of s.blocchi) if ("vai" in b) expect(esiste(b.vai.href), `${p.slug} → ${b.vai.href}`).toBe(true);

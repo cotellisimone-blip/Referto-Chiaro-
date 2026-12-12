@@ -7,6 +7,7 @@ import { VALORI, valoreHref } from "@/content/valori";
 import { AUTOVALUTAZIONI, SONNO_PAGINE } from "@/content/sonno";
 import { AUTOVALUTAZIONI_STRESS, STRESS_PAGINE, stressHref } from "@/content/stress";
 import { AUTOVALUTAZIONI_MOVIMENTO, MOVIMENTO_PAGINE, movimentoHref } from "@/content/movimento";
+import { SCREENING_PAGINE, screeningHref } from "@/content/screening";
 import { ALIM_PAGINE, alimHref } from "@/content/alimentazione";
 import { MAIN_NAV, FOOTER_NAV, LEGAL_NAV, EXTRA_PAGES } from "@/components/site/nav";
 import { puntoDiPartenzaEnabled } from "@/lib/feature-flags";
@@ -27,6 +28,7 @@ const PAGE_CONTEXT: Record<string, string> = {
   "/prenditi-cura-di-te": "Passo 5, gratis: sonno, alimentazione, intestino e microbiota, integratori e probiotici",
   "/prenditi-cura-di-te/movimento": "Passo 5, gratis: da dove parti, percorso di 8 settimane, esercizi disegnati, minuti della settimana",
   "/prenditi-cura-di-te/stress": "Passo 5, gratis: respiro guidato, rilassamento, percorso di due settimane, diario e chi chiamare",
+  "/prevenzione/screening": "Passo 2, gratis: che cosa ti spetta, il prossimo invito, mammografia, HPV, colon, PSA, epatite C",
   "/lettura-referti": "Passo 3: il tuo referto spiegato riga per riga, in parole semplici",
   "/secondo-parere": mediciEnabled() ? "Passo 4: uno specialista verificato legge i tuoi documenti e ti risponde per iscritto, con un parere firmato" : "Passo 4, in arrivo: il secondo parere scritto di uno specialista. Lista d'attesa",
   "/guide": "Che cosa misura un esame e come si legge, con le fonti",
@@ -54,6 +56,7 @@ const PAGE_ALIASES: Record<string, string[]> = {
   "/lettura-referti": ["referto", "referti", "analisi", "esami del sangue", "caricare", "carica", "capisci il tuo referto", "spiegazione"],
   "/secondo-parere": ["secondo parere", "seconda opinione", "second opinion", "specialista", "cardiologo", "endocrinologo", "oncologo", "ortopedico", "gastroenterologo", "medico", "medici", "parere scritto", "dottore", "dottoressa", "visita", "specialista"],
   "/prenditi-cura-di-te/stress": ["stress", "come gestire lo stress", "ansia", "ansia cosa fare", "burnout", "burnout sintomi", "rilassamento", "respirazione", "respiro guidato", "psicologo", "bonus psicologo", "telefono amico", "tensione"],
+  "/prevenzione/screening": ["screening", "screening gratuiti", "che screening devo fare", "screening per età", "invito screening", "lettera ats", "prevenzione tumori", "registro screening"],
   "/integratori": ["integratori", "integratore", "vitamine", "supplementi"],
   "/prezzi": ["costo", "costa", "quanto costa", "tariffe", "pagare", "prezzo", "listino", "pagamento", "abbonamento", "gratis"],
   "/accedi": ["accedi", "accesso", "entra", "login", "account", "registrazione", "registrarsi", "password"],
@@ -154,6 +157,8 @@ export function buildSearchIndex(): SearchItem[] {
       context: `Stress · ${a.domande.length} domande scritte da noi, con le fonti`,
       aliases: ["test stress", "test burnout", "questionario stress", `test ${a.porta.toLowerCase()}`],
     })),
+    // 12/12/2026: la sezione screening.
+    ...SCREENING_PAGINE.map((p) => ({ kind: "malattia" as const, title: p.porta, href: screeningHref(p.slug), context: `Screening · ${shorten(p.riga, 70)}`, aliases: p.ricerche.slice(0, 3) })),
     // 12/12/2026: la sezione movimento.
     ...MOVIMENTO_PAGINE.map((p) => ({ kind: "malattia" as const, title: p.porta, href: movimentoHref(p.slug), context: `Movimento · ${shorten(p.riga, 70)}`, aliases: p.ricerche.slice(0, 3) })),
     ...AUTOVALUTAZIONI_MOVIMENTO.map((a) => ({

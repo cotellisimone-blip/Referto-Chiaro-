@@ -287,6 +287,7 @@ export const ASPETTARE_UN_REFERTO: StressPagina = {
           stile: "numeri",
         },
         { vai: { href: "/strumenti/domande-per-il-medico", titolo: "Prepara le domande per il medico", testo: "Uno strumento gratis per scrivere i tuoi dubbi e portarli alla visita." } },
+        { vai: { href: "/prevenzione/screening/mi-hanno-richiamato", titolo: "Ti hanno richiamato dopo uno screening?", testo: "Che cosa vuol dire un richiamo, i numeri a pallini e che cosa succede dopo." } },
       ],
     },
     {

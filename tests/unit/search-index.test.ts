@@ -13,7 +13,8 @@ describe("ricerca del sito", () => {
     // 11/12/2026: +25 pagine del percorso alimentazione (circa 3 KB).
     // 11/12/2026: +14 pagine e test della sezione stress (circa 2,5 KB).
     // 12/12/2026: +22 pagine e test della sezione movimento (circa 5,5 KB).
-    expect(JSON.stringify(index).length).toBeLessThan(105_000);
+    // 12/12/2026: +17 pagine della sezione screening (circa 3,5 KB).
+    expect(JSON.stringify(index).length).toBeLessThan(112_000);
   });
 
   it("una sigla trova prima la guida esatta", () => {

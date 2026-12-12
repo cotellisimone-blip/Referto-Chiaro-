@@ -56,7 +56,8 @@ const SEZIONI: TemaSezione[] = [
     titolo: "Gli screening arrivano su invito",
     testo: "L’ATS o l’ASL ti scrive quando è il momento. Se l’invito non arriva, chiedi al medico o al centro screening della tua zona.",
     voci: [
-      { titolo: "Seno, collo dell’utero, colon retto", testo: "Per chi sono, ogni quanto, e come funziona l’invito.", href: "/prevenzione/screening", go: "Gli screening" },
+      { titolo: "Che cosa ti spetta, e quando", testo: "Anno di nascita e Regione: gli screening gratuiti per te o per un familiare, con il prossimo invito.", href: "/prevenzione/screening#che-cosa-mi-spetta", go: "Scoprilo" },
+      { titolo: "Se l’invito non arriva", testo: "Perché succede e a chi chiedere, anche per entrare nel programma senza aspettare.", href: "/prevenzione/screening/l-invito-non-arriva", go: "A chi chiedere" },
       { titolo: "Vaccinazioni per gli adulti", testo: "Alcune sono gratuite per età o per condizione: chiedi al medico o al centro vaccinale." },
     ],
   },

@@ -65,7 +65,7 @@ const FOOTER_NAV_ALL = {
   ],
   Gratis: [
     { href: "/prevenzione/esami-di-base", label: "Esami di base" },
-    { href: "/prevenzione/screening", label: "Screening gratuiti" },
+    { href: "/prevenzione/screening", label: "Screening: che cosa ti spetta" },
     { href: "/prevenzione/calendario", label: "Calendario della prevenzione" },
     { href: "/prenditi-cura-di-te/sonno", label: "Sonno" },
     { href: "/prevenzione/alimentazione", label: "Alimentazione" },

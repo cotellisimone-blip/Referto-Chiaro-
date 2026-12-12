@@ -51,6 +51,17 @@ const ALIMENTAZIONE = new Set(["colesterolo-totale", "colesterolo-hdl", "coleste
  * guida propone di cominciare il percorso del movimento dall'autovalutazione: una lettura, non una prescrizione.
  */
 const MOVIMENTO = new Set(["colesterolo-totale", "colesterolo-hdl", "colesterolo-ldl", "colesterolo-non-hdl", "trigliceridi", "glicemia", "emoglobina-glicata"]);
+/**
+ * 12/12/2026 (sezione screening, punto 17): esami che sono anche uno screening. La guida aggiunge la pagina del
+ * programma: che cosa succede dopo, quando torna l'invito, il registro. Non legge l'esito.
+ */
+const SCREENING: Record<string, string> = {
+  mammografia: "seno-mammografia",
+  "pap-test-e-hpv-test": "collo-dell-utero-test-hpv",
+  "sangue-occulto-nelle-feci": "colon-retto-sangue-occulto",
+  colonscopia: "colon-retto-sangue-occulto",
+  psa: "prostata-psa",
+};
 /** Esami dell'intestino: rimandano agli esami spiegati nella pagina dell'intestino. */
 const INTESTINO = new Set(["calprotectina-fecale", "sangue-occulto-nelle-feci", "helicobacter-pylori", "esami-per-la-celiachia"]);
 
@@ -124,6 +135,12 @@ export function buildGuidaPersonale(explanation: Pick<Explanation, "items">): Gu
           fuori,
         });
       }
+    }
+
+    const scr = SCREENING[guida.slug];
+    if (scr && !viste.has(`s:${scr}`)) {
+      viste.add(`s:${scr}`);
+      righe.esami.push({ titolo: `${guida.examName} e lo screening`, motivo: "Se l’esame fa parte di uno screening: che cosa succede dopo, quando torna l’invito e come segnarlo nel registro.", href: `/prevenzione/screening/${scr}`, fuori: false });
     }
 
     if (MOVIMENTO.has(guida.slug) && fuori && !movimento) movimento = guida.examName;

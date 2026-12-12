@@ -51,6 +51,12 @@ const PASSI = [
     l: "I promemoria",
   },
   {
+    t: "Tieni in ordine i suoi screening",
+    d: "Mammografia, sangue occulto, PSA: aggiungi il tuo genitore nel registro degli screening, segna l’ultimo esame e vedi quando torna l’invito. Resta sul tuo telefono.",
+    href: "/prevenzione/screening#che-cosa-mi-spetta",
+    l: "Il registro degli screening",
+  },
+  {
     t: "Prepara la visita",
     d: "Prima di andare dal medico, scrivete insieme che cosa è cambiato e che cosa volete chiedere. Il foglio sta in una pagina: si stampa o si mostra dal telefono.",
     href: "/strumenti/preparati-alla-visita",
