@@ -5,8 +5,15 @@ import { cleanTitle, findOlderTwin } from "@/domain/pipeline/titolo";
 import { enrichReport } from "@/domain/reporting/enrich";
 import { buildGuidaPersonale } from "@/domain/reporting/guida-personale";
 import { tickJobs } from "@/domain/pipeline/worker";
-import { assignDocument } from "@/domain/famiglia/repository";
+import { assignDocument, listPersone } from "@/domain/famiglia/repository";
 import { SELF_ID } from "@/domain/famiglia/persone";
+
+/** 12/12/2026 (Segui un genitore, punto 17): il referto è nella scheda di un genitore o di un nonno? */
+async function seguiGenitore(userId: string, profileId: string | null | undefined): Promise<boolean> {
+  if (!profileId || profileId === SELF_ID) return false;
+  const p = (await listPersone(userId)).find((x) => x.id === profileId);
+  return p?.relation === "genitore" || p?.relation === "nonno";
+}
 
 export async function GET(_req: Request, ctx: RouteContext<"/api/v1/area/documents/[id]">) {
   const g = await requireUser();
@@ -29,7 +36,7 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/v1/area/documen
         previous: others.map((d) => ({ document: d.extracted!, confirmedObservationIds: d.verification!.confirmedObservationIds })),
       }),
       // 19/11/2026: la guida personale è inclusa nel report a pagamento, senza costi in più.
-      guida: buildGuidaPersonale(ready.explanation),
+      guida: buildGuidaPersonale(ready.explanation, { perGenitore: await seguiGenitore(g.user.id, doc.profileId) }),
     };
   }
   // Terzo giro, punto 4: lo stesso referto (stessa data, stesse righe) già presente per la stessa persona.

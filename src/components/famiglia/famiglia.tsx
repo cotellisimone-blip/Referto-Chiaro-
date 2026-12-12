@@ -8,8 +8,10 @@ import {
   FilePlus2,
   FileText,
   LineChart,
+  ListChecks,
   Loader2,
   Lock,
+  NotebookPen,
   ShieldCheck,
   Trash2,
   UserPlus,
@@ -153,6 +155,28 @@ export function Famiglia() {
                   <FilePlus2 aria-hidden className="h-4 w-4" /> Aggiungi un
                   referto
                 </Link>
+                {/* 12/12/2026 (Segui un genitore, punto 15): i diari della persona, dalla sua scheda. */}
+                <Link
+                  href={
+                    p.relation === "io"
+                      ? "/area-personale/diari"
+                      : `/area-personale/diari?persona=${p.id}`
+                  }
+                  className="btn btn-ghost btn-sm"
+                  data-testid="famiglia-diari"
+                >
+                  <NotebookPen aria-hidden className="h-4 w-4" /> Diari
+                </Link>
+                {p.relation === "genitore" || p.relation === "nonno" ? (
+                  <Link
+                    href="/famiglia/segui-un-genitore#strumenti"
+                    className="btn btn-ghost btn-sm"
+                    data-testid="famiglia-strumenti-genitore"
+                  >
+                    <ListChecks aria-hidden className="h-4 w-4" /> Medicine,
+                    busta, calendario
+                  </Link>
+                ) : null}
                 {p.relation !== "io" ? (
                   <ConfirmButton
                     className="btn btn-ghost btn-sm text-danger"

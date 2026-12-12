@@ -1,0 +1,22 @@
+/** Fonti della sezione «Segui un genitore» (12/12/2026). URL trovati il 12/12/2026. */
+export const INPS_104 = { ente: "INPS", titolo: "Permessi per assistere familiari con disabilità grave (legge 104)", url: "https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50098.indennit-per-permessi-fruiti-dai-lavoratori-per-assistere-familiari-disabili-in-situazione-di-gravit-o-fruiti-dai-lavoratori-disabili.html" };
+export const INPS_ACCOMPAGNAMENTO = { ente: "INPS", titolo: "Indennità di accompagnamento agli invalidi civili", url: "https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.indennit-di-accompagnamento-agli-invalidi-civili.html" };
+export const INPS_RIFORMA = { ente: "INPS", titolo: "Riforma della disabilità: la fase sperimentale", url: "https://inps.it/it/it/inps-comunica/dossier/riforma-della-disabilita/fase-sperimentale.html" };
+export const GIUSTIZIA_ADS = { ente: "Ministero della giustizia", titolo: "Amministratore di sostegno: come fare", url: "https://www.giustizia.it/giustizia/page/it/come_fare_per_amministratore_sostegno" };
+export const ATS_BRESCIA_ADS = { ente: "ATS Brescia", titolo: "Guida all'amministrazione di sostegno (2024)", url: "https://www.ats-brescia.it/documents/3432658/8053959/2024_Guida_ADS_ATS+Brescia.pdf/90a76509-c191-271c-fd59-7cc4eaef0c0b" };
+export const CAMERA_CAREGIVER = { ente: "Camera dei deputati", titolo: "Disegno di legge sul caregiver familiare (A.C. 2789)", url: "https://documenti.camera.it/leg19/pdl/pdf/leg.19.pdl.camera.2789_A.19PDL0203840.pdf" };
+export const ANSA_CAREGIVER = { ente: "ANSA", titolo: "Caregiver: il 22 e 23 dicembre in aula al Senato (11/12/2026)", url: "https://www.ansa.it/sito/notizie/cronaca/2026/12/11/locatelli-il-22-e-23-dicembre-in-aula-al-senato-provvedimento-su-caregiver_a57a4237-ad53-4e20-92a7-c7ed35741cea.html" };
+export const ISS_CDCD = { ente: "Istituto superiore di sanità", titolo: "Mappa dei servizi per le demenze (CDCD)", url: "https://www.epicentro.iss.it/demenza/mappa-cdcd" };
+export const PIANO_DEMENZE = { ente: "Ministero della salute", titolo: "Piano nazionale demenze", url: "https://www.salute.gov.it/new/it/tema/demenze/piano-nazionale-demenze/" };
+export const NHS_DEMENZA = { ente: "NHS", titolo: "Worried someone has dementia", url: "https://www.nhs.uk/conditions/dementia/about-dementia/worried-someone-has-dementia" };
+export const NHS_CADUTE = { ente: "NHS", titolo: "Falls", url: "https://www.nhs.uk/conditions/Falls/" };
+export const ISS_CADUTE = { ente: "Istituto superiore di sanità (PASSI d'Argento)", titolo: "Le cadute nelle persone con più di 65 anni", url: "https://www.epicentro.iss.it/passi-argento/dati/cadute" };
+export const AIFA_ANZIANI = { ente: "AIFA", titolo: "Studio AIFA sulla correttezza delle cure negli anziani", url: "https://www.aifa.gov.it/-/studio-aifa-fotografa-correttezza-cure-nella-popolazione-anziana" };
+export const AIFA_OSMED = { ente: "AIFA", titolo: "Rapporto OsMed 2025 sull'uso dei farmaci", url: "https://www.aifa.gov.it/-/aifa-pubblica-rapporto-osmed-2025" };
+export const NHS_PAUSA = { ente: "NHS", titolo: "Carer breaks and respite care", url: "https://www.nhs.uk/social-care-and-support/support-and-benefits-for-carers/carer-breaks-and-respite-care" };
+export const MIND_CAREGIVER = { ente: "Mind", titolo: "Carers: looking after yourself", url: "https://www.mind.org.uk/information-support/helping-someone-else/carers-friends-family-coping-support/looking-after-yourself/" };
+export const NHS_DIMISSIONE = { ente: "NHS", titolo: "Being discharged from hospital", url: "https://www.nhs.uk/nhs-services/hospitals/going-into-hospital/being-discharged-from-hospital" };
+export const NHS_DIMISSIONE_PIANO = { ente: "NHS", titolo: "Planning to leave hospital", url: "https://www.nhs.uk/social-care-and-support/care-after-a-hospital-stay/planning-to-leave-hospital/" };
+export const LOMBARDIA_ONLINE = { ente: "Regione Lombardia", titolo: "Servizi sanitari online e Fascicolo sanitario", url: "https://www.regione.lombardia.it/sanita/prenotazioni-e-tempi-d-attesa/servizi-sanitari-online-regione-lombardia" };
+export const ATS_BRIANZA_ADI = { ente: "ATS Brianza", titolo: "Cure domiciliari", url: "https://www.ats-brianza.it/en/cure-domiciliari-cure-palliative.html" };
+export const TOSCANA_ADI = { ente: "Regione Toscana", titolo: "Assistenza domiciliare", url: "https://www.regione.toscana.it/assistenza-domiciliare" };

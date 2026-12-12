@@ -8,6 +8,7 @@ import { AUTOVALUTAZIONI, SONNO_PAGINE } from "@/content/sonno";
 import { AUTOVALUTAZIONI_STRESS, STRESS_PAGINE, stressHref } from "@/content/stress";
 import { AUTOVALUTAZIONI_MOVIMENTO, MOVIMENTO_PAGINE, movimentoHref } from "@/content/movimento";
 import { SCREENING_PAGINE, screeningHref } from "@/content/screening";
+import { GENITORE_PAGINE, genitoreHref } from "@/content/genitore";
 import { ALIM_PAGINE, alimHref } from "@/content/alimentazione";
 import { GLOSSARY_UPDATED, PAGES_UPDATED, absoluteUrl, glossaryIndexable, guideIndexable, indexingEnabled, integratoreIndexable, malattiaIndexable, valoreIndexable } from "@/lib/seo";
 import { VALORI, valoreHref } from "@/content/valori";
@@ -43,6 +44,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...GUIDES.filter((g) => guideIndexable(g)).map((g) => ({ url: absoluteUrl(`/guide/${g.slug}`), lastModified: new Date(g.lastUpdated), changeFrequency: "monthly" as const, priority: 0.6 })),
     // 12/12/2026: la sezione screening, con la stessa regola (fuori finché un medico non rivede il sito).
     ...SCREENING_PAGINE.filter((p) => malattiaIndexable(p)).map((p) => ({ url: absoluteUrl(screeningHref(p.slug)), lastModified: new Date(p.aggiornato), changeFrequency: "monthly" as const, priority: 0.6 })),
+    // 12/12/2026: la sezione «Segui un genitore», con la stessa regola.
+    ...GENITORE_PAGINE.filter((p) => malattiaIndexable(p)).map((p) => ({ url: absoluteUrl(genitoreHref(p.slug)), lastModified: new Date(p.aggiornato), changeFrequency: "monthly" as const, priority: 0.6 })),
     ...INTEGRATORI.filter((i) => integratoreIndexable(i)).map((i) => ({ url: absoluteUrl(`/integratori/${i.slug}`), lastModified: new Date(i.lastUpdated), changeFrequency: "monthly" as const, priority: 0.6 })),
     // 22/11/2026: le pagine per malattia solo quando un medico le ha rivedute.
     ...MALATTIE.filter((m) => malattiaIndexable(m)).map((m) => ({ url: absoluteUrl(malattiaHref(m.slug)), lastModified: new Date(m.aggiornato), changeFrequency: "monthly" as const, priority: 0.7 })),

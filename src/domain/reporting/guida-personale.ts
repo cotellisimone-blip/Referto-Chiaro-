@@ -92,7 +92,16 @@ const INTEGRATORE_DIRETTO: Record<string, string> = {
   folati: "acido-folico",
 };
 
-export function buildGuidaPersonale(explanation: Pick<Explanation, "items">): GuidaPersonale {
+/**
+ * 12/12/2026 (sezione «Segui un genitore», punto 17): se il referto è nella scheda di un genitore o di un nonno, la
+ * guida aggiunge, nel gruppo della visita, gli strumenti di chi lo segue. Non dice niente sul genitore: sono le
+ * pagine per tenere in ordine medicine, emergenze e controlli.
+ */
+export interface OpzioniGuida {
+  perGenitore?: boolean;
+}
+
+export function buildGuidaPersonale(explanation: Pick<Explanation, "items">, opzioni: OpzioniGuida = {}): GuidaPersonale {
   const righe: Record<GuidaTema, GuidaRiga[]> = { integratori: [], alimentazione: [], intestino: [], esami: [], visita: [] };
   const viste = new Set<string>();
   let cibo = false;
@@ -174,6 +183,13 @@ export function buildGuidaPersonale(explanation: Pick<Explanation, "items">): Gu
     { titolo: "Preparati alla visita", motivo: "In due minuti: che cosa portare, che cosa dire, che cosa chiedere.", href: "/strumenti/preparati-alla-visita", fuori: false },
     { titolo: "Le domande per il medico", motivo: "Più sotto, in questo report: sono legate ai tuoi esami.", href: "#domande-medico", fuori: false },
   );
+  if (opzioni.perGenitore) {
+    righe.visita.push(
+      { titolo: "Il foglio delle sue medicine", motivo: "Questo referto è nella scheda di un tuo familiare: tutte le sue medicine in un foglio, da portare alla visita.", href: "/famiglia/segui-un-genitore/prende-molte-medicine#strumento", fuori: false },
+      { titolo: "La busta per il pronto soccorso", motivo: "Una copia di questo referto, con medicine, allergie e contatti, vicino alla porta.", href: "/famiglia/segui-un-genitore/busta-per-il-pronto-soccorso#strumento", fuori: false },
+      { titolo: "Il calendario dei suoi controlli", motivo: "Se il medico chiede di ripetere l’esame, segna la data con il promemoria.", href: "/famiglia/segui-un-genitore/abita-lontano#strumento", fuori: false },
+    );
+  }
 
   const gruppi = ORDINE.filter((t) => righe[t].length).map((tema) => ({
     tema,

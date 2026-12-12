@@ -8,6 +8,7 @@ import { AUTOVALUTAZIONI, SONNO_PAGINE } from "@/content/sonno";
 import { AUTOVALUTAZIONI_STRESS, STRESS_PAGINE, stressHref } from "@/content/stress";
 import { AUTOVALUTAZIONI_MOVIMENTO, MOVIMENTO_PAGINE, movimentoHref } from "@/content/movimento";
 import { SCREENING_PAGINE, screeningHref } from "@/content/screening";
+import { GENITORE_PAGINE, genitoreHref } from "@/content/genitore";
 import { ALIM_PAGINE, alimHref } from "@/content/alimentazione";
 import { MAIN_NAV, FOOTER_NAV, LEGAL_NAV, EXTRA_PAGES } from "@/components/site/nav";
 import { puntoDiPartenzaEnabled } from "@/lib/feature-flags";
@@ -38,7 +39,7 @@ const PAGE_CONTEXT: Record<string, string> = {
   "/servizi/visita-a-domicilio": "Un medico di medicina generale a casa tua, a Brescia città",
   "/prezzi": "Quanto costa far spiegare un referto e che cosa è gratis",
   "/inizia": "Ti aiutiamo a scegliere da dove cominciare",
-  "/famiglia/segui-un-genitore": "Segui la salute di un genitore, anche da lontano: madre, padre, anziano, esami, visite, promemoria",
+  "/famiglia/segui-un-genitore": "Gratis: foglio delle medicine, busta per il pronto soccorso, cadute, ricovero, memoria, 104, assistenza a casa",
   "/cura-privata-o-un-ai-gratuita": "Perché non un’AI gratuita? Che cosa facciamo in più, e quando basta la risposta gratuita",
   "/strumenti/preparati-alla-visita": "Gratis: cosa portare e cosa chiedere, in 2 minuti",
   "/famiglia": "I referti di tutta la famiglia, i numeri nel tempo, i promemoria",
@@ -49,6 +50,7 @@ const PAGE_CONTEXT: Record<string, string> = {
 
 /** Parole con cui si cerca una pagina senza conoscerne il nome. */
 const PAGE_ALIASES: Record<string, string[]> = {
+  "/famiglia/segui-un-genitore": ["genitore anziano", "caregiver", "assistere un genitore", "anziano", "badante", "legge 104", "invalidità", "foglio medicine", "busta pronto soccorso"],
   "/famiglia": ["famiglia", "genitore", "mamma", "papà", "andamento", "nel tempo", "storico", "promemoria", "archivio"],
   "/punto-di-partenza": ["check-up", "checkup", "controlli", "da dove partire", "esami da fare", "scheda per il medico"],
   "/prevenzione": ["prevenzione", "prevenire", "controlli periodici", "esami da fare", "controlli per te", "esami per età"],
@@ -159,6 +161,8 @@ export function buildSearchIndex(): SearchItem[] {
     })),
     // 12/12/2026: la sezione screening.
     ...SCREENING_PAGINE.map((p) => ({ kind: "malattia" as const, title: p.porta, href: screeningHref(p.slug), context: `Screening · ${shorten(p.riga, 70)}`, aliases: p.ricerche.slice(0, 3) })),
+    // 12/12/2026: la sezione «Segui un genitore».
+    ...GENITORE_PAGINE.map((p) => ({ kind: "malattia" as const, title: p.porta, href: genitoreHref(p.slug), context: `Segui un genitore · ${shorten(p.riga, 70)}`, aliases: p.ricerche.slice(0, 3) })),
     // 12/12/2026: la sezione movimento.
     ...MOVIMENTO_PAGINE.map((p) => ({ kind: "malattia" as const, title: p.porta, href: movimentoHref(p.slug), context: `Movimento · ${shorten(p.riga, 70)}`, aliases: p.ricerche.slice(0, 3) })),
     ...AUTOVALUTAZIONI_MOVIMENTO.map((a) => ({

@@ -76,6 +76,18 @@ const SEZIONI: TemaSezione[] = [
     ],
   },
   {
+    // 12/12/2026 (Segui un genitore, punto 10): l'aiuto a casa per un genitore, con i servizi pubblici della sua zona.
+    id: "assistenza",
+    kicker: "Per un genitore anziano",
+    titolo: "Assistenza a casa e servizi sociali",
+    testo: "Le cure a casa le attiva il medico di famiglia con il distretto dell’ASL; l’aiuto per la vita di tutti i giorni si chiede ai servizi sociali del Comune dove vive il genitore.",
+    voci: [
+      { titolo: "Cure domiciliari", tag: "Gratuite", testo: "Infermiere, medico e fisioterapista a casa, quando uscire è difficile. Le chiede il medico di famiglia o il reparto alla dimissione.", href: "/famiglia/segui-un-genitore/assistenza-a-casa", go: "Chi fa che cosa" },
+      { titolo: "Servizi sociali del Comune", testo: "Assistenza domiciliare, pasti, telesoccorso, centri diurni, trasporto per le visite. Spesso la quota dipende dall’ISEE." },
+      { titolo: "Le carte da fare", testo: "Invalidità civile, accompagnamento, permessi della 104, amministratore di sostegno: un patronato ti aiuta gratis.", href: "/famiglia/segui-un-genitore/le-carte-e-i-diritti", go: "Le carte e i diritti" },
+    ],
+  },
+  {
     id: "urgenze",
     kicker: "Di notte, nei festivi, in emergenza",
     titolo: "Guardia medica, 116117 e 112",

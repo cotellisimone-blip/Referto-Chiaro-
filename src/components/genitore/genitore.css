@@ -1,0 +1,125 @@
+/*
+ * Sezione «Segui un genitore» (12/12/2026, quinta «sezione più debole»). Si appoggia a temi.css, malattie.css,
+ * sonno.css, stress.css, strumenti.css e screening.css. Prefisso ge-. Testo mai sotto i 14 px, ogni elemento da
+ * toccare alto almeno 44 px. Colore del tema: «vi» (Vicino a te / nel tempo).
+ */
+
+/* ---------- Hub: gli strumenti ---------- */
+.ge-strum{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+@media (min-width:720px){.ge-strum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1080px){.ge-strum{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ge-strum-a{display:grid;grid-template-columns:3.25rem minmax(0,1fr);grid-template-areas:"ico t" "ico d";column-gap:.9rem;row-gap:.2rem;align-items:center;min-height:96px;height:100%;padding:1rem;border-radius:22px;border:1px solid color-mix(in srgb,var(--ta) 18%,var(--color-line));background:radial-gradient(110% 90% at 100% 0%,color-mix(in srgb,var(--tc,var(--tb)) 60%,transparent) 0%,transparent 58%),var(--color-paper);color:inherit;text-decoration:none;box-shadow:0 1px 2px rgba(11,49,61,.04),0 20px 32px -28px color-mix(in srgb,var(--ta) 60%,transparent);transition:border-color .2s}
+.ge-strum-a:hover{border-color:color-mix(in srgb,var(--ta) 50%,transparent)}
+.ge-strum-a:focus-visible{outline:3px solid var(--color-focus);outline-offset:2px}
+.ge-strum-ico{grid-area:ico;align-self:start;display:grid;place-items:center;width:3.25rem;height:3.25rem;border-radius:16px;background:var(--tb);color:var(--ta)}
+.ge-strum-ico svg{width:2rem;height:2rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ge-strum-t{grid-area:t;font-family:var(--font-fraunces),Georgia,serif;font-weight:600;font-size:1.25rem;line-height:1.2}
+.ge-strum-d{grid-area:d;font-size:1rem;line-height:1.45;color:var(--color-ink-soft,var(--color-muted))}
+
+/* ---------- Hub: i passi, il piano ---------- */
+.ge-passi{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:ge}
+@media (min-width:860px){.ge-passi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ge-passo{position:relative;display:grid;gap:.45rem;align-content:start;height:100%;padding:1rem 1rem 1rem 4.2rem;border-radius:22px;border:1px solid var(--color-line);background:var(--color-paper)}
+.ge-passo::before{counter-increment:ge;content:counter(ge);position:absolute;left:1rem;top:1rem;display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:50%;background:var(--ta);color:var(--color-paper);font-weight:800;font-size:1.1rem}
+.ge-passo-t{margin:0;font-family:var(--font-fraunces),Georgia,serif;font-weight:600;font-size:1.25rem;line-height:1.25}
+.ge-passo-d{margin:0;font-size:1.0625rem;line-height:1.55}
+.ge-passo a{justify-self:start;display:inline-block;padding:.6rem 0;min-height:44px;font-weight:800;color:var(--ta)}
+.ge-passo a .ht-ic{vertical-align:-.15em;margin-left:.3rem}
+.ge-piano{display:grid;gap:1rem}
+@media (min-width:900px){.ge-piano{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:start}}
+.ge-confronto{width:100%;border-collapse:collapse;font-size:1rem;background:var(--color-paper);border-radius:18px;overflow:hidden;box-shadow:0 0 0 1px var(--color-line)}
+.ge-confronto th,.ge-confronto td{padding:.65rem .75rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--color-line);line-height:1.4}
+.ge-confronto thead th{background:var(--tb);color:var(--ta);font-weight:800}
+.ge-confronto td:not(:first-child){text-align:center;font-weight:800;white-space:nowrap}
+.ge-confronto tr:last-child td{border-bottom:0}
+.ge-esempio{display:grid;gap:.7rem;padding:1.1rem;border-radius:22px;border:2px dashed color-mix(in srgb,var(--ta) 35%,var(--color-line));background:var(--color-paper)}
+.ge-esempio-k{margin:0;font-size:.875rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ta)}
+.ge-esempio-n{margin:0;font-family:var(--font-fraunces),Georgia,serif;font-weight:600;font-size:1.35rem}
+.ge-esempio ul{list-style:none;margin:0;padding:0;display:grid;gap:.45rem}
+.ge-esempio li{display:grid;grid-template-columns:2rem minmax(0,1fr);gap:.55rem;align-items:start;font-size:1rem;line-height:1.45}
+.ge-esempio li svg{width:1.6rem;height:1.6rem;fill:none;stroke:var(--ta);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ge-esempio-nota{margin:0;font-size:.9375rem;color:var(--color-muted)}
+
+/* ---------- Dentro le pagine ---------- */
+.ge-disegno{margin-top:1.2rem;max-width:46rem}
+.ge-st-wrap{margin-top:1.4rem;max-width:46rem;scroll-margin-top:5rem}
+.ge-st .ss-box{gap:1.05rem}
+.ge-st-h{display:grid;gap:.15rem}
+.ge-st-h .ht-kicker{margin:0}
+.ge-st-t{margin:0;font-family:var(--font-fraunces),Georgia,serif;font-weight:600;font-size:1.5rem;line-height:1.2}
+.ge-st input:not([type="checkbox"]),.ge-st select,.ge-st textarea{width:100%;min-height:48px;padding:.55rem .8rem;border-radius:12px;border:1.5px solid var(--color-line);background:var(--color-paper);color:var(--color-ink);font:inherit;font-size:1.0625rem}
+.ge-st textarea{min-height:5.5rem;resize:vertical;line-height:1.45}
+.ge-st input:focus-visible,.ge-st textarea:focus-visible,.ge-st select:focus-visible{outline:3px solid var(--color-focus);outline-offset:1px}
+.ge-form{display:grid;gap:.85rem}
+.ge-fs{border:0;margin:0;padding:0;display:grid;gap:.5rem;min-width:0}
+.ge-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ge-chips .st-chip{width:auto;min-height:48px;padding:.35rem 1rem;flex-direction:row;font-size:1rem}
+.ge-chips .st-chip[aria-checked="true"]{border-color:var(--color-teal);background:var(--color-mist);box-shadow:inset 0 0 0 1px var(--color-teal)}
+.ge-due{display:grid;gap:.85rem}
+@media (min-width:560px){.ge-due{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ge-privato{display:flex;gap:.4rem;align-items:flex-start}
+.ge-privato::before{content:"";flex:none;width:.8rem;height:.8rem;margin-top:.3rem;border-radius:3px;border:2px solid currentColor;border-top-width:5px}
+.ge-manca{margin:0;padding:.7rem .9rem;border-radius:14px;background:color-mix(in srgb,var(--color-warn) 12%,transparent);font-weight:700;line-height:1.45}
+.ge-ok{display:flex;align-items:center;gap:.4rem;margin:0;padding:.7rem .9rem;border-radius:14px;background:color-mix(in srgb,var(--color-teal) 12%,transparent);font-weight:700}
+.ge-ok svg{width:1.2rem;height:1.2rem}
+.ge-med-rif{display:grid;gap:.2rem}
+.ge-med-rif a{font-weight:700}
+
+/* Medicine */
+.ge-med-l{list-style:none;margin:0;padding:0;display:grid;gap:.55rem}
+.ge-med{display:grid;gap:.2rem;padding:.85rem 1rem;border-radius:16px;border:1px solid var(--color-line);border-left:6px solid var(--ta);background:var(--color-paper)}
+.ge-med-n{margin:0;font-weight:800;font-size:1.125rem}
+.ge-med-a,.ge-med-c{margin:0;font-size:1rem;color:var(--color-muted)}
+.ge-med-q{margin:0;font-size:1rem;font-weight:700;color:var(--ta)}
+.ge-med-az{display:flex;flex-wrap:wrap;gap:0 1rem}
+.ge-porta{display:grid;gap:.5rem;padding:.9rem 1rem;border-radius:16px;background:var(--tb)}
+.ge-porta-l{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+.ge-porta-l li{display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:.6rem;font-size:1rem;line-height:1.4}
+.ge-porta-t{font-weight:800;color:var(--ta)}
+@media (max-width:420px){.ge-porta-l li{grid-template-columns:1fr;gap:0}}
+
+/* Liste da spuntare */
+.ge-av{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.7rem;align-items:center}
+.ge-av .ss-bar{background:color-mix(in srgb,var(--ta) 16%,transparent)}
+.ge-av .ss-bar i{background:var(--ta)}
+.ge-av-t{font-weight:800;font-variant-numeric:tabular-nums}
+.ge-gr{display:flex;align-items:center;gap:.55rem;padding:0;margin-bottom:.15rem;font-weight:800;font-size:1.0625rem}
+.ge-gr-n{display:grid;place-items:center;width:1.9rem;height:1.9rem;border-radius:50%;background:var(--ta);color:var(--color-paper);font-size:.95rem}
+.ge-spunta{list-style:none;margin:0;padding:0;display:grid;gap:.35rem}
+.ge-sp{display:grid;grid-template-columns:1.6rem minmax(0,1fr);gap:.7rem;align-items:start;min-height:44px;padding:.55rem .75rem;border-radius:14px;background:color-mix(in srgb,var(--color-muted) 7%,transparent);font-size:1.0625rem;line-height:1.45;cursor:pointer}
+.ge-sp input{width:1.4rem;height:1.4rem;margin:.1rem 0 0;accent-color:var(--ta)}
+.ge-sp:has(input:checked){background:color-mix(in srgb,var(--color-teal) 11%,transparent)}
+.ge-sp:has(input:checked) span{color:var(--color-muted);text-decoration:line-through;text-decoration-thickness:1.5px}
+
+/* Calendario */
+.ge-app-l{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.ge-app{display:grid;grid-template-columns:3.6rem minmax(0,1fr) auto;gap:.8rem;align-items:center;padding:.65rem .7rem;border-radius:16px;border:1px solid var(--color-line);background:var(--color-paper)}
+.ge-app-pass{opacity:.7}
+.ge-app-d{display:grid;justify-items:center;padding:.35rem 0;border-radius:12px;background:var(--tb);color:var(--ta);line-height:1}
+.ge-app-g{font-family:var(--font-fraunces),Georgia,serif;font-weight:600;font-size:1.5rem}
+.ge-app-m{font-size:.875rem;font-weight:800;text-transform:uppercase}
+.ge-app-x{display:grid;gap:.1rem;min-width:0}
+.ge-app-tipo{font-size:.875rem;font-weight:800;color:var(--ta)}
+.ge-app-t{font-weight:800;font-size:1.0625rem;overflow-wrap:anywhere}
+.ge-app-q{font-size:.9375rem;color:var(--color-muted)}
+.ge-app-x-b{min-width:44px;justify-content:center}
+.ge-pass summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+
+/* Come stai tu? */
+.ge-dom{margin:0;padding-left:1.4rem;display:grid;gap:1rem}
+.ge-dom-t{padding:0;margin-bottom:.35rem;font-weight:700;font-size:1.0625rem;line-height:1.45}
+
+/* ---------- Stampa: solo il foglio ---------- */
+.ge-foglio{display:none}
+@media print{
+  body *{visibility:hidden}
+  .ge-foglio,.ge-foglio *{visibility:visible}
+  .ge-foglio{display:block;position:absolute;inset:0 auto auto 0;width:100%;color:#000;background:#fff;font-size:12pt;line-height:1.45}
+  .ge-foglio table{width:100%;border-collapse:collapse;margin:.6rem 0}
+  .ge-foglio th,.ge-foglio td{border:1px solid #999;padding:.3rem .5rem;text-align:left;vertical-align:top}
+  .ge-foglio-k{font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:9pt;margin:.8rem 0 .1rem}
+  .ge-foglio-t{font-size:16pt;font-weight:700;margin:.1rem 0 .3rem}
+  .ge-foglio p{margin:.15rem 0}
+  .ge-foglio-taglio{margin-top:1.2rem;padding:.6rem .8rem;border:1.5px dashed #000;max-width:9cm}
+  .ge-noprint{display:none}
+}
