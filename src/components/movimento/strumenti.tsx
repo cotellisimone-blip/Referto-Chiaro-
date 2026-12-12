@@ -118,13 +118,13 @@ export function SettimanaMovimento() {
         </span>
         <ul className="mo-sett-num">
           <li>
-            <b>{r.giorniAttivi}</b> giorni attivi
+            <b>{r.giorniAttivi}</b> {r.giorniAttivi === 1 ? "giorno attivo" : "giorni attivi"}
           </li>
           <li>
             <Dumbbell aria-hidden /> <b>{r.forza}</b> di 2 giorni di forza
           </li>
           <li>
-            <b>{r.equilibrio}</b> giorni di equilibrio
+            <b>{r.equilibrio}</b> {r.equilibrio === 1 ? "giorno di equilibrio" : "giorni di equilibrio"}
           </li>
           <li>
             <Footprints aria-hidden /> {r.passiMedia !== null ? <><b>{r.passiMedia.toLocaleString("it-IT")}</b> passi in media</> : "passi non segnati"}
