@@ -170,7 +170,7 @@ export default function SeguiUnGenitorePage() {
                           <Ic id="domande" /> <span>Il foglio per la visita, con le domande e gli ultimi numeri</span>
                         </li>
                       </ul>
-                      <p className="ge-esempio-nota">Un esempio per far vedere com’è: Rita non esiste. La scheda vera si prova nella demo, con referti inventati.</p>
+                      <p className="ge-esempio-nota">Un esempio per far vedere com’è: Rita è un personaggio inventato. La scheda vera si prova nella demo, con referti inventati.</p>
                       <div className="ht-azioni">
                         <Link prefetch={false} href="/famiglia#piano" className="ht-btn">
                           Scopri il piano <Ic id="go" className="ht-ic" />
