@@ -2,6 +2,7 @@ import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage, type RGB }
 import fontkit from "@pdf-lib/fontkit";
 import { INK, LINE, MARKER, MINT, MIST, MUTED, PETROL, SAGE_DEEP, WHITE, drawMark, toWinAnsi } from "@/domain/reporting/pdf-brand";
 import type { Diario } from "./catalogo";
+import { getAttivita } from "@/domain/movimento/attivita";
 import {
   INTENSITA,
   MOMENTI_GLICEMIA,
@@ -24,6 +25,8 @@ import {
   riepilogoRespiro,
   riepilogoIntestino,
   riepilogoStress,
+  riepilogoMovimento,
+  DOPO_MOVIMENTO,
   virgola,
   CAUSE_STRESS,
   CORPO_STRESS,
@@ -242,6 +245,20 @@ function colonneVuote(d: Diario): { cols: Col[]; rows: number } {
         { t: "Note", w: 26, sub: "tosse, notte, raffreddore" },
       ],
     };
+  if (d.slug === "movimento")
+    return {
+      rows: 20,
+      cols: [
+        { t: "Giorno", w: 10 },
+        { t: "Che cosa", w: 22, sub: "camminata, bici, orto…" },
+        { t: "Minuti", w: 9 },
+        { t: "Intensità", w: 13, sub: "leggera, moderata, intensa" },
+        { t: "Fatica", w: 9, sub: "da 0 a 10" },
+        { t: "Dopo", w: 13, sub: "meglio, uguale, peggio" },
+        { t: "Passi", w: 10 },
+        { t: "Note", w: 14 },
+      ],
+    };
   if (d.slug === "stress")
     return {
       rows: 14,
@@ -408,6 +425,24 @@ export async function renderFoglioMedico(
       { t: "Nel corpo", v: r.corpo[0] ? CORPO_STRESS[r.corpo[0].k] : "—", s: top(r.corpo, CORPO_STRESS) },
       { t: "Giorni con un gesto per sé", v: `${r.giorniConGesto}`, s: top(r.gesti, GESTI_DIARIO_STRESS) },
     );
+  } else if (d.slug === "movimento") {
+    const r = riepilogoMovimento(voci, opts.giorni, opts.oggi);
+    const forza = r.settimane.reduce((a, x) => a + x.giorniForza, 0);
+    const eq = r.settimane.reduce((a, x) => a + x.giorniEquilibrio, 0);
+    const media = r.settimane.length ? Math.round(r.settimane.reduce((a, x) => a + x.minuti150, 0) / r.settimane.length) : null;
+    boxes.push(
+      { t: "Minuti a settimana, media", v: media !== null ? `${media}` : "—", s: "moderati, intensi contati doppi" },
+      { t: "Settimane intere a 150", v: `${r.settimaneA150}`, s: `su ${r.settimane.length} toccate dal periodo` },
+      { t: "Giorni attivi", v: `${r.giorniAttivi}`, s: `${r.voci} attività scritte` },
+      { t: "Forza · equilibrio", v: `${forza} · ${eq}`, s: "giorni con questi esercizi" },
+    );
+    boxes2.push(
+      { t: "Fatica media", v: r.mediaFatica !== null ? `${virgola(r.mediaFatica)} / 10` : "—", s: "quando è stata segnata" },
+      { t: "Passi, media", v: r.mediaPassi !== null ? r.mediaPassi.toLocaleString("it-IT") : "—", s: `${r.giorniPassi} giorni con i passi` },
+      { t: "Più fatta", v: r.attivita[0]?.nome ?? "—", s: r.attivita.slice(0, 3).map((a) => `${a.nome.toLowerCase()} ${a.minuti} min`).join(" · ") || "niente nel periodo" },
+    );
+    const peggio = r.dopo.find((x) => x.k === "peggio");
+    if (peggio) boxes2.push({ t: "Dopo: più stanco o fastidi", v: `${peggio.n}`, s: "volte, da guardare con il medico" });
   } else if (d.slug === "intestino") {
     const r = riepilogoIntestino(voci, opts.giorni, opts.oggi);
     boxes.push(
@@ -467,7 +502,7 @@ export async function renderFoglioMedico(
   }
 
   // Le misure una per una
-  etichetta(c, { pressione: "Le misure, giorno per giorno", glicemia: "Le misure, una per una", cefalea: "Gli episodi", sonno: "Le notti, una per una", peso: "Le misure, una per una", respiro: "Le misure, giorno per giorno", intestino: "Volta per volta", stress: "Sera per sera" }[d.slug], M, y);
+  etichetta(c, { pressione: "Le misure, giorno per giorno", glicemia: "Le misure, una per una", cefalea: "Gli episodi", sonno: "Le notti, una per una", peso: "Le misure, una per una", respiro: "Le misure, giorno per giorno", intestino: "Volta per volta", stress: "Sera per sera", movimento: "Attività per attività" }[d.slug], M, y);
   y -= 14;
   const footY = 60;
   let cols: Col[];
@@ -576,6 +611,31 @@ export async function renderFoglioMedico(
             x.dati.cause.map((k) => CAUSE_STRESS[k].toLowerCase()).join(", "),
             x.dati.corpo.map((k) => CORPO_STRESS[k].toLowerCase()).join(", "),
             x.dati.gesti.map((k) => GESTI_DIARIO_STRESS[k].toLowerCase()).join(", "),
+            x.note ?? "",
+          ]
+        : [],
+    );
+  } else if (d.slug === "movimento") {
+    cols = [
+      { t: "Giorno", w: 11 },
+      { t: "Che cosa", w: 25 },
+      { t: "Min", w: 7 },
+      { t: "Intensità", w: 11 },
+      { t: "Fatica", w: 8 },
+      { t: "Dopo", w: 14 },
+      { t: "Passi", w: 9 },
+      { t: "Note", w: 15 },
+    ];
+    rows = xs.map((x) =>
+      x.diario === "movimento"
+        ? [
+            giornoBreve(dayOf(x.at)),
+            getAttivita(x.dati.attivita)?.nome ?? x.dati.attivita,
+            String(x.dati.minuti),
+            x.dati.intensita,
+            x.dati.fatica !== null ? `${x.dati.fatica}/10` : "",
+            x.dati.dopo ? DOPO_MOVIMENTO[x.dati.dopo].toLowerCase() : "",
+            x.dati.passi !== null ? x.dati.passi.toLocaleString("it-IT") : "",
             x.note ?? "",
           ]
         : [],

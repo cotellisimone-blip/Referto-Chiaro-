@@ -61,6 +61,20 @@ const SEZIONI: TemaSezione[] = [
     ],
   },
   {
+    // 12/12/2026 (sezione movimento, punto 17): muoversi in compagnia, con il servizio pubblico. Indicazioni generali:
+    // non elenchiamo gruppi o palestre che non abbiamo verificato.
+    id: "muoversi",
+    kicker: "Muoversi vicino a te",
+    titolo: "Gruppi di cammino e attività fisica adattata",
+    testo: "In compagnia si smette meno. Molte ATS e ASL, con i Comuni, organizzano attività gratuite o a costo contenuto: chiedi al tuo medico o al distretto, oppure cerca sul sito della tua ATS o ASL «gruppi di cammino» e «AFA».",
+    voci: [
+      { titolo: "Gruppi di cammino", tag: "Spesso gratuiti", testo: "Si cammina insieme una o due volte a settimana, con un conduttore formato dall’ATS o dall’ASL. Per tutte le età, senza iscrizioni complicate: si parte dal parco o dalla piazza del quartiere." },
+      { titolo: "AFA, attività fisica adattata", tag: "Costo contenuto", testo: "Corsi di gruppo in palestre convenzionate per chi ha mal di schiena, artrosi, osteoporosi o esiti di un ictus, con istruttori preparati. Di solito serve che la malattia sia stabile: chiedi al medico." },
+      { titolo: "Dopo un problema al cuore", testo: "La riabilitazione cardiologica si fa in ospedale o in centri accreditati, con la richiesta dello specialista. Poi molte zone hanno attività di gruppo per continuare.", href: "/prenditi-cura-di-te/movimento/dopo-un-problema-al-cuore", go: "Muoversi dopo un problema al cuore" },
+      { titolo: "Da dove parto?", testo: "Sette domande per capire il tuo livello e cominciare il percorso di otto settimane, anche da casa.", href: "/prenditi-cura-di-te/movimento/autovalutazione-da-dove-parti", go: "Fai l’autovalutazione" },
+    ],
+  },
+  {
     id: "urgenze",
     kicker: "Di notte, nei festivi, in emergenza",
     titolo: "Guardia medica, 116117 e 112",

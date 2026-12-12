@@ -37,6 +37,9 @@ import {
   riepilogoRespiro,
   riepilogoSonno,
   riepilogoStress,
+  riepilogoMovimento,
+  DOPO_MOVIMENTO,
+  type DopoMovimento,
   virgola,
   CAUSE_STRESS,
   CORPO_STRESS,
@@ -56,12 +59,14 @@ import {
 } from "@/domain/diari/voci";
 import { DiariSimboli } from "./disegni";
 import { caricaFont, salvaFile } from "./file";
-import { CHIAVE_RISULTATI, CHIAVE_RISULTATI_STRESS, cancellaRisultati, leggiRisultati, rigaPerIlMedico, type RisultatoSalvato } from "@/domain/sonno/autovalutazione";
+import { ATTIVITA, INTENSITA_NOME, getAttivita, type Intensita as IntensitaMovimento } from "@/domain/movimento/attivita";
+import { CHIAVE_RISULTATI, CHIAVE_RISULTATI_MOVIMENTO, CHIAVE_RISULTATI_STRESS, cancellaRisultati, leggiRisultati, rigaPerIlMedico, type RisultatoSalvato } from "@/domain/sonno/autovalutazione";
 
 /** 11/12/2026: i diari che accolgono le autovalutazioni fatte sul dispositivo, e dove le leggono. */
 const AUTOV: Partial<Record<DiarioSlug, { chiave: string; href: string }>> = {
   sonno: { chiave: CHIAVE_RISULTATI, href: "/prenditi-cura-di-te/sonno/percorso-due-settimane#passo-1" },
   stress: { chiave: CHIAVE_RISULTATI_STRESS, href: "/prenditi-cura-di-te/stress/percorso-due-settimane#passo-1" },
+  movimento: { chiave: CHIAVE_RISULTATI_MOVIMENTO, href: "/prenditi-cura-di-te/movimento/autovalutazione-da-dove-parti" },
 };
 import "./diari.css";
 
@@ -80,6 +85,7 @@ const PERIODI: Record<DiarioSlug, number[]> = {
   respiro: [14, 30, 60],
   intestino: [14, 30, 60],
   stress: [14, 30, 60],
+  movimento: [28, 56, 90],
 };
 
 function usePersona(base: string) {
@@ -244,6 +250,13 @@ function CardDiario({ d, voci, href }: { d: Diario; voci: VoceDiario[]; href: st
     if (r.media !== null) {
       big = virgola(r.media);
       small = `Pesantezza media su 10, ${r.giorni} ${r.giorni === 1 ? "sera" : "sere"} in 14 giorni`;
+    }
+  } else if (d.slug === "movimento") {
+    const r = riepilogoMovimento(voci, 7);
+    const ult = r.settimane[r.settimane.length - 1];
+    if (r.voci) {
+      big = `${ult?.minuti150 ?? 0}`;
+      small = `Minuti verso i 150 questa settimana, ${r.giorniAttivi} ${r.giorniAttivi === 1 ? "giorno attivo" : "giorni attivi"} negli ultimi 7`;
     }
   } else if (d.slug === "respiro") {
     const r = riepilogoRespiro(voci, 14);
@@ -414,7 +427,7 @@ export function DiarioArea({ slug }: { slug: DiarioSlug }) {
 
       <section aria-labelledby="dra-voci" className="mt-10">
         <h2 id="dra-voci" className="area-h2">
-          {slug === "cefalea" ? "Le voci del diario" : slug === "sonno" ? "Le notti" : slug === "stress" ? "Le sere" : "Le misure"}
+          {slug === "cefalea" ? "Le voci del diario" : slug === "sonno" ? "Le notti" : slug === "stress" ? "Le sere" : slug === "movimento" ? "Le attività" : "Le misure"}
         </h2>
         {voci && !lista.length ? <p className="empty-note mt-4">Ancora nessuna voce. Scrivi la prima qui sopra: ci vogliono pochi secondi.</p> : null}
         <ul className="dra-list" data-testid="voci-elenco">
@@ -513,6 +526,7 @@ const NON_ASPETTARE: Record<DiarioSlug, string> = {
   respiro: "Se non riesci a finire una frase, hai labbra bluastre o il farmaco al bisogno non basta: chiama subito il 112.",
   intestino: "Sangue nelle feci, feci nere come catrame o un dolore forte che non passa: non aspettare, chiama il medico o il 112.",
   stress: "Se pensi di farti del male o sei in pericolo, non aspettare: chiama subito il 112. Puoi anche parlarne oggi con il medico.",
+  movimento: "Dolore o peso al petto, fiato che non torna, battito molto irregolare o svenimento durante lo sforzo: fermati e chiama subito il 112.",
 };
 
 function NuovaVoce({ d, persona, voci, onSaved }: { d: Diario; persona: string; voci: VoceDiario[] | null; onSaved: () => void }) {
@@ -546,6 +560,10 @@ function NuovaVoce({ d, persona, voci, onSaved }: { d: Diario; persona: string; 
   const [cause, setCause] = useState<CausaStress[]>([]);
   const [corpo, setCorpo] = useState<CorpoStress[]>([]);
   const [gesti, setGesti] = useState<GestoStress[]>([]);
+  const [att, setAtt] = useState<string | null>(null);
+  const [intM, setIntM] = useState<IntensitaMovimento | null>(null);
+  const [faticaM, setFaticaM] = useState<number | null>(null);
+  const [dopoM, setDopoM] = useState<DopoMovimento | null>(null);
   const [note, setNote] = useState("");
   const [noteOpen, setNoteOpen] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -591,6 +609,10 @@ function NuovaVoce({ d, persona, voci, onSaved }: { d: Diario; persona: string; 
       setCause([]);
       setCorpo([]);
       setGesti([]);
+      setAtt(null);
+      setIntM(null);
+      setFaticaM(null);
+      setDopoM(null);
       setManual(false);
       setAt(nowAt());
       onSaved();
@@ -648,6 +670,16 @@ function NuovaVoce({ d, persona, voci, onSaved }: { d: Diario; persona: string; 
       if (livello === null) return setErr("Scegli quanto è stata pesante la giornata, da 0 a 10.");
       return save({ diario: "stress", profileId, at, note: nota, dati: { livello, sonno: qualita, cause, corpo, gesti } }, `Salvata la sera: ${livello} su 10.${gesti.length ? " E hai fatto qualcosa per te." : ""}`);
     }
+    if (d.slug === "movimento") {
+      if (!att) return setErr("Scegli che cosa hai fatto.");
+      const min = Number(a);
+      if (!a || !min) return setErr("Scrivi per quanti minuti, anche 10.");
+      const intensita = intM ?? getAttivita(att)?.intensita ?? "moderata";
+      return save(
+        { diario: "movimento", profileId, at, note: nota, dati: { attivita: att, minuti: min, intensita, fatica: faticaM, dopo: dopoM, passi: c ? Number(c) : null } },
+        `Salvato: ${getAttivita(att)?.nome.toLowerCase() ?? "attività"}, ${min} minuti${intensita === "intensa" ? " (contano doppi)" : intensita === "leggera" ? " (leggeri: tolgono tempo seduti)" : ""}.`,
+      );
+    }
     if (d.slug === "respiro") {
       if (!a) return setErr("Scrivi il migliore dei tre soffi.");
       return save(
@@ -673,7 +705,7 @@ function NuovaVoce({ d, persona, voci, onSaved }: { d: Diario; persona: string; 
     <form className="dra-entry" onSubmit={submit} noValidate aria-labelledby="dra-entry-t" data-testid="nuova-voce">
       <div className="dra-entry-h">
         <h2 id="dra-entry-t" className="dra-entry-t">
-          {{ pressione: "Nuova misura", glicemia: "Nuova glicemia", cefalea: "Com’è andata?", sonno: "Com’è andata la notte?", peso: "Peso di oggi", respiro: "Nuovo soffio", intestino: "Com’è andata?", stress: "Com’è andata oggi?" }[d.slug]}
+          {{ pressione: "Nuova misura", glicemia: "Nuova glicemia", cefalea: "Com’è andata?", sonno: "Com’è andata la notte?", peso: "Peso di oggi", respiro: "Nuovo soffio", intestino: "Com’è andata?", stress: "Com’è andata oggi?", movimento: "Che cosa hai fatto?" }[d.slug]}
         </h2>
         {d.slug !== "cefalea" || episodio ? <Quando at={at} setAt={setAtManual} /> : null}
       </div>
@@ -856,6 +888,78 @@ function NuovaVoce({ d, persona, voci, onSaved }: { d: Diario; persona: string; 
         </>
       ) : null}
 
+      {d.slug === "movimento" ? (
+        <>
+          <p className="dra-label" id="dra-att-t">
+            Che cosa hai fatto? <small>l’intensità abituale la mettiamo noi</small>
+          </p>
+          <div className="dra-chips dra-att" role="group" aria-labelledby="dra-att-t">
+            {ATTIVITA.map((x) => (
+              <button
+                key={x.id}
+                type="button"
+                className="dra-chip"
+                aria-pressed={att === x.id}
+                onClick={() => {
+                  setAtt(x.id);
+                  setIntM(null);
+                }}
+                data-testid={`mov-${x.id}`}
+              >
+                {x.nome}
+              </button>
+            ))}
+          </div>
+          <div className="dra-nums is-one">
+            <label className="dra-num">
+              <span>
+                Per quanti minuti? <small>anche 10 contano</small>
+              </span>
+              <input ref={first} inputMode="numeric" pattern="[0-9]*" autoComplete="off" value={a} onChange={(e) => setA(soloCifre(e.target.value))} data-testid="minuti" />
+            </label>
+          </div>
+          <p className="dra-label" id="dra-intm-t">
+            Con che intensità? <small>parli ma non canti: moderata · poche parole: intensa</small>
+          </p>
+          <div className="dra-chips dra-chips-3" role="group" aria-labelledby="dra-intm-t">
+            {(["leggera", "moderata", "intensa"] as IntensitaMovimento[]).map((k) => {
+              const on = (intM ?? (att ? getAttivita(att)?.intensita : null)) === k;
+              return (
+                <button key={k} type="button" className="dra-chip" aria-pressed={on} onClick={() => setIntM(k)} data-testid={`int-${k}`}>
+                  {INTENSITA_NOME[k]}
+                </button>
+              );
+            })}
+          </div>
+          <p className="dra-label" id="dra-fat-t">
+            Quanta fatica? <small>facoltativo · 0 niente · 10 il massimo</small>
+          </p>
+          <div className="dra-chips dra-livello" role="group" aria-labelledby="dra-fat-t">
+            {Array.from({ length: 11 }, (_, n) => (
+              <button key={n} type="button" className="dra-chip" aria-pressed={faticaM === n} onClick={() => setFaticaM(faticaM === n ? null : n)} data-testid={`fatica-${n}`} style={{ ["--liv" as string]: n }}>
+                {n}
+              </button>
+            ))}
+          </div>
+          <p className="dra-label">Come ti senti dopo?</p>
+          <div className="dra-chips dra-chips-3" role="group" aria-label="Come ti senti dopo">
+            {(Object.keys(DOPO_MOVIMENTO) as DopoMovimento[]).map((k) => (
+              <button key={k} type="button" className="dra-chip" aria-pressed={dopoM === k} onClick={() => setDopoM(dopoM === k ? null : k)} data-testid={`dopo-${k}`}>
+                {DOPO_MOVIMENTO[k]}
+              </button>
+            ))}
+          </div>
+          <div className="dra-nums is-one">
+            <label className="dra-num dra-num-small">
+              <span>
+                Passi di oggi <small>facoltativo, se li conti</small>
+              </span>
+              <input inputMode="numeric" pattern="[0-9]*" autoComplete="off" value={c} onChange={(e) => setC(e.target.value.replace(/\D/g, "").slice(0, 6))} data-testid="passi-giorno" />
+            </label>
+          </div>
+        </>
+      ) : null}
+
       {d.slug === "respiro" ? (
         <>
           <div className="dra-nums is-one">
@@ -939,7 +1043,7 @@ function NuovaVoce({ d, persona, voci, onSaved }: { d: Diario; persona: string; 
           {noteOpen ? (
             <label className="dra-label">
               Nota <span className="font-semibold text-muted">(facoltativa)</span>
-              <input className="dra-text" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} placeholder={{ cefalea: "Sonno, ciclo, stress, cibo…", sonno: "Pisolino, caffè, alcol, farmaci…", peso: "Gonfiore, fiato corto, cambi nella cura…", respiro: "Tosse, notte disturbata, raffreddore…", intestino: "Un cibo diverso, un farmaco nuovo, un viaggio…", stress: "Che cosa è successo, che cosa ha aiutato…", pressione: "Un malessere, un pasto diverso…", glicemia: "Un malessere, un pasto diverso…" }[d.slug]} />
+              <input className="dra-text" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} placeholder={{ cefalea: "Sonno, ciclo, stress, cibo…", sonno: "Pisolino, caffè, alcol, farmaci…", peso: "Gonfiore, fiato corto, cambi nella cura…", respiro: "Tosse, notte disturbata, raffreddore…", intestino: "Un cibo diverso, un farmaco nuovo, un viaggio…", stress: "Che cosa è successo, che cosa ha aiutato…", movimento: "Con chi, dove, un fastidio, il tempo…", pressione: "Un malessere, un pasto diverso…", glicemia: "Un malessere, un pasto diverso…" }[d.slug]} />
             </label>
           ) : (
             <button type="button" className="dra-more" onClick={() => setNoteOpen(true)}>
@@ -1048,6 +1152,20 @@ function Riepilogo({ d, voci, giorni, oggi }: { d: Diario; voci: VoceDiario[]; g
       { t: "Nel corpo", v: primo(r.corpo, CORPO_STRESS), s: r.corpo[0] ? `${r.corpo[0].n} ${r.corpo[0].n === 1 ? "volta" : "volte"}` : "niente segnato" },
       { t: "Qualcosa per te", v: String(r.giorniConGesto), s: r.gesti[0] ? `giorni · il più fatto: ${GESTI_DIARIO_STRESS[r.gesti[0].k].toLowerCase()}` : "giorni con un gesto" },
     );
+  } else if (d.slug === "movimento") {
+    const r = riepilogoMovimento(voci, giorni, oggi);
+    const ult = r.settimane[r.settimane.length - 1];
+    const forza = r.settimane.reduce((a, x) => a + x.giorniForza, 0);
+    const eq = r.settimane.reduce((a, x) => a + x.giorniEquilibrio, 0);
+    items.push(
+      { t: "Questa settimana", v: ult && ult.lunedi === lunediDiGiorno(oggi) ? String(ult.minuti150) : "0", s: "minuti verso i 150 (intensi doppi)" },
+      { t: "Settimane a 150", v: String(r.settimaneA150), s: "settimane intere nel periodo" },
+      { t: "Giorni attivi", v: String(r.giorniAttivi), s: `in ${giorni} giorni · ${r.voci} ${r.voci === 1 ? "attività" : "attività"}` },
+      { t: "Forza ed equilibrio", v: `${forza} · ${eq}`, s: "giorni con esercizi di forza · di equilibrio" },
+      { t: "Fatica media", v: r.mediaFatica !== null ? virgola(r.mediaFatica) : "—", s: r.mediaFatica !== null ? "su 10, quando l’hai segnata" : "non segnata" },
+      { t: "Passi", v: r.mediaPassi !== null ? r.mediaPassi.toLocaleString("it-IT") : "—", s: r.giorniPassi ? `media in ${r.giorniPassi} ${r.giorniPassi === 1 ? "giorno" : "giorni"} con i passi` : "non scritti" },
+      { t: "Fatta di più", v: r.attivita[0]?.nome ?? "—", s: r.attivita[0] ? `${r.attivita[0].minuti} minuti in ${r.attivita[0].volte} ${r.attivita[0].volte === 1 ? "volta" : "volte"}` : "niente nel periodo" },
+    );
   } else if (d.slug === "respiro") {
     const r = riepilogoRespiro(voci, giorni, oggi);
     items.push(
@@ -1081,6 +1199,7 @@ function Riepilogo({ d, voci, giorni, oggi }: { d: Diario; voci: VoceDiario[]; g
 }
 
 function Grafico({ d, voci, giorni, oggi }: { d: Diario; voci: VoceDiario[]; giorni: number; oggi: string }) {
+  if (d.slug === "movimento") return <GraficoSettimane voci={voci} giorni={giorni} oggi={oggi} />;
   if (d.slug === "cefalea") {
     const r = riepilogoCefalea(voci, giorni, oggi);
     const cal = r.calendario.slice(-Math.min(giorni, 35));
@@ -1120,7 +1239,7 @@ function Grafico({ d, voci, giorni, oggi }: { d: Diario; voci: VoceDiario[]; gio
   const T = 14;
   const B = 30;
   const xs = voci.slice(-60);
-  const g = GRAFICI[d.slug as Exclude<DiarioSlug, "cefalea">];
+  const g = GRAFICI[d.slug as Exclude<DiarioSlug, "cefalea" | "movimento">];
   const vals = xs.flatMap((v) => g.serie.map((f) => f.v(v)).filter((n): n is number => n !== null));
   if (!vals.length) return null;
   const lo = Math.floor((Math.min(...vals) - g.pad) / g.step) * g.step;
@@ -1184,6 +1303,71 @@ function Grafico({ d, voci, giorni, oggi }: { d: Diario; voci: VoceDiario[]; gio
   );
 }
 
+/** 12/12/2026: il diario del movimento si legge a settimane, con la linea dei 150 minuti (OMS). */
+function lunediDiGiorno(day: string) {
+  const dow = (new Date(`${day}T12:00:00Z`).getUTCDay() + 6) % 7;
+  const t = new Date(`${day}T12:00:00Z`);
+  t.setUTCDate(t.getUTCDate() - dow);
+  return t.toISOString().slice(0, 10);
+}
+
+function GraficoSettimane({ voci, giorni, oggi }: { voci: VoceDiario[]; giorni: number; oggi: string }) {
+  const r = riepilogoMovimento(voci, giorni, oggi);
+  if (!r.settimane.length) return null;
+  const ss = r.settimane.slice(-12);
+  const W = 380;
+  const H = 210;
+  const L = 44;
+  const R = 12;
+  const T = 14;
+  const B = 30;
+  const hi = Math.max(200, Math.ceil(Math.max(...ss.map((x) => Math.max(x.minuti150, x.minutiTutti))) / 50) * 50);
+  const y = (v: number) => T + ((hi - v) * (H - T - B)) / hi;
+  const bw = (W - L - R) / ss.length;
+  const ticks = [0, 150, hi];
+  return (
+    <figure className="dra-chart m-0" data-testid="grafico-settimane">
+      <figcaption className="font-bold">Settimana per settimana</figcaption>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Minuti di movimento per settimana: ${ss.map((x) => `${giornoBreve(x.lunedi)} ${x.minuti150}`).join(", ")}`}>
+        {ticks.map((t) => (
+          <g key={t}>
+            <line className="ax" x1={L} x2={W - R} y1={y(t)} y2={y(t)} strokeDasharray={t === 150 ? "5 4" : undefined} />
+            <text className="lb" x={L - 8} y={y(t) + 4} textAnchor="end">
+              {t}
+            </text>
+          </g>
+        ))}
+        {ss.map((x, i) => {
+          const cx = L + i * bw + bw * 0.18;
+          const w = bw * 0.64;
+          return (
+            <g key={x.lunedi}>
+              <rect x={cx} y={y(x.minutiTutti)} width={w} height={Math.max(0, y(0) - y(x.minutiTutti))} rx="3" fill="var(--color-teal-deep)" opacity="0.18" />
+              <rect x={cx} y={y(x.minuti150)} width={w} height={Math.max(0, y(0) - y(x.minuti150))} rx="3" fill="var(--color-teal-deep)" />
+              {ss.length <= 8 || i % 2 === 0 ? (
+                <text className="lb" x={cx + w / 2} y={H - 8} textAnchor="middle">
+                  {Number(x.lunedi.slice(8))}/{Number(x.lunedi.slice(5, 7))}
+                </text>
+              ) : null}
+            </g>
+          );
+        })}
+      </svg>
+      <ul className="dra-legend">
+        <li>
+          <i style={{ background: C1 }} />
+          Minuti che contano (intensi doppi)
+        </li>
+        <li>
+          <i style={{ background: C1, opacity: 0.18 }} />
+          Tutti i minuti, leggeri compresi
+        </li>
+        <li>Tratteggio: 150 minuti</li>
+      </ul>
+    </figure>
+  );
+}
+
 interface Serie {
   cls: "1" | "2";
   v: (x: VoceDiario) => number | null;
@@ -1195,7 +1379,7 @@ interface Serie {
 }
 const C1 = "var(--color-teal-deep)";
 const C2 = "var(--color-amber)";
-const GRAFICI: Record<Exclude<DiarioSlug, "cefalea">, { serie: Serie[]; pad: number; step: number; label: string; unit: string; legend: [string, string][]; nota?: string }> = {
+const GRAFICI: Record<Exclude<DiarioSlug, "cefalea" | "movimento">, { serie: Serie[]; pad: number; step: number; label: string; unit: string; legend: [string, string][]; nota?: string }> = {
   pressione: {
     serie: [
       { cls: "1", v: (v) => (v.diario === "pressione" ? v.dati.sys : null), line: true, r: 3 },

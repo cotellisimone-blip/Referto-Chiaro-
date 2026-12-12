@@ -31,7 +31,7 @@ test.describe("sessanta miglioramenti", () => {
     const main = page.locator("main");
     await expect(
       main.getByRole("link", { name: "Muovermi di più" }),
-    ).toHaveAttribute("href", "/prenditi-cura-di-te/movimento#contatore");
+    ).toHaveAttribute("href", "/prenditi-cura-di-te/movimento/autovalutazione-da-dove-parti");
     await expect(
       main.locator('a[href="/prenditi-cura-di-te/stress"]').first(),
     ).toBeVisible();
@@ -56,17 +56,17 @@ test.describe("sessanta miglioramenti", () => {
     expect(await axe(page)).toEqual([]);
   });
 
-  test("movimento: il contatore conta i minuti e resta sul telefono", async ({
+  // 12/12/2026: il contatore è diventato la settimana del movimento (sezione movimento, punto 14).
+  test("movimento: la settimana conta i minuti e resta sul telefono", async ({
     page,
   }) => {
     await page.goto("/prenditi-cura-di-te/movimento");
-    const c = page.getByTestId("conta-minuti");
-    await c.getByTestId("aggiungi-moderato").click();
-    await expect(c).toContainText("30 di 150 minuti");
+    const c = page.getByTestId("settimana-movimento");
+    await c.getByTestId("minuti").fill("30");
+    await c.getByTestId("aggiungi-attivita").click();
+    await expect(c.getByTestId("minuti-settimana")).toHaveText("30");
     await page.reload();
-    await expect(page.getByTestId("conta-minuti")).toContainText(
-      "30 di 150 minuti",
-    );
+    await expect(page.getByTestId("minuti-settimana")).toHaveText("30");
     expect(await axe(page)).toEqual([]);
   });
 

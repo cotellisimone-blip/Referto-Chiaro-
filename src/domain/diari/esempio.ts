@@ -98,5 +98,30 @@ export function vociEsempio(oggi: string): NuovaVoce[] {
     const day = addDays(oggi, -(ST.length - i));
     out.push({ diario: "stress", profileId: null, at: `${day}T21:40`, note: i === 4 ? "Arrivato il referto, era tutto a posto" : null, dati: { livello, sonno, cause, corpo, gesti } });
   });
+  // 12/12/2026: quattro settimane del diario del movimento, livello «Partire» del percorso: si parte da poco e si cresce.
+  const MO: [number, string, number, number | null, "meglio" | "uguale" | "peggio" | null, number | null, string | null][] = [
+    [-27, "cammino-svelto", 15, 5, "meglio", 4200, "Prima camminata dopo tanto"],
+    [-25, "cammino-svelto", 15, 5, "uguale", 3900, null],
+    [-23, "esercizi-forza", 10, 4, "meglio", null, null],
+    [-22, "cammino-lento", 30, 2, "meglio", 5100, "Al mercato"],
+    [-20, "cammino-svelto", 20, 5, "meglio", 5600, null],
+    [-18, "ginnastica", 45, 5, "meglio", null, "Prima lezione di AFA"],
+    [-16, "cammino-svelto", 20, 6, "peggio", 5200, "Un po' di male al ginocchio, passato"],
+    [-15, "giardino", 30, 4, "meglio", null, null],
+    [-13, "cammino-svelto", 25, 5, "meglio", 6100, null],
+    [-11, "ginnastica", 45, 5, "meglio", null, null],
+    [-10, "esercizi-forza", 15, 5, "meglio", null, null],
+    [-9, "bici-piano", 25, 5, "meglio", 4800, null],
+    [-8, "cammino-svelto", 30, 5, "meglio", 6800, "Con un’amica"],
+    [-6, "cammino-svelto", 30, 5, "meglio", 7000, null],
+    [-4, "ginnastica", 45, 5, "meglio", null, null],
+    [-3, "esercizi-forza", 15, 6, "uguale", null, null],
+    [-2, "salita", 10, 7, "meglio", 7400, "Le scale fino al quarto piano"],
+    [-1, "cammino-svelto", 35, 5, "meglio", 7600, null],
+  ];
+  MO.forEach(([g, attivita, minuti, fatica, dopo, passi, note]) => {
+    const intensita = attivita === "salita" ? "intensa" : attivita === "cammino-lento" ? "leggera" : "moderata";
+    out.push({ diario: "movimento", profileId: null, at: `${addDays(oggi, g)}T18:10`, note, dati: { attivita, minuti, intensita, fatica, dopo, passi } });
+  });
   return out;
 }

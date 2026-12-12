@@ -818,3 +818,10 @@ ALTER TABLE physicians ADD COLUMN IF NOT EXISTS stripe_account_id text;
 ALTER TABLE diary_entries DROP CONSTRAINT IF EXISTS diary_entries_diary_check;
 ALTER TABLE diary_entries ADD CONSTRAINT diary_entries_diary_check CHECK (diary IN ('pressione', 'glicemia', 'cefalea', 'sonno', 'peso', 'respiro', 'intestino', 'stress'));
 INSERT INTO schema_migrations(version) VALUES (18) ON CONFLICT DO NOTHING;
+
+-- ---------------------------------------------------------------------------
+-- Schema v19 (12/12/2026): il diario del movimento. Il vincolo si ricrea, come nella v18.
+-- ---------------------------------------------------------------------------
+ALTER TABLE diary_entries DROP CONSTRAINT IF EXISTS diary_entries_diary_check;
+ALTER TABLE diary_entries ADD CONSTRAINT diary_entries_diary_check CHECK (diary IN ('pressione', 'glicemia', 'cefalea', 'sonno', 'peso', 'respiro', 'intestino', 'stress', 'movimento'));
+INSERT INTO schema_migrations(version) VALUES (19) ON CONFLICT DO NOTHING;

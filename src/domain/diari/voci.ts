@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { fold, icsEscape } from "@/domain/famiglia/promemoria";
 import type { Diario, DiarioSlug } from "./catalogo";
+import { ATTIVITA, getAttivita, minutiEquivalenti, type Intensita as IntensitaMovimento } from "@/domain/movimento/attivita";
 
 /**
  * Le voci dei diari (21/11/2026): una misura della pressione, una glicemia, un episodio di mal di testa (o la spunta
@@ -113,6 +114,27 @@ export interface DatiStress {
   gesti: GestoStress[];
 }
 
+/**
+ * 12/12/2026 (sezione movimento): il diario del movimento. Una voce per ogni attività: che cosa, quanti minuti, con che
+ * intensità (dal test del parlare), quanta fatica (0–10, facoltativa), come ti senti dopo, i passi del giorno se li
+ * conti. Il sito somma e conta: non dice se ti muovi «abbastanza» e non calcola calorie.
+ */
+export const DOPO_MOVIMENTO = { meglio: "Meglio di prima", uguale: "Come prima", peggio: "Più stanco o con fastidi" } as const;
+export type DopoMovimento = keyof typeof DOPO_MOVIMENTO;
+export const ATTIVITA_ID = ATTIVITA.map((a) => a.id) as [string, ...string[]];
+
+export interface DatiMovimento {
+  /** Id dell'attività in src/domain/movimento/attivita.ts. */
+  attivita: string;
+  minuti: number;
+  intensita: IntensitaMovimento;
+  /** Fatica percepita da 0 a 10 (facoltativa). */
+  fatica: number | null;
+  dopo: DopoMovimento | null;
+  /** Passi del giorno, se la persona li conta (facoltativi). */
+  passi: number | null;
+}
+
 export type VoceDiario =
   | { id: string; profileId: string | null; diario: "pressione"; at: string; dati: DatiPressione; note: string | null; createdAt: string }
   | { id: string; profileId: string | null; diario: "glicemia"; at: string; dati: DatiGlicemia; note: string | null; createdAt: string }
@@ -121,7 +143,8 @@ export type VoceDiario =
   | { id: string; profileId: string | null; diario: "peso"; at: string; dati: DatiPeso; note: string | null; createdAt: string }
   | { id: string; profileId: string | null; diario: "respiro"; at: string; dati: DatiRespiro; note: string | null; createdAt: string }
   | { id: string; profileId: string | null; diario: "intestino"; at: string; dati: DatiIntestino; note: string | null; createdAt: string }
-  | { id: string; profileId: string | null; diario: "stress"; at: string; dati: DatiStress; note: string | null; createdAt: string };
+  | { id: string; profileId: string | null; diario: "stress"; at: string; dati: DatiStress; note: string | null; createdAt: string }
+  | { id: string; profileId: string | null; diario: "movimento"; at: string; dati: DatiMovimento; note: string | null; createdAt: string };
 
 /** «2026-11-21T07:32»: data e ora locali di chi misura (il mattino resta mattino anche in viaggio). */
 export const AT_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
@@ -275,6 +298,22 @@ export const VoceInputSchema = z.discriminatedUnion("diario", [
         })
         .strict(),
     })
+    .strict(),
+  z
+    .object({
+      diario: z.literal("movimento"),
+      ...base,
+      dati: z
+        .object({
+          attivita: z.enum(ATTIVITA_ID, { message: "Scegli un'attività dall'elenco." }),
+          minuti: z.number().int().min(1, "Almeno un minuto.").max(600, "Al massimo 600 minuti: controlla il numero."),
+          intensita: z.enum(["leggera", "moderata", "intensa"]).optional(),
+          fatica: z.number().int().min(0, "Scegli da 0 a 10.").max(10, "Scegli da 0 a 10.").nullable().optional(),
+          dopo: z.enum(["meglio", "uguale", "peggio"]).nullable().optional(),
+          passi: z.number().int().min(0).max(100000, "Al massimo 100.000 passi: controlla il numero.").nullable().optional(),
+        })
+        .strict(),
+    })
     .strict()
 ]);
 export type VoceInput = z.infer<typeof VoceInputSchema>;
@@ -306,6 +345,23 @@ export function normalizza(input: VoceInput): NuovaVoce {
   if (input.diario === "peso") return { diario: "peso", at: input.at, profileId, note, dati: { kg: Math.round(input.dati.kg * 10) / 10 } };
   if (input.diario === "intestino") return { diario: "intestino", at: input.at, profileId, note, dati: { bristol: input.dati.bristol, gonfiore: input.dati.gonfiore ?? false, dolore: input.dati.dolore ?? false } };
   if (input.diario === "respiro") return { diario: "respiro", at: input.at, profileId, note, dati: { pef: input.dati.pef, momento: input.dati.momento, spray: input.dati.spray ?? null } };
+  if (input.diario === "movimento") {
+    const a = getAttivita(input.dati.attivita);
+    return {
+      diario: "movimento",
+      at: input.at,
+      profileId,
+      note,
+      dati: {
+        attivita: input.dati.attivita,
+        minuti: input.dati.minuti,
+        intensita: input.dati.intensita ?? a?.intensita ?? "moderata",
+        fatica: input.dati.fatica ?? null,
+        dopo: input.dati.dopo ?? null,
+        passi: input.dati.passi ?? null,
+      },
+    };
+  }
   if (input.diario === "stress") {
     const ordine = <K extends string>(xs: K[] | undefined, chiavi: Record<K, string>) => (Object.keys(chiavi) as K[]).filter((k) => xs?.includes(k));
     return {
@@ -801,6 +857,92 @@ export function riepilogoStress(all: VoceDiario[], giorni = 14, oggi = nowAt().s
   };
 }
 
+export interface SettimanaMovimentoDiario {
+  /** Lunedì della settimana, «AAAA-MM-GG». */
+  lunedi: string;
+  /** Minuti che entrano nei 150 (intensi doppi, leggeri fuori). */
+  minuti150: number;
+  /** Tutti i minuti, leggeri compresi. */
+  minutiTutti: number;
+  giorniForza: number;
+  giorniEquilibrio: number;
+}
+
+export interface RiepilogoMovimento {
+  dal: string | null;
+  al: string | null;
+  /** Giorni con almeno un'attività. */
+  giorniAttivi: number;
+  voci: number;
+  /** Settimane (da lunedì) toccate dal periodo, dalla più vecchia. */
+  settimane: SettimanaMovimentoDiario[];
+  /** Settimane intere arrivate a 150 minuti. */
+  settimaneA150: number;
+  mediaFatica: number | null;
+  /** Media dei passi nei giorni in cui sono stati scritti (l'ultimo valore del giorno). */
+  mediaPassi: number | null;
+  giorniPassi: number;
+  /** Le attività più fatte, per minuti. */
+  attivita: { id: string; nome: string; minuti: number; volte: number }[];
+  dopo: { k: DopoMovimento; n: number }[];
+}
+
+/** Il lunedì della settimana di un giorno «AAAA-MM-GG». */
+export function lunediDi(day: string): string {
+  const d = new Date(`${day}T12:00:00Z`);
+  const dow = (d.getUTCDay() + 6) % 7;
+  return addDays(day, -dow);
+}
+
+export function riepilogoMovimento(all: VoceDiario[], giorni = 28, oggi = nowAt().slice(0, 10)): RiepilogoMovimento {
+  const xs = ordina(periodo(all.filter((x): x is Voce<"movimento"> => x.diario === "movimento"), giorni, oggi));
+  const sett = new Map<string, { m150: number; tutti: number; forza: Set<string>; eq: Set<string> }>();
+  const perAtt = new Map<string, { minuti: number; volte: number }>();
+  const passiGiorno = new Map<string, number>();
+  const giorniSet = new Set<string>();
+  const fatiche: number[] = [];
+  const dopo: DopoMovimento[] = [];
+  for (const x of xs) {
+    const day = dayOf(x.at);
+    giorniSet.add(day);
+    const l = lunediDi(day);
+    const s = sett.get(l) ?? { m150: 0, tutti: 0, forza: new Set<string>(), eq: new Set<string>() };
+    s.m150 += minutiEquivalenti(x.dati.intensita, x.dati.minuti);
+    s.tutti += x.dati.minuti;
+    const a = getAttivita(x.dati.attivita);
+    if (a?.forza) s.forza.add(day);
+    if (a?.equilibrio) s.eq.add(day);
+    sett.set(l, s);
+    const p = perAtt.get(x.dati.attivita) ?? { minuti: 0, volte: 0 };
+    perAtt.set(x.dati.attivita, { minuti: p.minuti + x.dati.minuti, volte: p.volte + 1 });
+    if (x.dati.passi !== null) passiGiorno.set(day, x.dati.passi);
+    if (x.dati.fatica !== null) fatiche.push(x.dati.fatica);
+    if (x.dati.dopo) dopo.push(x.dati.dopo);
+  }
+  const settimane = [...sett.entries()]
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+    .map(([lunedi, s]) => ({ lunedi, minuti150: s.m150, minutiTutti: s.tutti, giorniForza: s.forza.size, giorniEquilibrio: s.eq.size }));
+  const lunediOggi = lunediDi(oggi);
+  const dal = addDays(oggi, -(giorni - 1));
+  const intere = settimane.filter((s) => s.lunedi >= dal && s.lunedi < lunediOggi);
+  const passi = [...passiGiorno.values()];
+  return {
+    dal: xs[0] ? dayOf(xs[0].at) : null,
+    al: xs.length ? dayOf(xs[xs.length - 1].at) : null,
+    giorniAttivi: giorniSet.size,
+    voci: xs.length,
+    settimane,
+    settimaneA150: intere.filter((s) => s.minuti150 >= 150).length,
+    mediaFatica: media1(fatiche),
+    mediaPassi: passi.length ? Math.round(passi.reduce((a, b) => a + b, 0) / passi.length / 10) * 10 : null,
+    giorniPassi: passi.length,
+    attivita: [...perAtt.entries()]
+      .map(([id, v]) => ({ id, nome: getAttivita(id)?.nome ?? id, ...v }))
+      .sort((a, b) => b.minuti - a.minuti),
+    dopo: (Object.keys(DOPO_MOVIMENTO) as DopoMovimento[]).map((k) => ({ k, n: dopo.filter((d) => d === k).length })).filter((x) => x.n > 0),
+  };
+}
+
 /** «6,5»: i decimali come si scrivono in italiano. */
 export const virgola = (n: number) => String(n).replace(".", ",");
 
@@ -821,6 +963,13 @@ export function rigaVoce(v: VoceDiario): string {
     const p = [`Tipo ${v.dati.bristol} · ${BRISTOL[v.dati.bristol]!.toLowerCase()}`];
     if (v.dati.gonfiore) p.push("gonfiore");
     if (v.dati.dolore) p.push("dolore alla pancia");
+    return p.join(" · ");
+  }
+  if (v.diario === "movimento") {
+    const a = getAttivita(v.dati.attivita);
+    const p = [`${a?.nome ?? v.dati.attivita} · ${v.dati.minuti} min`, `intensità ${v.dati.intensita}`];
+    if (v.dati.fatica !== null) p.push(`fatica ${v.dati.fatica} su 10`);
+    if (v.dati.passi !== null) p.push(`${v.dati.passi.toLocaleString("it-IT")} passi nel giorno`);
     return p.join(" · ");
   }
   if (v.diario === "stress") {

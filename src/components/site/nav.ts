@@ -126,4 +126,6 @@ export const EXTRA_PAGES = [
   { href: "/accedi", label: "Area personale" },
   // 11/12/2026: la sezione stress, con il suo percorso.
   { href: "/prenditi-cura-di-te/stress", label: "Stress: respiro, percorso e chi chiamare" },
+  // 12/12/2026: la sezione movimento, con il percorso di otto settimane.
+  { href: "/prenditi-cura-di-te/movimento", label: "Movimento: percorso, esercizi e minuti della settimana" },
 ] as const;

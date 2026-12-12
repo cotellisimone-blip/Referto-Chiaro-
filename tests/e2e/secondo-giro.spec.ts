@@ -28,7 +28,8 @@ test("punto 1 · la ricerca capisce «glicemia alta» e un errore di battitura, 
   await expect(page.locator('a[data-result][href^="/guide/emocromo"]').first()).toBeVisible();
   await expect(page.getByTestId("search-hint")).toContainText("emocromo");
   // Una ricerca fuori tema non trova risultati a caso: propone le tre sezioni.
-  await campo.fill("dolore al ginocchio");
+  // 12/12/2026: «dolore al ginocchio» ora trova la pagina del movimento con l'artrosi; una ricerca davvero fuori tema no.
+  await campo.fill("gomme da neve");
   await expect(page.getByTestId("search-sezioni")).toBeVisible();
   // 21/11/2026: «mal di testa» ora porta ai diari della salute.
   await campo.fill("mal di testa");

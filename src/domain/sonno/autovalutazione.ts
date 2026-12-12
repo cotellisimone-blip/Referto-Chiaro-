@@ -55,6 +55,8 @@ export interface RisultatoSalvato {
 export const CHIAVE_RISULTATI = "cp-sonno-autovalutazioni";
 /** 11/12/2026: le autovalutazioni dello stress vanno nel foglio del diario dello stress. */
 export const CHIAVE_RISULTATI_STRESS = "cp-stress-autovalutazioni";
+/** 12/12/2026: le autovalutazioni del movimento: il livello del percorso e il foglio del diario del movimento. */
+export const CHIAVE_RISULTATI_MOVIMENTO = "cp-movimento-autovalutazioni";
 
 /** Una riga per il foglio del medico: «Quanto pesa l'insonnia (22/11/2026): molti segnali, 12 su 15 · Da più di tre mesi». */
 export function rigaPerIlMedico(x: RisultatoSalvato): string {
