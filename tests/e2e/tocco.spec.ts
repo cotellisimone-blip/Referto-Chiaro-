@@ -102,7 +102,16 @@ test("le barre fisse restano attaccate allo schermo: home, guida e area personal
     await expect.poll(async () => (await edges(up))?.bottom ?? 9999, { message: "«Torna su» sopra la barra dell'area" }).toBeLessThanOrEqual(barTop);
   }
   // In fondo alla pagina l'ultima riga del piè di pagina si legge: resta sopra la barra.
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  // 12/12/2026: il cruscotto carica alcuni riquadri dopo il primo disegno (diari, movimento) e la pagina si allunga:
+  // si torna in fondo a ogni controllo, come farebbe chi scorre.
   const last = page.getByRole("contentinfo").getByRole("link", { name: "Stato del progetto" });
-  await expect.poll(async () => (await edges(last))?.bottom ?? 9999, { message: "ultima riga del piè di pagina sopra la barra" }).toBeLessThanOrEqual(barTop);
+  await expect
+    .poll(
+      async () => {
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        return (await edges(last))?.bottom ?? 9999;
+      },
+      { message: "ultima riga del piè di pagina sopra la barra" },
+    )
+    .toBeLessThanOrEqual(barTop);
 });
