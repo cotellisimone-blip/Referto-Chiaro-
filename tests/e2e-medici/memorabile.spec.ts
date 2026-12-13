@@ -91,7 +91,7 @@ test.describe("home chiara e scura, con i medici accesi", () => {
     await page.goto("/");
     const main = page.locator("main");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/La tua salute,\s*tutta in una pagina\./);
-    await expect(main.locator(".hb-docq")).toContainText("69 €");
+    await expect(main.locator(".hb-docq.hb-k-me")).toContainText("69 €");
     const medico = main.locator("#medico");
     await expect(medico).toContainText("Medici a Brescia");
     await expect(medico).not.toContainText(/versione di prova|profilo di prova|persona inventata/i);
@@ -116,14 +116,15 @@ test.describe("home chiara e scura, con i medici accesi", () => {
     const h = await page.evaluate(() => document.documentElement.scrollHeight / window.innerHeight);
     // 5/12/2026 («60 miglioramenti»): la home ha «Che cosa vuoi migliorare?» e il Market/Vicino a te più ricchi; stessi limiti
     // della suite senza medici (tests/e2e/memorabile.spec.ts). Con i medici accesi misura 10,4 da telefono e 6,9 da computer.
-    expect(h, "schermate").toBeLessThan(isMobile ? 11.1 : 7.7);
+    // 13/12/2026 (Simone): «Segui un genitore» in home, circa mezza schermata in più; stessi limiti della suite senza medici.
+    expect(h, "schermate").toBeLessThan(isMobile ? 12.2 : 8.3);
     await expectAccessible(page);
   });
 
   test("cinque compiti dalla home, in pochi clic", async ({ page }) => {
     await page.goto("/");
     // 1. Quanto costa il videoconsulto? Visibile nel primo schermo.
-    await expect(page.locator("main .hb-docq")).toContainText("69 €");
+    await expect(page.locator("main .hb-docq.hb-k-me")).toContainText("69 €");
     // 2. Capire un referto: la tessera 3 porta al caricamento (senza sessione, prima all'accesso)
     await page.locator("main #passo-3 a").first().click();
     await expect(page).toHaveURL(/\/accedi\?next=%2Farea-personale%2Fnuovo$/);
@@ -131,7 +132,7 @@ test.describe("home chiara e scura, con i medici accesi", () => {
     await page.goto("/");
     await expect(page.locator("main")).toContainText("112");
     // 4. Un medico in video: dal primo schermo al riquadro del medico, poi «Prenota»
-    await page.locator("main .hb-docq").click();
+    await page.locator("main .hb-docq.hb-k-me").click();
     await expect(page).toHaveURL(/#medico$/);
     await page.locator("#medico").getByRole("link", { name: "Prenota il videoconsulto" }).click();
     await expect(page).toHaveURL(/\/richiedi\/videoconsulto$/);
