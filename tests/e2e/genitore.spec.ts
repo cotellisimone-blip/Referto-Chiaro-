@@ -87,3 +87,13 @@ test("il calendario, la casa sicura e «come stai tu?»", async ({ page }) => {
   await senzaScorrimentoLaterale(page);
   await expectAccessible(page);
 });
+
+test("la home porta a Segui un genitore: dalla prima schermata e dalla tessera grande", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByTestId("home-genitore-hero")).toHaveAttribute("href", "/famiglia/segui-un-genitore");
+  const tessera = page.getByTestId("home-genitore");
+  await expect(tessera.getByRole("heading", { name: "Segui un genitore" })).toBeVisible();
+  await expect(tessera.locator("a[href^='/famiglia/segui-un-genitore/']")).toHaveCount(3);
+  await tessera.getByRole("link", { name: /Comincia da qui/ }).click();
+  await expect(page).toHaveURL(/\/famiglia\/segui-un-genitore$/);
+});

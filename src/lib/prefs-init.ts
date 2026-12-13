@@ -13,7 +13,7 @@ export const SIZE_KEY = "rc-size";
 export const THEME_SEEN_KEY = "rc-theme-vista";
 
 /** Colore della barra del browser nelle due luci (stesso fondo della pagina). */
-export const THEME_COLOR = { light: "#FBFAF6", dark: "#061A22" } as const;
+export const THEME_COLOR = { light: "#F4F1EA", dark: "#061A22" } as const;
 
 /**
  * 5/12/2026 (punto 20 dei «20 punti»): prova A/B del titolo della home. Metà delle visite vede il titolo A, metà il B;

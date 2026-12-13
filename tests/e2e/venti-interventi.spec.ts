@@ -78,7 +78,8 @@ test("punto 9 · home da telefono: sotto le 9,5 schermate, senza ripetere il per
   await page.goto("/");
   // Erano 10,6 schermate da 844 px. 19/11/2026, home «chiara e scura»: il percorso in quattro passi c'è una volta sola.
   // 5/12/2026: le tre sezioni arricchite («60 miglioramenti») portano il limite a 11,3.
-  expect(await page.evaluate(() => document.documentElement.scrollHeight / window.innerHeight)).toBeLessThan(11.3);
+  // 13/12/2026 (Simone): «Segui un genitore» in home porta il limite a 12,2.
+  expect(await page.evaluate(() => document.documentElement.scrollHeight / window.innerHeight)).toBeLessThan(12.2);
   await expect(page.getByRole("navigation", { name: "Il percorso, in cinque passi" })).toHaveCount(1);
   await expect(page.locator('main section[aria-label="Perché fidarsi"]')).toContainText("Mai diagnosi");
 });

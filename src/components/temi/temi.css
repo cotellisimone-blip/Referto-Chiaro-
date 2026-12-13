@@ -76,25 +76,25 @@ a.ht-voce:focus-visible{border-radius:22px}
 .ht-112{margin:1.35rem 0 0;max-width:46rem;font-size:1rem;color:var(--muted)}
 
 /* Luce chiara */
-:root:not([data-theme="dark"]) .ht{--bg:#fbfaf6;--ink:#10303b;--soft:#2e4c57;--muted:#4f676e;--line:#dfe9e5;--focus:#00756f;--on-ta:#fff;
-  --btn-bg:linear-gradient(180deg,#15485a,#0c3340);--btn-fg:#fff;--btn-sh:0 12px 22px -14px rgba(12,51,64,.8),inset 0 1px 0 rgba(255,255,255,.16);--btn-line:#10303b;
-  --note-bg:color-mix(in srgb,var(--tb) 55%,#fff);--note-line:color-mix(in srgb,var(--ta) 34%,transparent);--tag-bg:color-mix(in srgb,var(--ta) 11%,#fff);
-  background:radial-gradient(42rem 26rem at 106% 0,color-mix(in srgb,var(--tc) 80%,transparent),transparent 64%),radial-gradient(38rem 26rem at -16% 34rem,rgba(123,224,210,.14),transparent 64%),#fbfaf6}
-:root:not([data-theme="dark"]) .ht-es{--tb:#e2f6f0;--tc:#c4efe3;--ta:#00665f;--hl:#7be0d2}
-:root:not([data-theme="dark"]) .ht-mi{--tb:#f8e9e6;--tc:#f5d5ce;--ta:#9b3f33;--hl:#f6c3b8}
-:root:not([data-theme="dark"]) .ht-al{--tb:#ebf3df;--tc:#d7e9bd;--ta:#47701b;--hl:#cde6a3}
-:root:not([data-theme="dark"]) .ht-sc{--tb:#eeeaf6;--tc:#ddd5f2;--ta:#54468a;--hl:#d8cdf7}
-:root:not([data-theme="dark"]) .ht-vi{--tb:#f1ece0;--tc:#e6dcc0;--ta:#5f5433;--hl:#e9dcae}
-:root:not([data-theme="dark"]) .ht-sh{--tb:#fff4dc;--tc:#fdebc8;--ta:#7a5310;--hl:#f9dc8e}
-:root:not([data-theme="dark"]) .ht-in{--tb:#fbf1d3;--tc:#f8e2a4;--ta:#7a5310;--hl:#f9dc8e}
-:root:not([data-theme="dark"]) .ht-gu{--tb:#e2f6f0;--tc:#d3f5ee;--ta:#00756f;--hl:#7be0d2}
+:root:not([data-theme="dark"]) .ht{--bg:#f4f1ea;--ink:#17343f;--soft:#2c4953;--muted:#4a6067;--line:#dcded4;--focus:#006b65;--on-ta:#fff;
+  --btn-bg:linear-gradient(180deg,#15485a,#0c3340);--btn-fg:#fbf8f2;--btn-sh:0 12px 22px -16px rgba(12,51,64,.5),inset 0 1px 0 rgba(255,255,255,.16);--btn-line:#17343f;
+  --note-bg:color-mix(in srgb,var(--tb) 55%,#fcfaf6);--note-line:color-mix(in srgb,var(--ta) 34%,transparent);--tag-bg:color-mix(in srgb,var(--ta) 11%,#fcfaf6);
+  background:radial-gradient(42rem 26rem at 106% 0,color-mix(in srgb,var(--tc) 80%,transparent),transparent 64%),radial-gradient(38rem 26rem at -16% 34rem,rgba(140,190,178,.1),transparent 64%),#f4f1ea}
+:root:not([data-theme="dark"]) .ht-es{--tb:#e7f1ec;--tc:#d0e7df;--ta:#00665f;--hl:#a6d2c9}
+:root:not([data-theme="dark"]) .ht-mi{--tb:#f4ebe8;--tc:#eddbd6;--ta:#9b3f33;--hl:#ead2ca}
+:root:not([data-theme="dark"]) .ht-al{--tb:#eaeee2;--tc:#d8e1c8;--ta:#3f6617;--hl:#d2dcbb}
+:root:not([data-theme="dark"]) .ht-sc{--tb:#eeecf1;--tc:#e1dcea;--ta:#54468a;--hl:#e0dae9}
+:root:not([data-theme="dark"]) .ht-vi{--tb:#eeeae2;--tc:#e0dac9;--ta:#5f5433;--hl:#e1dac2}
+:root:not([data-theme="dark"]) .ht-sh{--tb:#f7f0e2;--tc:#f2e8d3;--ta:#7a5310;--hl:#e6d7b1}
+:root:not([data-theme="dark"]) .ht-in{--tb:#f3ecdb;--tc:#e9dcb9;--ta:#7a5310;--hl:#e6d7b1}
+:root:not([data-theme="dark"]) .ht-gu{--tb:#e7f1ec;--tc:#dceee8;--ta:#006b65;--hl:#a6d2c9}
 :root:not([data-theme="dark"]) .ht{--ti:var(--tb)}
 /* Il segno dell'evidenziatore sta sulla parola, riga per riga: se la parte in corsivo va a capo, ogni riga ha il suo segno
    (prima, con il blocco in linea, l'ultima riga si colorava fino al bordo). */
 :root:not([data-theme="dark"]) .ht h1 em>span,:root:not([data-theme="dark"]) .ht h2 em>span{background:linear-gradient(var(--hl),var(--hl)) no-repeat 0 82%/100% 38%;padding:0 .08em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-:root:not([data-theme="dark"]) .ht-ico{box-shadow:0 0 0 1px color-mix(in srgb,var(--ta) 16%,transparent),0 12px 22px -14px color-mix(in srgb,var(--ta) 70%,transparent)}
-:root:not([data-theme="dark"]) .ht-voce{border:1px solid color-mix(in srgb,var(--ta) 15%,transparent);background:radial-gradient(110% 80% at 100% 0%,color-mix(in srgb,var(--tc) 70%,transparent) 0%,transparent 58%),#fff;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(11,49,61,.04),0 20px 32px -28px color-mix(in srgb,var(--ta) 60%,transparent)}
-:root:not([data-theme="dark"]) a.ht-voce:hover{border-color:color-mix(in srgb,var(--ta) 42%,transparent);box-shadow:inset 0 1px 0 #fff,0 2px 4px rgba(11,49,61,.05),0 28px 44px -26px color-mix(in srgb,var(--ta) 66%,transparent)}
+:root:not([data-theme="dark"]) .ht-ico{box-shadow:0 0 0 1px color-mix(in srgb,var(--ta) 9%,transparent),0 12px 22px -14px color-mix(in srgb,var(--ta) 38%,transparent)}
+:root:not([data-theme="dark"]) .ht-voce{border:1px solid color-mix(in srgb,var(--ta) 15%,transparent);background:radial-gradient(110% 80% at 100% 0%,color-mix(in srgb,var(--tc) 70%,transparent) 0%,transparent 58%),#fcfaf6;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1px 2px rgba(11,49,61,.02),0 20px 32px -28px color-mix(in srgb,var(--ta) 33%,transparent)}
+:root:not([data-theme="dark"]) a.ht-voce:hover{border-color:color-mix(in srgb,var(--ta) 42%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 4px rgba(11,49,61,.03),0 28px 44px -26px color-mix(in srgb,var(--ta) 36%,transparent)}
 
 /* Luce scura */
 :root[data-theme="dark"] .ht{--bg:#061a22;--ink:#f3f9f9;--soft:rgba(255,255,255,.84);--muted:rgba(255,255,255,.7);--line:rgba(255,255,255,.13);--focus:#7be0d2;--on-ta:#06222b;
@@ -117,7 +117,7 @@ a.ht-voce:focus-visible{border-radius:22px}
 
 @media (prefers-reduced-motion:reduce){.ht-voce,.ht-voce-go svg,.ht-btn svg{transition:none}}
 /* 5/12/2026: Movimento e Stress («60 miglioramenti» 1.10–1.11) */
-:root:not([data-theme="dark"]) .ht-mo{--tb:#e4f3f1;--tc:#c9ebe5;--ta:#11655e;--hl:#9fe0d6}
-:root:not([data-theme="dark"]) .ht-st{--tb:#f1ebf4;--tc:#e3d6ec;--ta:#6a3f7e;--hl:#dcc4ea}
+:root:not([data-theme="dark"]) .ht-mo{--tb:#e7efec;--tc:#d3e5e0;--ta:#11655e;--hl:#bcd8d0}
+:root:not([data-theme="dark"]) .ht-st{--tb:#f0ecef;--tc:#e3dce6;--ta:#6a3f7e;--hl:#ded2e0}
 :root[data-theme="dark"] .ht-mo{--ta:#7be0d2;--tg:123,224,210}
 :root[data-theme="dark"] .ht-st{--ta:#e0b8f0;--tg:214,170,236}

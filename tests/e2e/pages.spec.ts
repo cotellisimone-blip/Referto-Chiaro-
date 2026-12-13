@@ -42,7 +42,7 @@ test.describe("il sito nasce chiaro", () => {
   test("anche con il telefono in modalità scura la prima visita è chiara", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(251, 250, 246)");
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(244, 241, 234)"); // 13/12/2026: carta più calda, meno abbagliante
   });
 });
 

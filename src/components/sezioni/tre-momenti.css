@@ -4,13 +4,13 @@
  * Modello: /mnt/project-files/cura-privata/proposta-sito/sorgenti/stile-5.src.html.
  */
 .tm{
-  --t-paper:#FBFAF6;--t-paper-2:#F1EEE6;--t-card:#FFFCF6;
-  --t-ink:#16252A;--t-soft:#3E4D52;--t-muted:#5A686B;
-  --t-petrol:#0C3340;--t-teal:#00756F;--t-mint:#7BE0D2;
+  --t-paper:#F4F1EA;--t-paper-2:#EBE7DD;--t-card:#FCFAF6;
+  --t-ink:#16252A;--t-soft:#3E4D52;--t-muted:#536164;
+  --t-petrol:#0C3340;--t-teal:#006B65;--t-mint:#7BE0D2;
   --t-clay:#A4471F;--t-clay-tint:#F8E7D9;
   --t-line:#DCD0BC;--t-line-2:#CFC2AB;
   --t-mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"DejaVu Sans Mono",monospace;
-  --t-hl:rgba(123,224,210,.62);
+  --t-hl:rgba(169,216,206,.62);
 }
 /* Nel livello base: così le utilità di Tailwind dei componenti del sito (moduli, numeri utili) dentro .tm restano valide. */
 @layer base{.tm *{box-sizing:border-box;margin:0;padding:0}}
@@ -37,7 +37,7 @@
 .tm .tm-tlink{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:1.0938rem;color:var(--t-teal);border-bottom:2px solid currentColor;padding-bottom:2px;margin-top:34px}
 .tm .tm-kicker{font-weight:800;font-size:0.9062rem;letter-spacing:.14em;text-transform:uppercase;color:var(--t-clay)}
 .tm h1{font-family:var(--font-fraunces),Georgia,serif;font-weight:560;font-size:5.375rem;line-height:.985;letter-spacing:-.02em;margin-top:22px}
-.tm h1 em{font-style:italic;color:var(--t-ink);padding:0 .07em;margin:0 -.07em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath d='M2 7 C40 3 96 6 150 4 C170 3.4 186 3 198 3.4 L197 35 C150 38.6 110 35.4 70 37 C44 38 20 37 3 38.4 Z' fill='%237BE0D2' fill-opacity='.72'/%3E%3C/svg%3E") no-repeat 0 70%/100% 62%}
+.tm h1 em{font-style:italic;color:var(--t-ink);padding:0 .07em;margin:0 -.07em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath d='M2 7 C40 3 96 6 150 4 C170 3.4 186 3 198 3.4 L197 35 C150 38.6 110 35.4 70 37 C44 38 20 37 3 38.4 Z' fill='%23A9D8CE' fill-opacity='.72'/%3E%3C/svg%3E") no-repeat 0 70%/100% 62%}
 .tm .tm-lead{font-size:1.25rem;line-height:1.55;color:var(--t-soft);margin-top:28px}
 .tm .tm-ctas{display:flex;gap:14px;flex-wrap:wrap;margin-top:34px}
 .tm .tm-ctas .tm-btn{padding:0 22px}
@@ -137,7 +137,7 @@
 }
 
 /* ───────── aggiunte per il sito vero ───────── */
-body:has(.tm){background:#FBFAF6}
+body:has(.tm){background:#F4F1EA}
 .tm{font-feature-settings:normal}
 .tm .tm-btn{transition:background-color .2s,color .2s,box-shadow .2s}
 .tm .tm-btn-ink:hover{background:#13495a}

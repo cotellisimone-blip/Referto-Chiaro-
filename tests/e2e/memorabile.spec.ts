@@ -155,7 +155,8 @@ test.describe("home chiara e scura", () => {
     // 5/12/2026 («60 miglioramenti», sì di Simone a tutti i punti che non servono lui): le tre sezioni arricchite (domanda
     // «che cosa vuoi migliorare», Movimento e Stress, due letture e un'azione per tessera, il tuo dato, il grafico
     // da toccare, il tuo spazio spiegato) allungano la home di circa 1,8 schermate da telefono e 1,3 da computer.
-    expect(h, "schermate").toBeLessThan(isMobile ? 11.1 : 7.7);
+    // 13/12/2026 (Simone): «Segui un genitore» nella prima schermata e con una tessera grande, circa mezza schermata in più.
+    expect(h, "schermate").toBeLessThan(isMobile ? 12.2 : 8.3);
     await expectAccessible(page);
   });
 
@@ -170,7 +171,7 @@ test.describe("home chiara e scura", () => {
     await page.goto("/");
     await expect(page.locator("main")).toContainText("112");
     // 4. Vorrei un medico: dal primo schermo al riquadro del medico, «In arrivo», con la lista d'attesa
-    await page.locator("main .hb-docq").click();
+    await page.locator("main .hb-docq.hb-k-me").click();
     await expect(page).toHaveURL(/#medico$/);
     await expect(page.locator("main #medico")).toContainText("In arrivo");
     // 5. Un integratore: un clic dalla tessera

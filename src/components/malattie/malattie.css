@@ -147,24 +147,24 @@
 .ml-fonti-regole{margin-top:.9rem!important;font-size:.9375rem}
 
 /* Luce chiara */
-:root:not([data-theme="dark"]) .ml{--line:color-mix(in srgb,var(--ta) 16%,#e4ebe8);
-  --al-ink:#10303b}
+:root:not([data-theme="dark"]) .ml{--line:color-mix(in srgb,var(--ta) 16%,#dcded4);
+  --al-ink:#17343f}
 :root:not([data-theme="dark"]) .ml-breve,
 :root:not([data-theme="dark"]) .ml-numeri,
 :root:not([data-theme="dark"]) .ml-segni li,
 :root:not([data-theme="dark"]) .ml-domande,
 :root:not([data-theme="dark"]) .ml-referto,
-:root:not([data-theme="dark"]) .ml-area{border:1px solid color-mix(in srgb,var(--ta) 16%,transparent);background:#fff;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(11,49,61,.04),0 20px 32px -28px color-mix(in srgb,var(--ta) 55%,transparent)}
-:root:not([data-theme="dark"]) .ml-breve{border-color:color-mix(in srgb,var(--ta) 30%,transparent);background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--tc) 75%,transparent) 0%,transparent 60%),#fff}
-:root:not([data-theme="dark"]) .ml-area,:root:not([data-theme="dark"]) .ml-referto{background:radial-gradient(110% 80% at 100% 0%,color-mix(in srgb,var(--tc) 70%,transparent) 0%,transparent 58%),#fff}
+:root:not([data-theme="dark"]) .ml-area{border:1px solid color-mix(in srgb,var(--ta) 16%,transparent);background:#fcfaf6;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1px 2px rgba(11,49,61,.02),0 20px 32px -28px color-mix(in srgb,var(--ta) 30%,transparent)}
+:root:not([data-theme="dark"]) .ml-breve{border-color:color-mix(in srgb,var(--ta) 30%,transparent);background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--tc) 75%,transparent) 0%,transparent 60%),#fcfaf6}
+:root:not([data-theme="dark"]) .ml-area,:root:not([data-theme="dark"]) .ml-referto{background:radial-gradient(110% 80% at 100% 0%,color-mix(in srgb,var(--tc) 70%,transparent) 0%,transparent 58%),#fcfaf6}
 :root:not([data-theme="dark"]) .ml-area:hover,:root:not([data-theme="dark"]) .ml-referto:hover{border-color:color-mix(in srgb,var(--ta) 45%,transparent)}
-:root:not([data-theme="dark"]) .ml-area-ico{background:var(--tb);box-shadow:0 0 0 1px color-mix(in srgb,var(--ta) 16%,transparent)}
-:root:not([data-theme="dark"]) .ml-numeri thead th{background:color-mix(in srgb,var(--tb) 70%,#fff)}
-:root:not([data-theme="dark"]) .ml-sos{--al-ac:#b3261e;--al-on:#fff;--al-bg2:#fbe1dd;--al-ink:#3d1410;border:1.5px solid #ecb3ab;background:linear-gradient(180deg,#fff4f2,#fff)}
-:root:not([data-theme="dark"]) .ml-presto{--al-ac:#8a5a00;--al-on:#fff;--al-bg2:#fbeccb;--al-ink:#33260b;border:1.5px solid #ead29b;background:linear-gradient(180deg,#fffaf0,#fff)}
-:root:not([data-theme="dark"]) .ml-diario{border:1px solid color-mix(in srgb,var(--ta) 24%,transparent);background:radial-gradient(90% 120% at 0% 0%,color-mix(in srgb,var(--tc) 85%,transparent) 0%,transparent 62%),color-mix(in srgb,var(--tb) 45%,#fff);box-shadow:0 24px 40px -32px color-mix(in srgb,var(--ta) 70%,transparent)}
-:root:not([data-theme="dark"]) .ml-diario-ico{background:#fff;box-shadow:0 0 0 1px color-mix(in srgb,var(--ta) 20%,transparent),0 10px 18px -12px color-mix(in srgb,var(--ta) 60%,transparent)}
-:root:not([data-theme="dark"]) .ml-veloci button{background:#fff}
+:root:not([data-theme="dark"]) .ml-area-ico{background:var(--tb);box-shadow:0 0 0 1px color-mix(in srgb,var(--ta) 9%,transparent)}
+:root:not([data-theme="dark"]) .ml-numeri thead th{background:color-mix(in srgb,var(--tb) 70%,#fcfaf6)}
+:root:not([data-theme="dark"]) .ml-sos{--al-ac:#b3261e;--al-on:#fff;--al-bg2:#fbe1dd;--al-ink:#3d1410;border:1.5px solid #ecb3ab;background:linear-gradient(180deg,#f9ece9,#fcfaf6)}
+:root:not([data-theme="dark"]) .ml-presto{--al-ac:#8a5a00;--al-on:#fff;--al-bg2:#fbeccb;--al-ink:#33260b;border:1.5px solid #ead29b;background:linear-gradient(180deg,#f8f1e2,#fcfaf6)}
+:root:not([data-theme="dark"]) .ml-diario{border:1px solid color-mix(in srgb,var(--ta) 24%,transparent);background:radial-gradient(90% 120% at 0% 0%,color-mix(in srgb,var(--tc) 85%,transparent) 0%,transparent 62%),color-mix(in srgb,var(--tb) 45%,#fcfaf6);box-shadow:0 24px 40px -32px color-mix(in srgb,var(--ta) 38%,transparent)}
+:root:not([data-theme="dark"]) .ml-diario-ico{background:#fcfaf6;box-shadow:0 0 0 1px color-mix(in srgb,var(--ta) 11%,transparent),0 10px 18px -12px color-mix(in srgb,var(--ta) 33%,transparent)}
+:root:not([data-theme="dark"]) .ml-veloci button{background:#fcfaf6}
 
 /* Luce scura */
 :root[data-theme="dark"] .ml{--ti:rgba(var(--tg),.16);--tb:rgba(var(--tg),.16)}

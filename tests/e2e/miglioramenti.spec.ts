@@ -28,6 +28,6 @@ test("telefono: il percorso in cinque passi e il medico stanno nella prima scher
   await page.goto("/");
   const filo = page.getByRole("navigation", { name: "Il percorso, in cinque passi" });
   await expect(filo.getByRole("link")).toHaveCount(5);
-  const medico = await page.locator("main .hb-docq").boundingBox();
+  const medico = await page.locator("main .hb-docq.hb-k-me").boundingBox();
   expect(medico && medico.y + medico.height).toBeLessThanOrEqual(844);
 });

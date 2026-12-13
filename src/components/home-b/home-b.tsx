@@ -18,6 +18,7 @@ import { TemaDelMese } from "./tema-mese";
 import { ArrowRight } from "lucide-react";
 import { TesseraPersonale } from "./tessere-personali";
 import { MiniAndamento } from "./mini-andamento";
+import { GenitoreSimboli } from "@/components/genitore/simboli";
 
 /** Indirizzi delle pagine a cui portano le tessere. */
 export const HOME_B_LINKS = {
@@ -29,6 +30,7 @@ export const HOME_B_LINKS = {
   alimentazione: "/prevenzione/alimentazione",
   screening: "/prevenzione/screening",
   vicino: "/vicino-a-te",
+  genitore: "/famiglia/segui-un-genitore",
   // 27/11/2026 (fase 1): la tessera «Nel tempo · Gratis» porta allo spazio personale, non alla pagina con il piano Famiglia.
   neltempo: "/area-personale/nel-tempo",
   scaffale: "/market",
@@ -79,6 +81,7 @@ export function HomeB() {
     <div className={`hb-home${attivo ? " hb-attivi" : " hb-arrivo"}`} data-medici={attivo ? "attivi" : "arrivo"}>
       <TrackView event="visita-home" />
       <HomeSimboli />
+      <GenitoreSimboli />
       <HomeMoto />
 
       {/* 1 · Prima schermata: il titolo, il percorso in cinque passi (come il menu, 22/11/2026), il medico */}
@@ -169,6 +172,17 @@ export function HomeB() {
               </span>
               <Ic id="go" className="hb-ic hb-go" />
             </a>
+            {/* 13/12/2026 (Simone): «Segui un genitore» si vede già dalla prima schermata. */}
+            <Link className="hb-docq hb-docq-ge hb-k-ge" href={HOME_B_LINKS.genitore} data-track="home-genitore-hero" data-testid="home-genitore-hero">
+              <span className="hb-wi">
+                <Ic id="ge-genitore" />
+              </span>
+              <span>
+                <b>Segui un genitore</b>
+                <small>Medicine, pronto soccorso, diritti · gratis</small>
+              </span>
+              <Ic id="go" className="hb-ic hb-go" />
+            </Link>
           </div>
         </div>
       </section>
@@ -721,6 +735,44 @@ export function HomeB() {
             </h2>
           </div>
           <div className="hb-grid hb-g-sempre">
+            {/* 13/12/2026 (Simone): «Segui un genitore» in evidenza, prima tessera della sezione. */}
+            <div className="hb-tile hb-tile-x hb-k-ge hb-span2" id="genitore" data-testid="home-genitore">
+              <span className="hb-wi">
+                <Ic id="ge-genitore" />
+              </span>
+              <h3>
+                <Link href={HOME_B_LINKS.genitore} className="hb-tile-a">
+                  Segui un genitore
+                </Link>
+              </h3>
+              <p>Le medicine in un foglio solo, la busta per il pronto soccorso, il ritorno a casa dopo un ricovero, la 104 e l’aiuto a casa. Anche se abiti in un’altra città.</p>
+              <span className="hb-mini hb-w-svg hb-w-ge" aria-hidden="true">
+                <svg viewBox="0 0 300 76" preserveAspectRatio="xMidYMid meet" focusable="false">
+                  {(["ge-medicine", "ge-busta", "ge-calendario"] as const).map((id, i) => (
+                    <g key={id} transform={`translate(${56 + i * 68} 6)`}>
+                      <rect className="hb-f1" x="0" y="0" width="52" height="64" rx="10" />
+                      <svg x="8" y="14" width="36" height="36">
+                        <use href={`#hb-i-${id}`} />
+                      </svg>
+                    </g>
+                  ))}
+                </svg>
+              </span>
+              <ul className="hb-tl" aria-label="Da dove partire">
+                <li>
+                  <Link href="/famiglia/segui-un-genitore/prende-molte-medicine">Prende molte medicine</Link>
+                </li>
+                <li>
+                  <Link href="/famiglia/segui-un-genitore/dopo-un-ricovero">Torna a casa dopo un ricovero</Link>
+                </li>
+                <li>
+                  <Link href="/famiglia/segui-un-genitore/abita-lontano">Abiti lontano da lui o da lei</Link>
+                </li>
+              </ul>
+              <Link href={HOME_B_LINKS.genitore} className="hb-inizia">
+                Comincia da qui, gratis <ArrowRight aria-hidden />
+              </Link>
+            </div>
             <div className="hb-tile hb-tile-x hb-k-vi">
               <Ic id="vi" className="hb-art" />
               <span className="hb-wi">

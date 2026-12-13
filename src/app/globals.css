@@ -5,47 +5,49 @@
  * Direzione dal pacchetto «Memorabile» del titolare: carta calda, luce di menta, onde morbide, forme piene e arrotondate,
  * pulsanti a pillola, il filo del percorso come motivo. Un solo carattere (Manrope), pesi alti per i titoli.
  *
- * Contrasti verificati (WCAG 2.2 AA) sul tema chiaro:
- *  ink #10303B su carta #FBFAF6 ≈ 13,4:1 · ink-soft #2E4C57 ≈ 9:1 · muted #4F676E ≈ 5,7:1 (su nebbia ≈ 5,4:1)
- *  turchese da testo #00756F ≈ 5,3:1 su carta, ≈ 5:1 su nebbia, ≈ 4,7:1 su menta chiara
- *  turchese di marca #008F87 ≈ 3,8:1 → solo decorazione, icone o testo ≥ 24 px
- *  menta #7BE0D2 → solo DIETRO testo scuro (ink su menta ≈ 8,7:1), mai come colore del testo su chiaro
+ * 13/12/2026 · Tema chiaro più quieto («carta, pietra, lino»): fondo lino, carta avorio al posto del bianco puro,
+ * evidenziatore salvia, luci d'apertura appena accennate, ombre più leggere. Il tema scuro non cambia.
+ * Contrasti verificati (WCAG 2.2) sul tema chiaro:
+ *  ink #17343F su lino #F4F1EA ≈ 11,6:1 (su carta #FCFAF6 ≈ 12,6:1) · ink-soft #2C4953 ≈ 8,5:1 · muted #4A6067 ≈ 5,9:1 (su nebbia ≈ 5,6:1)
+ *  turchese da testo #006B65 ≈ 5,7:1 su lino, ≈ 5,3:1 su nebbia, ≈ 5,2:1 su salvia chiara
+ *  turchese di marca #00857E ≈ 4:1 → decorazione, icone o testo ≥ 24 px
+ *  salvia #A9D8CE → solo DIETRO testo scuro (ink su salvia ≈ 8,4:1), mai come colore del testo su chiaro
  * I nomi dei token restano quelli storici (teal, sage, marker…) per non toccare centinaia di componenti.
  */
 @theme {
-  --color-ink: #10303b;
-  --color-ink-soft: #2e4c57;
-  --color-teal: #00756f;
-  --color-teal-deep: #005a55;
-  --color-sage: #008f87;
-  --color-sage-deep: #00756f;
-  --color-canvas: #fbfaf6;
-  --color-paper: #ffffff;
-  --color-mist: #eaf6f2;
-  --color-line: #dfe9e5;
-  --color-cream: #f6efe2;
-  --color-muted: #4f676e;
-  --color-focus: #00756f;
-  --color-danger: #b5454c;
-  --color-warn: #8a5a1f;
+  --color-ink: #17343f;
+  --color-ink-soft: #2c4953;
+  --color-teal: #006b65;
+  --color-teal-deep: #00534f;
+  --color-sage: #00857e;
+  --color-sage-deep: #006b65;
+  --color-canvas: #f4f1ea;
+  --color-paper: #fcfaf6;
+  --color-mist: #e4ede8;
+  --color-line: #dcded4;
+  --color-cream: #efe7d9;
+  --color-muted: #4a6067;
+  --color-focus: #006b65;
+  --color-danger: #a83f46;
+  --color-warn: #7f5219;
   --color-strong: #0c3340;
   --color-strong-soft: #123f4e;
-  --color-on-strong: #ffffff;
-  --color-on-strong-soft: rgb(255 255 255 / 0.82);
+  --color-on-strong: #fbf8f2;
+  --color-on-strong-soft: rgb(251 248 242 / 0.82);
   /* Segno di menta: sottolinea le parole chiave dei titoli, come la traccia del simbolo. */
-  --color-marker: #7be0d2;
-  --color-marker-soft: #cff3ec;
-  --color-amber: #a46a2b;
-  --color-glow: rgb(0 143 135 / 0.16);
-  --color-success: #287e67;
+  --color-marker: #a9d8ce;
+  --color-marker-soft: #d8ebe5;
+  --color-amber: #8f5a1f;
+  --color-glow: rgb(0 107 101 / 0.1);
+  --color-success: #1f6f5a;
   /* Avorio caldo e tinte dei servizi. Solo sfondi: il testo resta ink. */
-  --color-ivory: #fff9ef;
-  --color-tint-capisci: #e2f6f0;
-  --color-tint-parere: #e6f0f8;
-  --color-tint-medico: #fcf0e4;
-  --color-accent-capisci: #00756f;
+  --color-ivory: #f7f2e8;
+  --color-tint-capisci: #dfeee8;
+  --color-tint-parere: #e2eaf0;
+  --color-tint-medico: #f2e7da;
+  --color-accent-capisci: #006b65;
   --color-accent-parere: #24618a;
-  --color-accent-medico: #9a4f1c;
+  --color-accent-medico: #8f4718;
   /* Petrolio del marchio (logo, superfici di marca); nel tema scuro diventa chiaro per restare leggibile. */
   --color-brand: #0c3340;
 
@@ -59,9 +61,9 @@
   --radius-lg: 24px;
   --radius-xl: 32px;
 
-  --shadow-card: 0 1px 1px rgb(11 49 61 / 0.03), 0 14px 34px -18px rgb(11 49 61 / 0.16);
-  --shadow-lift: 0 2px 4px rgb(11 49 61 / 0.04), 0 28px 56px -26px rgb(11 49 61 / 0.3);
-  --shadow-float: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 2px 6px rgb(11 49 61 / 0.05), 0 40px 80px -34px rgb(11 49 61 / 0.38);
+  --shadow-card: 0 1px 1px rgb(38 46 44 / 0.03), 0 12px 28px -20px rgb(38 46 44 / 0.14);
+  --shadow-lift: 0 2px 4px rgb(38 46 44 / 0.04), 0 24px 48px -28px rgb(38 46 44 / 0.22);
+  --shadow-float: 0 1px 0 rgb(255 255 255 / 0.45) inset, 0 2px 6px rgb(38 46 44 / 0.04), 0 36px 72px -36px rgb(38 46 44 / 0.28);
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -69,23 +71,23 @@
 /* Token che non generano utility: luci, onde e superfici composte. Si ridefiniscono nel tema scuro. */
 :root {
   /* Luce d'apertura: avorio caldo a sinistra, menta in alto a destra, come la finestra dietro la paziente. */
-  --aurora:
-    radial-gradient(52rem 34rem at 96% -6%, rgb(123 224 210 / 0.5), transparent 62%),
-    radial-gradient(38rem 26rem at -8% 8%, rgb(255 236 204 / 0.75), transparent 60%),
-    radial-gradient(44rem 30rem at 50% 118%, rgb(207 243 236 / 0.7), transparent 62%),
-    linear-gradient(180deg, #fffdf8, var(--color-canvas));
-  --aurora-soft:
-    radial-gradient(44rem 26rem at 100% -10%, rgb(123 224 210 / 0.34), transparent 62%),
-    radial-gradient(30rem 20rem at -6% 0%, rgb(255 236 204 / 0.6), transparent 60%),
-    linear-gradient(180deg, #fffdf8, var(--color-canvas));
+  --aurora: 
+    radial-gradient(52rem 34rem at 96% -6%, rgb(140 190 178 / 0.2), transparent 62%),
+    radial-gradient(38rem 26rem at -8% 8%, rgb(226 211 186 / 0.28), transparent 60%),
+    radial-gradient(44rem 30rem at 50% 118%, rgb(200 222 214 / 0.32), transparent 62%),
+    linear-gradient(180deg, #f6f3ec, var(--color-canvas));
+  --aurora-soft: 
+    radial-gradient(44rem 26rem at 100% -10%, rgb(140 190 178 / 0.16), transparent 62%),
+    radial-gradient(30rem 20rem at -6% 0%, rgb(226 211 186 / 0.24), transparent 60%),
+    linear-gradient(180deg, #f6f3ec, var(--color-canvas));
   --petrol:
-    radial-gradient(56rem 32rem at 100% 0%, rgb(0 143 135 / 0.42), transparent 62%),
-    radial-gradient(40rem 26rem at 0% 100%, rgb(123 224 210 / 0.12), transparent 60%),
+    radial-gradient(56rem 32rem at 100% 0%, rgb(0 133 126 / 0.3), transparent 62%),
+    radial-gradient(40rem 26rem at 0% 100%, rgb(169 216 206 / 0.08), transparent 60%),
     linear-gradient(180deg, #0a2c38, #0c3340);
-  --glass: rgb(255 255 255 / 0.72);
-  --glass-line: rgb(255 255 255 / 0.9);
-  --line-strong: #c9d9d5;
-  --photo-fade: #fffdf8;
+  --glass: rgb(250 248 243 / 0.8);
+  --glass-line: rgb(255 255 255 / 0.55);
+  --line-strong: #bfcbc5;
+  --photo-fade: #f6f3ec;
   /* Margine laterale delle pagine: 16 px sui telefoni stretti, 20 px sui telefoni, 32 px da tablet in su. */
   --gutter: 20px;
 }
@@ -1808,6 +1810,55 @@ input[type="search"]::-webkit-search-decoration {
   --line-strong: #c9d9d5;
   color: var(--color-ink);
   color-scheme: light;
+}
+/* 13/12/2026 · Nel tema chiaro anche il foglio segue la carta calda e quieta; nel tema scuro resta com'era. */
+:root[data-theme="light"] .scope-light {
+  --color-ink: #17343f;
+  --color-ink-soft: #2c4953;
+  --color-muted: #4a6067;
+  --color-teal: #006b65;
+  --color-teal-deep: #00534f;
+  --color-sage: #00857e;
+  --color-sage-deep: #006b65;
+  --color-canvas: #f4f1ea;
+  --color-paper: #fcfaf6;
+  --color-mist: #e4ede8;
+  --color-line: #dcded4;
+  --color-cream: #efe7d9;
+  --color-warn: #7f5219;
+  --color-marker: #a9d8ce;
+  --color-marker-soft: #d8ebe5;
+  --marker-line: #a9d8ce;
+  --color-accent-capisci: #006b65;
+  --color-accent-medico: #8f4718;
+  --glass: rgb(250 248 243 / 0.8);
+  --glass-line: rgb(255 255 255 / 0.55);
+  --line-strong: #bfcbc5;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .scope-light {
+    --color-ink: #17343f;
+    --color-ink-soft: #2c4953;
+    --color-muted: #4a6067;
+    --color-teal: #006b65;
+    --color-teal-deep: #00534f;
+    --color-sage: #00857e;
+    --color-sage-deep: #006b65;
+    --color-canvas: #f4f1ea;
+    --color-paper: #fcfaf6;
+    --color-mist: #e4ede8;
+    --color-line: #dcded4;
+    --color-cream: #efe7d9;
+    --color-warn: #7f5219;
+    --color-marker: #a9d8ce;
+    --color-marker-soft: #d8ebe5;
+    --marker-line: #a9d8ce;
+    --color-accent-capisci: #006b65;
+    --color-accent-medico: #8f4718;
+    --glass: rgb(250 248 243 / 0.8);
+    --glass-line: rgb(255 255 255 / 0.55);
+    --line-strong: #bfcbc5;
+  }
 }
 /* Pulsante di menta: l'azione principale sulle superfici forti (petrolio su menta ≈ 8,4:1). */
 .btn-mint {

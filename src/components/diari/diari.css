@@ -26,7 +26,7 @@
 .dr-diario-q{font-size:1rem;font-weight:700;color:var(--ta)}
 .dr-diario:hover .ht-voce-go svg{translate:3px 0}
 .dr-diario:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
-:root:not([data-theme="dark"]) .dr-diario{border:1px solid color-mix(in srgb,var(--ta) 18%,transparent);background:radial-gradient(110% 80% at 100% 0%,color-mix(in srgb,var(--tc) 70%,transparent) 0%,transparent 58%),#fff;box-shadow:inset 0 1px 0 #fff,0 20px 32px -28px color-mix(in srgb,var(--ta) 60%,transparent)}
+:root:not([data-theme="dark"]) .dr-diario{border:1px solid color-mix(in srgb,var(--ta) 18%,transparent);background:radial-gradient(110% 80% at 100% 0%,color-mix(in srgb,var(--tc) 70%,transparent) 0%,transparent 58%),#fcfaf6;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 20px 32px -28px color-mix(in srgb,var(--ta) 33%,transparent)}
 :root:not([data-theme="dark"]) .dr-diario:hover{border-color:color-mix(in srgb,var(--ta) 45%,transparent)}
 :root[data-theme="dark"] .dr-diario{border:1px solid rgba(255,255,255,.13);background:radial-gradient(120% 95% at 100% 0%,rgba(var(--tg),.22),transparent 62%),linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.025))}
 :root[data-theme="dark"] .dr-diario-ico{background:rgba(var(--tg),.16);box-shadow:inset 0 0 0 1px rgba(var(--tg),.45)}
@@ -50,7 +50,7 @@
 .dr-passo h3{margin:.45rem 0 0;font-family:var(--sans);font-size:1.125rem;font-weight:800;line-height:1.3;letter-spacing:0}
 .dr-passo p{margin:.35rem 0 0;font-size:1rem;line-height:1.5;color:var(--soft)}
 @media (max-width:380px){.dr-passo{grid-template-columns:minmax(0,1fr)}.dr-passo-art{width:112px;height:84px}}
-:root:not([data-theme="dark"]) .dr-passo{border:1px solid color-mix(in srgb,var(--ta) 15%,transparent);background:#fff}
+:root:not([data-theme="dark"]) .dr-passo{border:1px solid color-mix(in srgb,var(--ta) 15%,transparent);background:#fcfaf6}
 :root[data-theme="dark"] .dr-passo{border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.05)}
 
 .dr-video{display:flex;align-items:center;gap:1rem;margin-top:14px;padding:1rem 1.15rem;border-radius:22px;border:1.5px dashed var(--note-line);background:var(--note-bg)}

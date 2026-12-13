@@ -202,7 +202,7 @@ describe("il sito nasce chiaro", () => {
   it("lo script della prima pittura passa allo scuro solo se la persona l'ha scelto", () => {
     expect(PREFS_INIT_SCRIPT).toContain('==="dark"?"dark":"light"');
     expect(PREFS_INIT_SCRIPT).not.toContain("prefers-color-scheme");
-    expect(THEME_COLOR).toEqual({ light: "#FBFAF6", dark: "#061A22" });
+    expect(THEME_COLOR).toEqual({ light: "#F4F1EA", dark: "#061A22" });
   });
 
   it("la pagina nasce con data-theme=\"light\" già nell'HTML del server", () => {

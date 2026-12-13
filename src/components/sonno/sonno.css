@@ -164,18 +164,18 @@
 :root:not([data-theme="dark"]) .sn-porta,
 :root:not([data-theme="dark"]) .sn-q-voce fieldset,
 :root:not([data-theme="dark"]) .sn-disegno,
-:root:not([data-theme="dark"]) .sn-vai{background:#fff;border-color:color-mix(in srgb,var(--ta) 18%,#e4ebe8);box-shadow:0 1px 2px rgba(11,49,61,.04),0 18px 30px -28px color-mix(in srgb,var(--ta) 55%,transparent)}
+:root:not([data-theme="dark"]) .sn-vai{background:#fcfaf6;border-color:color-mix(in srgb,var(--ta) 18%,#dcded4);box-shadow:0 1px 2px rgba(11,49,61,.02),0 18px 30px -28px color-mix(in srgb,var(--ta) 30%,transparent)}
 :root:not([data-theme="dark"]) .sn-porta{border:1px solid color-mix(in srgb,var(--ta) 18%,transparent)}
 :root:not([data-theme="dark"]) .sn-q-voce fieldset{border:1px solid color-mix(in srgb,var(--ta) 18%,transparent)}
 :root:not([data-theme="dark"]) .sn-porta:hover,:root:not([data-theme="dark"]) .sn-vai:hover{border-color:color-mix(in srgb,var(--ta) 50%,transparent)}
-:root:not([data-theme="dark"]) .sn-porta-ico,:root:not([data-theme="dark"]) .sn-av-invito-ico{background:var(--tb);box-shadow:0 0 0 1px color-mix(in srgb,var(--ta) 16%,transparent)}
+:root:not([data-theme="dark"]) .sn-porta-ico,:root:not([data-theme="dark"]) .sn-av-invito-ico{background:var(--tb);box-shadow:0 0 0 1px color-mix(in srgb,var(--ta) 9%,transparent)}
 :root:not([data-theme="dark"]) .sn-percorso,
 :root:not([data-theme="dark"]) .sn-av-invito,
-:root:not([data-theme="dark"]) .sn-esito{border:1px solid color-mix(in srgb,var(--ta) 26%,transparent);background:radial-gradient(90% 120% at 0% 0%,color-mix(in srgb,var(--tc) 85%,transparent) 0%,transparent 62%),color-mix(in srgb,var(--tb) 45%,#fff);box-shadow:0 24px 40px -32px color-mix(in srgb,var(--ta) 70%,transparent)}
-:root:not([data-theme="dark"]) .sn-percorso-passi>span{background:#fff;box-shadow:0 0 0 1px color-mix(in srgb,var(--ta) 18%,transparent)}
-:root:not([data-theme="dark"]) .sn-ispirazione{background:#fff;border:1px solid color-mix(in srgb,var(--ta) 18%,transparent)}
-:root:not([data-theme="dark"]) .sn-q-scelta{background:#fff}
-:root:not([data-theme="dark"]) .sn-riquadro-attenzione{--al-ac:#b3261e;border:1.5px solid #ecb3ab;background:linear-gradient(180deg,#fff4f2,#fff)}
+:root:not([data-theme="dark"]) .sn-esito{border:1px solid color-mix(in srgb,var(--ta) 26%,transparent);background:radial-gradient(90% 120% at 0% 0%,color-mix(in srgb,var(--tc) 85%,transparent) 0%,transparent 62%),color-mix(in srgb,var(--tb) 45%,#fcfaf6);box-shadow:0 24px 40px -32px color-mix(in srgb,var(--ta) 38%,transparent)}
+:root:not([data-theme="dark"]) .sn-percorso-passi>span{background:#fcfaf6;box-shadow:0 0 0 1px color-mix(in srgb,var(--ta) 10%,transparent)}
+:root:not([data-theme="dark"]) .sn-ispirazione{background:#fcfaf6;border:1px solid color-mix(in srgb,var(--ta) 18%,transparent)}
+:root:not([data-theme="dark"]) .sn-q-scelta{background:#fcfaf6}
+:root:not([data-theme="dark"]) .sn-riquadro-attenzione{--al-ac:#b3261e;border:1.5px solid #ecb3ab;background:linear-gradient(180deg,#f9ece9,#fcfaf6)}
 :root:not([data-theme="dark"]) .sn-riquadro-attenzione .sn-riquadro-ico{color:#b3261e;background:#fbe1dd}
 :root:not([data-theme="dark"]) .sn-riquadro-attenzione .sn-riquadro-d{color:#3d1410}
 
