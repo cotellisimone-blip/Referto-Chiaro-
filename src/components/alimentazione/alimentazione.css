@@ -1,0 +1,78 @@
+/*
+ * Percorso alimentazione (11/12/2026). Si appoggia a temi.css, malattie.css e sonno.css (stessa veste), nel verde «al»
+ * della tessera Alimentazione. Prefisso al-. Testo mai sotto i 14 px, ogni elemento da toccare alto almeno 44 px.
+ */
+
+/* Scheda dieta a colpo d'occhio */
+.al-scheda,.al-impegno{max-width:46rem;padding:1.4rem 1.3rem 1.5rem;border-radius:24px;background:var(--tb);border:1px solid var(--line)}
+:root[data-theme="dark"] .al-scheda,:root[data-theme="dark"] .al-impegno{background:rgba(var(--tg),.08)}
+.al-scheda .ml-h2,.al-impegno .ml-h2{font-size:clamp(1.35rem,4.6vw,1.75rem)}
+.al-badge-r{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.9rem}
+.al-badge{display:inline-flex;align-items:center;min-height:34px;padding:.25rem .85rem;border-radius:999px;font-size:.9375rem;font-weight:800;background:var(--ta);color:var(--on-ta,#fff)}
+.al-badge[data-prove="limitate"]{background:#8a5a00;color:#fff}
+.al-badge[data-prove="scarse"]{background:#9b2c2c;color:#fff}
+.al-badge-line{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+:root[data-theme="dark"] .al-badge-line{color:var(--ink)}
+.al-dl{margin:1rem 0 0;display:grid;gap:.75rem}
+@media (min-width:720px){.al-dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.al-dl div{padding:.85rem 1rem;border-radius:16px;background:var(--paper,rgba(255,255,255,.7));border:1px solid var(--line)}
+:root[data-theme="dark"] .al-dl div{background:rgba(255,255,255,.04)}
+.al-dl dt{font-size:.875rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ta)}
+.al-dl dd{margin:.3rem 0 0;font-size:1.0625rem;line-height:1.5;color:var(--ink)}
+.al-chi{margin-top:1rem}
+.al-chi-l{margin:.4rem 0 0;padding-left:1.1rem;display:grid;gap:.35rem;font-size:1rem;line-height:1.5;color:var(--ink)}
+
+/* Impegno e prove da spuntare */
+.al-prove-t{margin:1.1rem 0 0;font-weight:800;color:var(--ink)}
+.al-spunte{list-style:none;margin:.6rem 0 0;padding:0;display:grid;gap:.5rem}
+.al-spunta{display:flex;align-items:flex-start;gap:.8rem;min-height:48px;padding:.75rem .9rem;border-radius:16px;border:1.5px solid var(--line);background:var(--paper,rgba(255,255,255,.7));font-size:1.0625rem;line-height:1.45;color:var(--ink);cursor:pointer}
+:root[data-theme="dark"] .al-spunta{background:rgba(255,255,255,.04)}
+.al-spunta input{flex:none;width:24px;height:24px;margin:.05rem 0 0;accent-color:var(--ta)}
+.al-spunta:has(input:checked){border-color:var(--ta)}
+.al-spunta:has(input:checked) span{text-decoration:line-through;text-decoration-color:var(--ta);text-decoration-thickness:2px}
+.al-prove-azioni{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+.al-nota-tel{margin:.8rem 0 0;font-size:.9375rem;line-height:1.5;color:var(--soft)}
+
+/* Mappa del percorso nella pagina principale */
+.al-mappa{margin-top:1.2rem}
+.al-avanz{display:grid;gap:.7rem;max-width:40rem;padding:1.1rem 1.2rem 1.25rem;border-radius:22px;background:var(--tb);border:1px solid var(--line)}
+:root[data-theme="dark"] .al-avanz{background:rgba(var(--tg),.08)}
+.al-avanz-t{margin:0;font-weight:800;font-size:1.125rem;color:var(--ink)}
+.al-barra{height:12px;border-radius:999px;background:var(--line);overflow:hidden}
+.al-barra span{display:block;height:100%;border-radius:inherit;background:var(--ta);transition:width .3s}
+.al-avanz .ht-btn{justify-self:start}
+.al-tappe{list-style:none;margin:1.2rem 0 0;padding:0;display:grid;gap:.7rem}
+@media (min-width:860px){.al-tappe{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.al-tappe>li{display:flex;min-width:0}
+.al-tappa{display:grid;grid-template-columns:44px minmax(0,1fr) 40px;gap:.9rem;align-items:center;width:100%;min-height:44px;padding:.9rem 1rem;border-radius:20px;border:1.5px solid var(--line);background:var(--paper,rgba(255,255,255,.7));color:inherit;text-decoration:none}
+:root[data-theme="dark"] .al-tappa{background:rgba(255,255,255,.04)}
+.al-tappa:hover{border-color:var(--ta)}
+.al-tappa-n{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.05rem;border:2px solid var(--ta);color:var(--ta)}
+[data-stato="fatta"] .al-tappa-n{background:var(--ta);color:var(--on-ta,#fff)}
+[data-stato="ora"] .al-tappa{border-color:var(--ta);box-shadow:0 0 0 3px var(--tc,transparent)}
+.al-tappa-txt{display:grid;gap:.15rem;min-width:0}
+.al-tappa-k{font-size:.875rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ta)}
+.al-tappa-t{font-family:var(--serif);font-size:1.3rem;line-height:1.2;color:var(--ink)}
+.al-tappa-d{font-size:1rem;line-height:1.45;color:var(--soft)}
+.al-tappa-ico svg{width:30px;height:30px;fill:none;stroke:var(--ta);stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+
+/* Confronto delle diete */
+.al-diete{list-style:none;margin:1.2rem 0 0;padding:0;display:grid;gap:.8rem}
+@media (min-width:720px){.al-diete{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1100px){.al-diete{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.al-diete>li{display:flex;min-width:0}
+.al-dieta{display:grid;gap:.45rem;align-content:start;width:100%;padding:1rem 1.1rem 1.1rem;border-radius:20px;border:1.5px solid var(--line);background:var(--paper,rgba(255,255,255,.7));color:inherit;text-decoration:none}
+:root[data-theme="dark"] .al-dieta{background:rgba(255,255,255,.04)}
+.al-dieta:hover{border-color:var(--ta)}
+.al-dieta-h{display:flex;align-items:center;gap:.7rem}
+.al-dieta-h svg{flex:none;width:30px;height:30px;fill:none;stroke:var(--ta);stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.al-dieta-t{font-family:var(--serif);font-size:1.35rem;line-height:1.2;color:var(--ink)}
+.al-dieta-d{font-size:1rem;line-height:1.45;color:var(--soft)}
+.al-dieta .al-badge-r{margin-top:.2rem}
+.al-dieta .al-badge{min-height:30px;font-size:.875rem}
+.al-avviso{max-width:46rem;margin-top:1.2rem}
+/* Su telefono la tabella ripete le schede e le righe delle tappe allungano troppo: restano la scheda e il titolo. */
+@media (max-width:719.98px){
+  .al #confronto{display:none}
+  .al-tappe>li:not([data-stato="ora"]) .al-tappa-d{display:none}
+}

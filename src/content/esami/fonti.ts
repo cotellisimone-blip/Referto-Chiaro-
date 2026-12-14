@@ -1,0 +1,22 @@
+/** Fonti della sezione «Esami di base» (14/12/2026). URL trovati con la ricerca del 14/12/2026. */
+export const NHS_HEALTH_CHECK = { ente: "NHS", titolo: "What happens at an NHS Health Check (40–74 anni)", url: "https://www.nhs.uk/conditions/nhs-health-check/what-happens-at-an-nhs-health-check-new/" };
+export const ISS_CARTA_RISCHIO = { ente: "Istituto superiore di sanità (Progetto Cuore)", titolo: "La carta del rischio cardiovascolare", url: "https://www.cuore.iss.it/valutazione/carte" };
+export const ISS_CARTA_DOMANDE = { ente: "Istituto superiore di sanità (Progetto Cuore)", titolo: "Domande e risposte sull'uso della carta del rischio", url: "https://www.cuore.iss.it/valutazione/domande" };
+export const SALUTE_TICKET = { ente: "Ministero della salute", titolo: "Ticket ed esenzioni", url: "https://www.salute.gov.it/new/it/tema/esenzioni-dal-ticket/ticket-ed-esenzioni/" };
+export const SALUTE_RICETTA = { ente: "Ministero della salute", titolo: "La ricetta elettronica", url: "https://www.salute.gov.it/new/it/tema/ricetta-elettronica-e-cup/la-ricetta-elettronica/" };
+export const SALUTE_FARMACIA = { ente: "Ministero della salute", titolo: "La farmacia dei servizi", url: "https://www.salute.gov.it/new/it/tema/farmacie/la-farmacia-dei-servizi/" };
+export const NHS_STANCHEZZA = { ente: "NHS", titolo: "Tiredness and fatigue", url: "https://www.nhs.uk/symptoms/tiredness-and-fatigue/" };
+export const USPSTF_DIABETE = { ente: "US Preventive Services Task Force", titolo: "Prediabetes and type 2 diabetes: screening", url: "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/screening-for-prediabetes-and-type-2-diabetes" };
+export const FDA_BIOTINA = { ente: "FDA", titolo: "Biotin interference with lab tests", url: "https://www.fda.gov/medical-devices/in-vitro-diagnostics/biotin-interference-troponin-lab-tests-assays-subject-biotin-interference" };
+export const LTO_INTERVALLI = { ente: "Lab Tests Online Italia", titolo: "Gli intervalli di riferimento e il loro significato", url: "https://labtestsonline.it/approfondimenti/gli-intervalli-di-riferimento-ed-il-loro-significato.html" };
+export const LTO_REFERTO = { ente: "Lab Tests Online Italia", titolo: "Comprendere il referto di laboratorio", url: "https://labtestsonline.it/approfondimenti/comprendere-il-referto-di-laboratorio.html" };
+export const CW_PERIODICI = { ente: "Choosing Wisely Italy (Slow Medicine)", titolo: "Non prescrivere esami periodici senza un'ipotesi diagnostica", url: "https://choosingwiselyitaly.org/en/raccomandazione-prof/do-not-prescribe-periodic-examinations-without-a-specific-diagnostic-hypotesis/" };
+export const CW_LABORATORIO = { ente: "Choosing Wisely Italy (Slow Medicine)", titolo: "Raccomandazioni sugli esami di laboratorio", url: "https://choosingwiselyitaly.org/disciplina/medicina-di-laboratorio/" };
+export const SLOW_PREVENZIONE = { ente: "Slow Medicine", titolo: "Vera e finta prevenzione", url: "https://www.slowmedicine.it/slow/wp-content/uploads/2025/09/Vera-e-finta-prevenzione-.pdf" };
+export const FSE_CONTIENE = { ente: "Fascicolo sanitario elettronico", titolo: "Che cosa contiene il Fascicolo", url: "https://www.fascicolosanitario.gov.it/portale/en/cosa-contiene" };
+export const LOMBARDIA_ONLINE = { ente: "Regione Lombardia", titolo: "Servizi sanitari online e Fascicolo sanitario", url: "https://www.regione.lombardia.it/sanita/prenotazioni-e-tempi-d-attesa/servizi-sanitari-online-regione-lombardia" };
+export const ISS_DIABETE = { ente: "ISSalute (Istituto superiore di sanità)", titolo: "Diabete di tipo 2", url: "https://www.issalute.it/index.php/la-salute-dalla-a-alla-z-menu/d/diabete-di-tipo-2" };
+export const ISS_ANEMIA = { ente: "ISSalute (Istituto superiore di sanità)", titolo: "Anemia da carenza di ferro", url: "https://www.issalute.it/index.php/saluteaz-saz/a/494-anemia-da-carenza-di-ferro" };
+export const ISS_TIROIDE = { ente: "ISSalute (Istituto superiore di sanità)", titolo: "Malattie della tiroide", url: "https://www.issalute.it/index.php/la-salute-dalla-a-alla-z-menu/m/malattie-della-tiroide" };
+export const LTO_TSH = { ente: "Lab Tests Online Italia", titolo: "TSH", url: "https://labtestsonline.it/lto-tests/tsh.html" };
+export const LTO_VITD = { ente: "Lab Tests Online Italia", titolo: "Vitamina D", url: "https://labtestsonline.it/lto-tests/25-oh-vitamina-d-e-1-25-oh-vitamina-d.html" };

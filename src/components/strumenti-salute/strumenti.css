@@ -1,0 +1,105 @@
+/*
+ * Strumenti gratuiti del passo 5 (5/12/2026, «60 miglioramenti»): fibre, proteine, girovita e BMI, minuti di movimento,
+ * respiro, programmi di 14 giorni, «Sommali», cerca integratore. Token del sito, testo mai sotto i 14 px, tocchi da 44 px.
+ */
+.ss-box{display:grid;gap:1rem;padding:1.15rem;border-radius:22px;border:1px solid var(--color-line);background:var(--color-paper);box-shadow:0 1px 2px rgb(12 51 64 / .05),0 14px 30px -22px rgb(12 51 64 / .25);color:var(--color-ink);max-width:52rem}
+.ss-box input,.ss-box select{min-height:48px;padding:.5rem .8rem;border-radius:12px;border:1.5px solid var(--color-line);background:var(--color-canvas);color:var(--color-ink);font-size:1rem;width:100%}
+.ss-box input:focus-visible,.ss-box select:focus-visible,.ss-box button:focus-visible{outline:3px solid var(--color-focus);outline-offset:2px}
+.ss-k{display:flex;align-items:center;gap:.45rem;margin:0;font-weight:800;font-size:1.0625rem}
+.ss-k svg{width:1.1rem;height:1.1rem;flex:none;color:var(--color-teal-deep)}
+.ss-nota{margin:0;font-size:.9375rem;line-height:1.55;color:var(--color-muted)}
+.ss-tot p{margin:0 0 .5rem;font-size:1.0625rem}
+.ss-tot b{font-size:1.6rem;font-family:var(--font-fraunces),Georgia,serif;font-weight:500}
+.ss-bar{display:block;height:14px;border-radius:999px;background:color-mix(in srgb,var(--color-teal) 16%,transparent);overflow:hidden}
+.ss-bar i{display:block;height:100%;border-radius:inherit;background:var(--color-teal-deep);transition:width .3s}
+.ss-gr{margin:0;padding:0;border:0}
+.ss-gr legend{margin-bottom:.4rem;font-weight:800;font-size:.9375rem;letter-spacing:.06em;text-transform:uppercase;color:var(--color-muted)}
+.ss-cibi{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+@media (min-width:720px){.ss-cibi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ss-cibi li{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.4rem .5rem .4rem .8rem;border-radius:14px;border:1px solid var(--color-line)}
+.ss-cibi li.is-on{border-color:var(--color-teal);background:color-mix(in srgb,var(--color-teal) 7%,transparent)}
+.ss-cibo{display:grid;min-width:0}
+.ss-cibo b{font-size:1rem}
+.ss-cibo small{font-size:.875rem;color:var(--color-muted)}
+.ss-pm{display:flex;align-items:center;gap:.2rem;flex:none}
+.ss-pm button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--color-line);background:var(--color-canvas);color:var(--color-ink);cursor:pointer}
+.ss-pm button:disabled{opacity:.4;cursor:default}
+.ss-pm svg{width:1.05rem;height:1.05rem}
+.ss-pm output{min-width:1.5rem;text-align:center;font-weight:800;font-size:1.05rem}
+.ss-foot{display:grid;gap:.4rem}
+.ss-foot p{margin:0;font-size:.9375rem;color:var(--color-muted);line-height:1.5}
+.ss-link{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;padding:0;border:0;background:transparent;color:var(--color-teal-deep);font-weight:800;font-size:.9375rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer;justify-self:start}
+.ss-link svg{width:1rem;height:1rem}
+.ss-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.75rem}
+.ss-form label{display:grid;gap:.3rem;flex:1 1 9rem;font-weight:700;font-size:.9375rem}
+.ss-btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:48px;padding:.6rem 1.1rem;border-radius:999px;border:0;background:var(--color-teal-deep);color:#fff;font-weight:800;font-size:1rem;cursor:pointer}
+.ss-btn svg{width:1.05rem;height:1.05rem}
+.ss-btn-line{background:transparent;color:var(--color-teal-deep);border:1.5px solid var(--color-teal-deep)}
+.ss-ris{display:grid;gap:.4rem;padding:.9rem 1rem;border-radius:16px;background:color-mix(in srgb,var(--color-teal) 8%,transparent)}
+.ss-ris p{margin:0;line-height:1.55}
+.ss-ris-alto{background:color-mix(in srgb,var(--color-warn) 12%,transparent);border:1px solid color-mix(in srgb,var(--color-warn) 35%,transparent)}
+.ss-tab{width:100%;border-collapse:collapse;font-size:.9375rem}
+.ss-tab caption{text-align:left;font-weight:800;margin-bottom:.4rem}
+.ss-tab th,.ss-tab td{padding:.5rem .4rem;border-bottom:1px solid var(--color-line);text-align:left;vertical-align:top}
+.ss-tab thead th{font-size:.875rem;color:var(--color-muted)}
+.ss-due{display:grid;gap:1rem}
+@media (min-width:640px){.ss-due{grid-template-columns:1fr 1fr}}
+.ss-big{margin:.1rem 0 .4rem;font-family:var(--font-fraunces),Georgia,serif;font-size:2rem;line-height:1}
+.ss-fasce{list-style:none;margin:0;padding:0;display:grid;gap:.3rem}
+.ss-fasce li{display:flex;justify-content:space-between;gap:.5rem;padding:.4rem .6rem;border-radius:10px;border:1px solid var(--color-line);font-size:.9375rem}
+.ss-fasce li.is-on{border-color:var(--color-teal-deep);background:color-mix(in srgb,var(--color-teal) 12%,transparent);font-weight:800}
+.ss-fasce small{color:var(--color-muted);font-size:.875rem}
+.ss-forza{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:0}
+.ss-forza svg{width:1.1rem;height:1.1rem;color:var(--color-teal-deep)}
+.ss-resp{justify-items:center;text-align:center}
+.ss-resp-c{width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,var(--color-teal) 0 30%,color-mix(in srgb,var(--color-teal) 22%,transparent) 31%);transform:scale(.6);transition:transform 4s ease-in-out}
+.ss-resp-c.is-in{transform:scale(1)}
+.ss-resp-c.is-out{transform:scale(.6);transition-duration:6s}
+@media (prefers-reduced-motion:reduce){.ss-resp-c{transition:none}}
+.ss-resp-t{margin:0;font-size:1.25rem;font-weight:800;min-height:1.8em}
+.ss-gesti{margin:0;padding-left:1.2rem;display:grid;gap:.4rem;line-height:1.5}
+.ss-giorni{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.35rem}
+.ss-giorni button{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--color-line);background:var(--color-canvas);color:var(--color-ink);font-weight:800;cursor:pointer}
+.ss-giorni button[aria-pressed="true"]{background:var(--color-teal-deep);color:#fff;border-color:var(--color-teal-deep)}
+.ss-giorni button:disabled{opacity:.45;cursor:default}
+.ss-giorni svg{width:1rem;height:1rem;margin:auto}
+.ss-oggi{margin:0;line-height:1.5}
+.ss-q{margin-top:.2rem}
+.ss-int{list-style:none;margin:0;padding:0;display:grid;gap:.7rem}
+.ss-int li{display:grid;gap:.35rem;padding:.8rem .9rem;border-radius:16px;border:1px solid var(--color-line)}
+.ss-int p{margin:0;line-height:1.5}
+.ss-int-t b{margin-right:.3rem}
+.ss-ue-si,.ss-ue-no,.ss-att{display:flex;gap:.4rem;font-size:.9375rem}
+.ss-ue-si svg,.ss-ue-no svg,.ss-att svg{flex:none;width:1rem;height:1rem;margin-top:.2rem}
+.ss-ue-si svg{color:var(--color-teal-deep)}
+.ss-ue-no svg,.ss-att svg{color:var(--color-warn)}
+.ss-go{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;font-weight:800;color:var(--color-teal-deep);text-decoration:underline}
+.ss-go svg{width:1rem;height:1rem}
+.ss-righe{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+.ss-righe li{display:grid;grid-template-columns:minmax(0,1fr) 6.5rem auto 44px;align-items:center;gap:.4rem}
+.ss-righe button{width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--color-muted);cursor:pointer}
+.ss-righe button svg{width:1rem;height:1rem}
+.ss-u{font-weight:700;font-size:.9375rem}
+.ss-sez{padding-block:1.5rem}
+.ss-sez h2{margin:0 0 .4rem}
+.ss-sez .ht-sec-h > p{max-width:46rem;line-height:1.6}
+.ss-menu{list-style:none;margin:0;padding:0;display:grid;gap:.4rem;max-width:52rem}
+.ss-menu li{display:grid;grid-template-columns:6.5rem 1fr;gap:.6rem;padding:.55rem .8rem;border-radius:12px;border:1px solid var(--color-line);line-height:1.45}
+.ss-menu b{color:var(--color-teal-deep)}
+.ss-mano{list-style:none;margin:0;padding:0;display:grid;gap:.5rem;max-width:52rem}
+@media (min-width:720px){.ss-mano{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ss-mano li{padding:.7rem .9rem;border-radius:14px;border:1px solid var(--color-line);line-height:1.5}
+.ss-faq{display:grid;gap:.9rem;max-width:52rem;margin:0}
+.ss-faq dt{font-weight:800}
+.ss-faq dd{margin:.25rem 0 0;line-height:1.6;color:var(--color-ink-soft)}
+.ss-medico{max-width:52rem;padding:1rem 1.1rem;border-radius:18px;border:1.5px solid color-mix(in srgb,var(--color-warn) 40%,transparent);background:color-mix(in srgb,var(--color-warn) 8%,transparent)}
+.ss-medico ul{margin:.5rem 0 0;padding-left:1.2rem;display:grid;gap:.35rem;line-height:1.55}
+.ss-altre{margin-top:.6rem;max-width:52rem}.ss-altre summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+/* La mia scheda (3.15–3.16) */
+.ss-scheda{display:grid;gap:1rem;max-width:52rem}
+.ss-form-2 label{flex:1 1 14rem}
+.ss-form textarea{font:inherit;font-weight:500;padding:.6rem .7rem;border-radius:12px;border:1.5px solid var(--color-line);background:var(--color-paper);color:var(--color-ink);min-height:44px;resize:vertical}
+.ss-fs{border:0;margin:1rem 0 0;padding:0;display:grid;gap:.5rem}
+.ss-fs .ss-righe li{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 44px}
+.ss-pre{white-space:pre-wrap;font:inherit;font-size:1rem;line-height:1.6;margin:.4rem 0 .8rem;padding:.9rem 1rem;border-radius:14px;background:color-mix(in srgb,var(--color-teal) 7%,transparent);border:1px solid var(--color-line)}
+.ss-nota a{color:var(--color-teal-deep);text-decoration:underline;text-underline-offset:3px;font-weight:700}

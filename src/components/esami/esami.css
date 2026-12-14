@@ -1,0 +1,62 @@
+/*
+ * Sezione «Esami di base» (14/12/2026, sesta «sezione più debole»). Si appoggia a temi.css, malattie.css, sonno.css,
+ * strumenti.css, screening.css e genitore.css. Prefisso ea-. Testo mai sotto i 14 px, ogni elemento da toccare alto
+ * almeno 44 px. Colore del tema: «es» (il passo 2 del percorso).
+ */
+
+/* ---------- Strumenti ---------- */
+.ea-riga{display:grid;gap:.8rem;align-items:end}
+@media (min-width:640px){.ea-riga{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ea-facoltativo{border-radius:16px;background:var(--color-mist);padding:.2rem .9rem}
+.ea-facoltativo summary{min-height:48px;display:flex;align-items:center;font-weight:800;cursor:pointer}
+.ea-facoltativo[open]{padding-bottom:.9rem}
+.ea-facoltativo[open] > * + *{margin-top:.7rem}
+.ea-chips-col{display:grid;gap:.45rem}
+.ea-chips-col .st-chip{justify-content:flex-start;text-align:left;white-space:normal;min-height:48px}
+.ea-note{margin:0;padding:.8rem 1rem .8rem 2rem;border-radius:16px;background:color-mix(in srgb,var(--ta,#00665f) 8%,var(--color-paper));display:grid;gap:.35rem;font-size:1rem;line-height:1.5}
+.ea-piano{display:grid;gap:1.1rem}
+.ea-gr{display:grid;gap:.4rem}
+.ea-gr .ss-nota{margin:0}
+.ea-voci{list-style:none;margin:.2rem 0 0;padding:0;display:grid;gap:.55rem}
+.ea-voce{display:grid;gap:.3rem;padding:.85rem .95rem;border-radius:16px;border:1px solid var(--color-line);background:var(--color-canvas)}
+.ea-gr-per-te .ea-voce{border-left:5px solid var(--ta,#00665f)}
+.ea-gr-non-per-tutti .ea-voce{border-style:dashed;background:transparent}
+.ea-voce-n{margin:0;font-weight:800;font-size:1.0625rem}
+.ea-voce-n a{color:inherit;text-decoration-thickness:2px;text-underline-offset:3px}
+.ea-voce-p{margin:0;font-size:1rem;line-height:1.5;color:var(--color-ink-soft,var(--color-muted))}
+.ea-ultima{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .7rem;font-size:.9375rem;font-weight:700}
+.ea-ultima input{min-height:44px;max-width:12rem}
+.ea-ultima b{color:var(--ta,#00665f)}
+.ea-promem{display:grid;gap:.5rem;padding:.9rem;border-radius:16px;background:var(--color-mist)}
+.ea-prep{margin:0;padding:0;list-style:none;display:grid;gap:.5rem;counter-reset:ea}
+.ea-prep li{position:relative;display:grid;gap:.2rem;padding:.75rem .9rem .75rem 3rem;border-radius:16px;background:var(--color-canvas);border:1px solid var(--color-line);font-size:1rem;line-height:1.5}
+.ea-prep li::before{counter-increment:ea;content:counter(ea);position:absolute;left:.8rem;top:.75rem;display:grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--ta,#00665f);color:var(--color-paper);font-weight:800;font-size:.875rem}
+.ea-prep b{font-size:1.0625rem}
+.ea-prep-att{border-color:color-mix(in srgb,var(--color-warn) 45%,var(--color-line)) !important;background:color-mix(in srgb,var(--color-warn) 7%,var(--color-paper)) !important}
+
+/* ---------- Hub: le schede ---------- */
+.ea-sch-gr{display:grid;gap:.4rem;margin-top:1rem}
+.ea-sch-gt{margin:0;font-weight:800;font-size:1.125rem}
+.ea-sch-l{list-style:none;margin:.3rem 0 0;padding:0;display:grid;gap:.5rem}
+@media (min-width:900px){.ea-sch-l{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+.ea-sch{border-radius:18px;border:1px solid var(--color-line);background:var(--color-paper)}
+.ea-sch summary{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"t n" "t d";column-gap:.8rem;row-gap:.1rem;align-items:center;min-height:64px;padding:.7rem .95rem;cursor:pointer;list-style:none}
+.ea-sch summary::-webkit-details-marker{display:none}
+.ea-sch summary:focus-visible{outline:3px solid var(--color-focus);outline-offset:2px;border-radius:18px}
+.ea-tappo{grid-area:t;width:1.1rem;height:2.4rem;border-radius:.35rem .35rem .55rem .55rem;box-shadow:inset 0 -1.3rem 0 color-mix(in srgb,var(--color-paper) 70%,transparent),0 0 0 1px rgb(0 0 0 / .12)}
+.ea-sch-n{grid-area:n;font-weight:800;font-size:1.0625rem}
+.ea-dig{grid-area:d;font-size:.9375rem;color:var(--color-ink-soft,var(--color-muted))}
+.ea-dig-si{color:var(--color-warn);font-weight:700}
+.ea-sch[open] summary{border-bottom:1px solid var(--color-line)}
+.ea-sch dl{margin:0;padding:.8rem .95rem 0;display:grid;gap:.2rem}
+.ea-sch dt{font-size:.875rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--ta,#00665f);margin-top:.5rem}
+.ea-sch dd{margin:0;font-size:1rem;line-height:1.5}
+.ea-sch dd ul{margin:0;padding-left:1.1rem}
+.ea-sch dd small{font-size:.875rem;color:var(--color-muted)}
+.ea-sch > .ss-link{display:inline-flex;align-items:center;gap:.3rem;min-height:48px;padding:0 .95rem .4rem;font-weight:800;color:var(--ta,#00665f)}
+
+/* ---------- Hub: prenota, in un riquadro ---------- */
+.ea-prenota{display:grid;gap:.6rem;padding:1.1rem;border-radius:22px;border:2px dashed color-mix(in srgb,var(--ta,#00665f) 35%,var(--color-line));background:var(--color-paper);max-width:52rem}
+.ea-prenota p{margin:0;font-size:1rem;line-height:1.55}
+.ea-prenota-k{font-size:.875rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ta,#00665f)}
+.ea-prenota-t{font-family:var(--font-fraunces),Georgia,serif;font-weight:600;font-size:1.35rem}

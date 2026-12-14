@@ -1,0 +1,19 @@
+/* Disegni della sezione «Segui un genitore» (classi ge-d-*). Solo variabili del tema: valgono anche in tema scuro. */
+.ge-d-fig{margin:1.5rem 0;padding:.75rem;border-radius:22px;background:var(--tb);max-width:46rem}
+.ge-d-fig--larga{padding:.5rem .75rem}
+.ge-d-svg{display:block;width:100%;height:auto;fill:none;stroke:var(--color-ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;font-family:inherit;--ge-d-tinta:color-mix(in srgb,var(--ta) 20%,var(--color-paper))}
+.ge-d-svg .ge-d-carta{fill:var(--color-paper)}
+.ge-d-svg .ge-d-tinta{fill:var(--ge-d-tinta)}
+.ge-d-svg .ge-d-medio{fill:var(--tc,var(--tb))}
+.ge-d-svg .ge-d-ogg{stroke:color-mix(in srgb,var(--color-ink) 58%,var(--color-paper));stroke-width:2}
+.ge-d-svg .ge-d-acc{stroke:var(--ta)}
+.ge-d-svg .ge-d-forte{stroke-width:4}
+.ge-d-svg .ge-d-fine{stroke-width:1.75}
+.ge-d-svg .ge-d-pieno{fill:var(--ta);stroke:none}
+.ge-d-svg .ge-d-luce{fill:var(--ta);fill-opacity:.2;stroke:none}
+.ge-d-svg .ge-d-tratt{stroke-dasharray:1 7}
+.ge-d-svg .ge-d-terra{stroke:color-mix(in srgb,var(--ta) 34%,transparent);stroke-width:3}
+.ge-d-svg .ge-d-num circle{fill:var(--ta);stroke:var(--color-paper);stroke-width:2}
+.ge-d-svg .ge-d-num text{fill:var(--color-paper);stroke:none;font-size:15px;font-weight:800;text-anchor:middle;font-family:inherit}
+.ge-d-svg .ge-d-testo{fill:var(--color-ink);stroke:none;font-size:14px;font-weight:700;text-anchor:middle;font-family:inherit}
+.ge-d-svg .ge-d-testo--acc{fill:var(--ta);font-weight:800}
