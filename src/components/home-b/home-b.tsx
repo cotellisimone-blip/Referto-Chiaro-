@@ -594,7 +594,8 @@ export function HomeB() {
               </span>
               <h3>
                 <Link href={HOME_B_LINKS.alimentazione} className="hb-tile-a">
-                  Alimentazione, peso e forma
+                  {/* Trattino morbido: nella colonna stretta del telefono la parola va a capo come «Alimenta-zione». */}
+                  {"Alimenta\u00ADzione, peso e forma"}
                 </Link>
               </h3>
               <p>Diete, proteine e aminoacidi, recupero</p>
