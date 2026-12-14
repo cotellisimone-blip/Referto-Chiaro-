@@ -1,0 +1,172 @@
+import type { SchedaEsame } from "./schema";
+
+/**
+ * La scheda di ogni esame (punto 4), tutte con la stessa forma: che cosa misura, perché si chiede, digiuno, che cosa lo
+ * può falsare, ogni quanto di solito, prezzo indicativo senza ricetta. I valori non ci sono: stanno nelle guide, con
+ * l'avvertenza che vale l'intervallo stampato dal laboratorio.
+ *
+ * Prezzi: fasce indicative senza ricetta in laboratori privati, dicembre 2026; cambiano molto tra città e laboratori.
+ * Il colore del tappo è quello più usato: alcuni laboratori ne usano altri.
+ */
+export const PREZZI_AGGIORNATI = "dicembre 2026";
+
+export const SCHEDE_ESAMI: SchedaEsame[] = [
+  {
+    id: "emocromo",
+    nome: "Emocromo",
+    misura: "Conta globuli rossi, globuli bianchi e piastrine, e misura l'emoglobina.",
+    perche: "È il punto di partenza di quasi ogni controllo: aiuta il medico a vedere un'anemia, un'infezione in corso o un problema delle piastrine.",
+    digiuno: "no",
+    tappo: "viola",
+    falsano: ["Un'infezione o una febbre nei giorni prima", "Una forte disidratazione", "Il ciclo mestruale abbondante, per l'emoglobina"],
+    ogniQuanto: "Non c'è una regola uguale per tutti: in un controllo generale da adulti il medico lo chiede spesso, poi ogni uno o due anni o quando serve.",
+    prezzo: "circa 4–10 €",
+    guida: "/guide/emocromo",
+    gruppo: "base",
+  },
+  {
+    id: "glicemia",
+    nome: "Glicemia",
+    misura: "Lo zucchero (glucosio) nel sangue in quel momento.",
+    perche: "Insieme ad altri dati aiuta il medico a capire se lo zucchero tende a salire, prima che diventi diabete.",
+    digiuno: "si",
+    tappo: "grigio",
+    falsano: ["Mangiare o bere qualcosa di diverso dall'acqua prima del prelievo", "Una notte insonne o uno stress forte", "Alcuni farmaci, come il cortisone"],
+    ogniQuanto: "Dipende dall'età e dal rischio: più spesso se in famiglia c'è il diabete, se il peso è alto o se un valore precedente era al limite.",
+    prezzo: "circa 2–5 €",
+    guida: "/guide/glicemia",
+    gruppo: "base",
+  },
+  {
+    id: "lipidi",
+    nome: "Colesterolo e trigliceridi",
+    misura: "Colesterolo totale, HDL, LDL e trigliceridi: i grassi che viaggiano nel sangue.",
+    perche: "Servono al medico per stimare il rischio di infarto e ictus, insieme a pressione, fumo, età e glicemia.",
+    digiuno: "chiedi",
+    tappo: "rosso",
+    falsano: ["Una cena abbondante o alcol la sera prima, soprattutto per i trigliceridi", "Una malattia recente o un intervento", "La gravidanza"],
+    ogniQuanto: "Da adulti il medico lo chiede di solito ogni qualche anno; più spesso dopo i 40 anni o se ci sono altri fattori di rischio.",
+    prezzo: "circa 8–20 €",
+    guida: "/guide/colesterolo-totale",
+    gruppo: "base",
+  },
+  {
+    id: "creatinina",
+    nome: "Creatinina ed eGFR",
+    misura: "Una sostanza che i reni eliminano; dal suo valore, con età e sesso, si calcola il filtrato (eGFR).",
+    perche: "Dice al medico quanto lavorano i reni. Conta di più con la pressione alta, il diabete e alcune medicine prese ogni giorno.",
+    digiuno: "no",
+    tappo: "rosso",
+    falsano: ["Uno sforzo fisico intenso il giorno prima", "Un pasto molto ricco di carne poche ore prima", "Bere molto poco nei giorni prima"],
+    ogniQuanto: "In un controllo generale spesso; più regolare per chi prende medicine che passano dai reni o ha pressione alta o diabete.",
+    prezzo: "circa 2–6 €",
+    guida: "/guide/creatinina",
+    gruppo: "base",
+  },
+  {
+    id: "transaminasi",
+    nome: "Transaminasi (ALT e AST)",
+    misura: "Due enzimi che escono dalle cellule del fegato (e, l'AST, anche dai muscoli).",
+    perche: "Aiutano il medico a farsi un'idea di come sta il fegato: alcol, peso, alcune medicine e virus possono alzarle.",
+    digiuno: "no",
+    tappo: "rosso",
+    falsano: ["Un allenamento molto intenso nei due giorni prima", "Alcol nei giorni prima", "Alcuni farmaci e integratori"],
+    ogniQuanto: "Spesso nel controllo generale; con alcune medicine il medico le ricontrolla a intervalli che decide lui.",
+    prezzo: "circa 4–10 €",
+    guida: "/guide/transaminasi-alt-ast",
+    gruppo: "base",
+  },
+  {
+    id: "urine",
+    nome: "Esame delle urine",
+    misura: "Aspetto, chimica (zucchero, proteine, sangue) e sedimento al microscopio.",
+    perche: "Un esame semplice che aiuta il medico a guardare reni e vie urinarie.",
+    digiuno: "no",
+    tappo: "urine",
+    falsano: ["Il ciclo mestruale", "Una raccolta non fatta a metà getto", "Un campione portato al laboratorio dopo molte ore"],
+    ogniQuanto: "Fa parte di molti controlli generali; il medico decide se e quando ripeterlo.",
+    prezzo: "circa 3–8 €",
+    guida: "/guide/esame-delle-urine",
+    gruppo: "base",
+  },
+  {
+    id: "glicata",
+    nome: "Emoglobina glicata",
+    misura: "Quanta emoglobina ha «preso» zucchero: racconta la glicemia media degli ultimi due o tre mesi.",
+    perche: "Il medico la chiede in alcune situazioni: diabete in famiglia, peso alto, una glicemia al limite, il controllo di un diabete.",
+    digiuno: "no",
+    tappo: "viola",
+    falsano: ["Un'anemia o una perdita di sangue recente", "Alcune forme di emoglobina diverse dal solito", "Una trasfusione nei mesi prima"],
+    ogniQuanto: "Non è un esame per tutti: quando e se ripeterla lo decide il medico in base al rischio.",
+    prezzo: "circa 8–20 €",
+    guida: "/guide/emoglobina-glicata",
+    gruppo: "su-indicazione",
+  },
+  {
+    id: "tsh",
+    nome: "TSH",
+    misura: "L'ormone che dal cervello regola la tiroide.",
+    perche: "Il medico lo chiede quando qualcosa fa pensare alla tiroide: stanchezza che non passa, peso che cambia, battito, freddo o caldo.",
+    digiuno: "no",
+    tappo: "rosso",
+    falsano: ["Integratori con biotina (capelli e unghie) nei giorni prima", "La pastiglia per la tiroide presa poco prima del prelievo: chiedi quando prenderla", "Una malattia acuta in corso"],
+    ogniQuanto: "Non si fa a tutti a intervalli fissi: si fa quando c'è un motivo, o per controllare una cura.",
+    prezzo: "circa 8–20 €",
+    guida: "/guide/tsh",
+    gruppo: "su-indicazione",
+  },
+  {
+    id: "ferritina",
+    nome: "Ferritina",
+    misura: "Le scorte di ferro dell'organismo.",
+    perche: "Aiuta il medico a capire se dietro una stanchezza o un'anemia ci sono scorte di ferro basse.",
+    digiuno: "no",
+    tappo: "rosso",
+    falsano: ["Un'infiammazione o un'infezione in corso, che la alzano", "Integratori di ferro presi nei giorni prima"],
+    ogniQuanto: "Su indicazione del medico, per un motivo preciso.",
+    prezzo: "circa 8–18 €",
+    guida: "/guide/ferritina",
+    gruppo: "su-indicazione",
+  },
+  {
+    id: "vitamina-d",
+    nome: "Vitamina D",
+    misura: "La forma della vitamina D che circola nel sangue.",
+    perche: "Serve in alcune situazioni (ossa fragili, alcune malattie e medicine); non è un esame da fare a tutti.",
+    digiuno: "no",
+    tappo: "rosso",
+    falsano: ["La stagione: d'estate è più alta", "Integratori presi nelle settimane prima"],
+    ogniQuanto: "Solo su indicazione del medico: a tappeto porta a molte cure inutili.",
+    prezzo: "circa 20–40 €",
+    guida: "/guide/vitamina-d",
+    gruppo: "su-indicazione",
+  },
+  {
+    id: "psa",
+    nome: "PSA",
+    misura: "Una proteina prodotta dalla prostata.",
+    perche: "Per gli uomini, da decidere insieme al medico dopo averne parlato: ha vantaggi e limiti, e in Lombardia c'è un programma pubblico dai 50 ai 69 anni.",
+    digiuno: "no",
+    tappo: "rosso",
+    falsano: ["Un rapporto sessuale o un'eiaculazione nei due giorni prima", "Un giro lungo in bicicletta nei giorni prima", "Un'infezione urinaria o della prostata"],
+    ogniQuanto: "Si decide con il medico, dopo aver parlato di benefici e falsi allarmi.",
+    prezzo: "circa 10–25 €",
+    guida: "/guide/psa",
+    gruppo: "su-indicazione",
+  },
+];
+
+export const getScheda = (id: string) => SCHEDE_ESAMI.find((s) => s.id === id) ?? null;
+
+export const TAPPI: Record<SchedaEsame["tappo"], { nome: string; colore: string }> = {
+  viola: { nome: "Tappo viola", colore: "#7d5ba6" },
+  rosso: { nome: "Tappo rosso o giallo", colore: "#c0503f" },
+  grigio: { nome: "Tappo grigio", colore: "#8a8f94" },
+  urine: { nome: "Contenitore per le urine", colore: "#d7b13b" },
+};
+
+export const DIGIUNO_TESTO: Record<SchedaEsame["digiuno"], string> = {
+  si: "A digiuno",
+  no: "Digiuno non richiesto",
+  chiedi: "Digiuno: chiedi al laboratorio",
+};

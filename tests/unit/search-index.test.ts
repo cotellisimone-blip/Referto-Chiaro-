@@ -14,7 +14,8 @@ describe("ricerca del sito", () => {
     // 11/12/2026: +14 pagine e test della sezione stress (circa 2,5 KB).
     // 12/12/2026: +22 pagine e test della sezione movimento (circa 5,5 KB).
     // 12/12/2026: +17 pagine della sezione screening (circa 3,5 KB).
-    expect(JSON.stringify(index).length).toBeLessThan(112_000);
+    // 14/12/2026: le undici pagine della sezione Esami di base portano il limite a 118 KB.
+    expect(JSON.stringify(index).length).toBeLessThan(118_000);
   });
 
   it("una sigla trova prima la guida esatta", () => {

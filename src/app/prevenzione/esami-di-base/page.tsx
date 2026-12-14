@@ -1,88 +1,145 @@
-import { ProssimoPasso } from "@/components/site/prossimo-passo";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { TemaPage, type TemaSezione } from "@/components/temi/tema";
+import { ProssimoPasso } from "@/components/site/prossimo-passo";
+import { TemaPage } from "@/components/temi/tema";
 import { PageLd } from "@/components/site/page-ld";
+import { Ic } from "@/components/home-b/simboli";
+import { Fonti } from "@/components/sonno/pagina";
+import { SezioneStrumento } from "@/components/strumenti-salute/sezione";
+import { EsamiCapire, EsamiPorte, EsamiSchede, EsamiStrumenti } from "@/components/esami/pagina";
+import { EsamiSimboli } from "@/components/esami/simboli";
+import { Provette } from "@/components/esami/disegni";
+import { PianoEsami } from "@/components/esami/strumenti";
+import { GenitoreSimboli } from "@/components/genitore/simboli";
+import { MalattieSimboli } from "@/components/malattie/simboli";
+import { esamiHref } from "@/content/esami";
+import { CW_PERIODICI, ISS_CARTA_RISCHIO, LTO_INTERVALLI, NHS_HEALTH_CHECK, SALUTE_RICETTA, SALUTE_TICKET, USPSTF_DIABETE } from "@/content/esami/fonti";
+import "@/components/stress/stress.css";
+import "@/components/screening/screening.css";
+import "@/components/genitore/genitore.css";
+import "@/components/esami/esami.css";
 
 export const metadata: Metadata = {
-  title: "L’elenco degli esami di base",
-  description: "Gli esami del sangue e delle urine che si chiedono più spesso in un controllo generale da adulti, spiegati in parole semplici. Quali fare lo decide il medico.",
+  title: "Esami di base per la tua età: quali chiedere",
+  description: "Gli esami del sangue e delle urine di un controllo generale, per età e famiglia: che cosa misurano, digiuno, costi, prenotazione. Da decidere con il medico.",
   alternates: { canonical: "/prevenzione/esami-di-base" },
 };
 
 /**
- * Tessera 2 della home «chiara e scura» (19/11/2026): «L’elenco degli esami di base» (una delle quattro frasi prudenti
- * approvate da Simone). È un elenco generale per adulti, in bozza: lo rivede e lo firma un medico prima della
- * pubblicazione. Niente valori, niente «devi fare»: che cosa misura ciascun esame, e il rimando alla guida.
+ * Esami di base, il passo 2 del percorso (14/12/2026, sesta «sezione più debole», 20 punti; prima versione
+ * 19/11/2026, un elenco di link uguale per tutti). In cima il piano per la tua età (prima «Prenota esami» prometteva
+ * «l'elenco per la tua età» e non c'era) e le porte; poi la scheda di ogni esame, gli strumenti, prima-durante-dopo,
+ * la prenotazione con i laboratori partner (riquadro, non più una pagina vuota a parte), le domande frequenti, le fonti.
+ * Bozza: il medico rivede tutto il sito prima della pubblicazione.
  */
-const SEZIONI: TemaSezione[] = [
-  {
-    id: "sangue",
-    kicker: "Esami del sangue",
-    titolo: "Un prelievo, di solito al mattino",
-    testo: "Per alcuni esami serve il digiuno: il laboratorio te lo dice quando prenoti.",
-    voci: [
-      { titolo: "Emocromo", testo: "Conta globuli rossi, globuli bianchi e piastrine. È tra gli esami più chiesti in un controllo generale.", href: "/guide/emocromo" },
-      { titolo: "Glicemia", tag: "A digiuno", testo: "Lo zucchero nel sangue in quel momento.", href: "/guide/glicemia" },
-      { titolo: "Colesterolo e trigliceridi", testo: "Colesterolo totale, HDL e LDL, trigliceridi: i grassi nel sangue, che il medico legge insieme.", href: "/guide/colesterolo-totale" },
-      { titolo: "Creatinina ed eGFR", testo: "Due modi per guardare come lavorano i reni.", href: "/guide/creatinina" },
-      { titolo: "Transaminasi (ALT e AST)", testo: "Enzimi che il medico guarda per farsi un’idea di come sta il fegato.", href: "/guide/transaminasi-alt-ast" },
-      { titolo: "Emoglobina glicata", testo: "Racconta l’andamento della glicemia negli ultimi due o tre mesi. Il medico la chiede in alcune situazioni.", href: "/guide/emoglobina-glicata" },
-    ],
-  },
-  {
-    id: "urine",
-    kicker: "Esame delle urine",
-    titolo: "Un campione, raccolto a casa",
-    testo: "Di solito la prima urina del mattino, in un contenitore sterile che trovi in farmacia.",
-    voci: [
-      { titolo: "Esame delle urine", testo: "Aspetto, chimica e sedimento: un esame semplice che dice molte cose al medico.", href: "/guide/esame-delle-urine" },
-      { titolo: "Prima del prelievo", testo: "Digiuno, farmaci, acqua, attività fisica: come prepararti al prelievo e alla raccolta.", href: "/guide/prima-del-prelievo" },
-    ],
-  },
-  {
-    id: "su-indicazione",
-    kicker: "Su indicazione del medico",
-    titolo: "Esami che si aggiungono, quando servono",
-    testo: "Non fanno parte di ogni controllo: il medico li chiede in base all’età, alla storia personale e familiare, ai sintomi.",
-    voci: [
-      { titolo: "TSH", testo: "L’ormone che regola la tiroide.", href: "/guide/tsh" },
-      { titolo: "Ferritina", testo: "Le scorte di ferro dell’organismo.", href: "/guide/ferritina" },
-      { titolo: "Vitamina D", testo: "Si misura in alcune situazioni particolari, non come esame per tutti.", href: "/guide/vitamina-d" },
-      { titolo: "PSA", testo: "Per gli uomini, da decidere con il medico: ha vantaggi e limiti, e se ne parla prima.", href: "/guide/psa" },
-    ],
-  },
+
+const AGGIORNATO = "2026-12-14";
+
+const FAQ = [
+  { q: "Quali esami del sangue fare ogni anno?", a: "Non c'è una lista uguale per tutti né una regola «ogni anno». In un controllo generale da adulti i medici partono spesso da emocromo, glicemia, colesterolo, creatinina, transaminasi ed esame delle urine; poi tolgono o aggiungono in base a età, famiglia e salute. Lo strumento in cima prepara l'elenco di cui parlare." },
+  { q: "Posso fare gli esami senza ricetta?", a: "Sì, in molti laboratori privati, a pagamento. Il risultato va comunque letto con il medico, che lo mette insieme alla tua storia: un esame senza una domanda dietro spesso porta solo dubbi." },
+  { q: "Serve il digiuno?", a: "Per la glicemia sì, di solito 8–12 ore bevendo solo acqua; per colesterolo e trigliceridi dipende dal laboratorio. Il caffè rompe il digiuno. Lo strumento «Prima del prelievo» fa la lista sui tuoi esami." },
+  { q: "Quanto costano?", a: "Con la ricetta si paga il ticket (al massimo 36,15 euro per ricetta, più eventuali quote regionali), salvo esenzioni. Senza ricetta, un gruppo di esami di base costa di solito qualche decina di euro. Sono indicazioni datate dicembre 2026." },
+  { q: "Un valore con l'asterisco è un problema?", a: "Non per forza: l'intervallo del laboratorio comprende circa 95 persone sane su 100, quindi una su venti è un po' fuori per caso. Lo guardi con il medico, insieme agli altri valori." },
 ];
+
+const FONTI = [NHS_HEALTH_CHECK, ISS_CARTA_RISCHIO, USPSTF_DIABETE, CW_PERIODICI, LTO_INTERVALLI, SALUTE_TICKET, SALUTE_RICETTA];
 
 export default function EsamiDiBasePage() {
   return (
     <>
-      <PageLd path="/prevenzione/esami-di-base" meta={metadata} name="Esami di base" trail={[{ name: "Prevenzione", path: "/prevenzione" }]} />
+      <PageLd path="/prevenzione/esami-di-base" meta={metadata} name="Esami di base" trail={[{ name: "Prevenzione", path: "/prevenzione" }]} faq={FAQ} />
       <TemaPage
         tono="es"
         icona="es"
-        kicker="Esami di base"
+        kicker="Esami di base · Passo 2"
         titolo="L’elenco degli"
-        em="esami di base."
-        lead="Gli esami del sangue e delle urine che si chiedono più spesso in un controllo generale da adulti, con che cosa misura ciascuno. Quali fare, e ogni quanto, lo decide il tuo medico."
-        sezioni={SEZIONI}
+        em="esami di base, per te."
+        lead="Quali esami del sangue e delle urine chiedere al medico per la tua età e la tua famiglia, che cosa misura ciascuno, come prepararsi, quanto costano e come si prenotano. Quali fare, e ogni quanto, lo decidi con il tuo medico."
+        bozzaTesto="Bozza: questi testi li rivede un medico prima della pubblicazione. Sono informazioni generali, non indicazioni per il tuo caso. Prezzi e regole del ticket letti il 14 dicembre 2026."
+        inCima={
+          <div className="ht-azioni st-cima-azioni">
+            <a href="#i-tuoi-esami" className="ht-btn" data-testid="esami-comincia">
+              I tuoi esami <Ic id="go" className="ht-ic" />
+            </a>
+            <Link prefetch={false} href={`${esamiHref("il-giorno-del-prelievo")}#strumento`} className="ht-btn ht-btn-line">
+              Prima del prelievo
+            </Link>
+          </div>
+        }
+        sezioni={[]}
+        prima={
+          <div className="ml sn ge ea">
+            <EsamiSimboli />
+            <GenitoreSimboli />
+            <MalattieSimboli />
+            <SezioneStrumento id="i-tuoi-esami" kicker="Per la tua età · gratis" titolo="I tuoi esami di base" testo="Scrivi l'anno di nascita, e se vuoi qualche risposta in più: vedi gli esami di cui parlare con il medico, divisi in tre gruppi, con il perché di ognuno. Segna quando li hai fatti l'ultima volta e stampa il foglio per la visita.">
+              <PianoEsami />
+            </SezioneStrumento>
+            <EsamiPorte />
+          </div>
+        }
         dopo={
-          <section className="ht-sec" aria-label="Ricetta e prezzi">
-            <div className="ht-wrap">
-              <div className="ht-nota" id="senza-ricetta">
-                <p>
-                  <b>* Senza ricetta.</b> In molti laboratori privati gli esami di base si fanno a pagamento anche senza ricetta. Con la ricetta del tuo medico, molti sono a carico del servizio sanitario, con il ticket quando è dovuto. Le regole cambiano da Regione a Regione: chiedi quando prenoti.
-                </p>
-                <p>
-                  <b>Un elenco, non una prescrizione.</b> È in bozza e lo firma un medico prima della pubblicazione. Non vale per tutti allo stesso modo: portalo al tuo medico e decidete insieme. Quando hai i risultati, <Link href="/lettura-referti">li capisci in parole semplici</Link>.
-                </p>
+          <div className="ml sn ge ea">
+            <EsamiSchede />
+            <section className="ht-sec ge-testata" aria-label="Le provette">
+              <div className="ht-wrap">
+                <Provette />
               </div>
-            </div>
-          </section>
+            </section>
+            <EsamiStrumenti />
+            <EsamiCapire />
+
+            <section className="ht-sec" id="prenota" aria-labelledby="prenota-t">
+              <div className="ht-wrap">
+                <div className="ea-prenota" data-testid="esami-prenota">
+                  <p className="ea-prenota-k">Presto · in preparazione</p>
+                  <p className="ea-prenota-t" id="prenota-t">
+                    Prenotare da qui, con il referto già spiegato
+                  </p>
+                  <p>Stiamo cercando laboratori partner: prenoti da Cura Privata e quando arriva il referto la prima lettura è inclusa. Oggi non ci sono ancora laboratori partner: intanto puoi prenotare come spiegato qui sotto, e lasciarci la tua email.</p>
+                  <div className="ht-azioni">
+                    <Link prefetch={false} href={esamiHref("come-si-prenota")} className="ht-btn">
+                      Come si prenota oggi <Ic id="go" className="ht-ic" />
+                    </Link>
+                    <Link prefetch={false} href="/prevenzione/prenota-esami#avvisami-esami" className="ht-btn ht-btn-line">
+                      Avvisami quando parte
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section className="ht-sec" aria-label="Ricetta e prezzi">
+              <div className="ht-wrap">
+                <div className="ht-nota" id="senza-ricetta">
+                  <p>
+                    <b>* Senza ricetta.</b> In molti laboratori privati gli esami di base si fanno a pagamento anche senza ricetta. Con la ricetta del tuo medico, molti sono a carico del servizio sanitario, con il ticket quando è dovuto. Le regole cambiano da Regione a Regione: chiedi quando prenoti, o leggi <Link prefetch={false} href={esamiHref("quanto-costano")}>quanto costano</Link>.
+                  </p>
+                  <p>
+                    <b>Un elenco, non una prescrizione.</b> È in bozza e lo firma un medico prima della pubblicazione. Portalo al tuo medico e decidete insieme. Quando hai i risultati, <Link prefetch={false} href="/lettura-referti">li capisci in parole semplici</Link>.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <SezioneStrumento id="domande" kicker="Domande frequenti" titolo="Quello che ci si chiede sugli esami">
+              <div className="dr-faq ml-faq">
+                {FAQ.map((f) => (
+                  <details key={f.q}>
+                    <summary>{f.q}</summary>
+                    <p>{f.a}</p>
+                  </details>
+                ))}
+              </div>
+            </SezioneStrumento>
+
+            <Fonti fonti={FONTI} aggiornato={AGGIORNATO} regole="Questa sezione spiega e non prescrive: quali esami fare, e ogni quanto, lo decide il tuo medico. Niente valori «giusti»: conta l'intervallo stampato dal laboratorio. Prezzi e regole del ticket sono indicativi e datati." />
+          </div>
         }
         azioni={[
           { href: "/lettura-referti", label: "Ho già un referto", primary: true },
-          { href: "/punto-di-partenza", label: "Fai il primo controllo, gratis" },
+          { href: "/prevenzione/calendario", label: "Gli screening gratuiti" },
           { href: "/guide", label: "Tutte le guide agli esami" },
         ]}
       />

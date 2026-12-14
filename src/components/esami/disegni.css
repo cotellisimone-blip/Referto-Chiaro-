@@ -1,0 +1,51 @@
+/* Disegni della sezione «Esami di base» (classi ea-d-*). Colori dalle variabili del tema: valgono in chiaro e in scuro. */
+.ea-d-fig{margin:1.5rem 0;padding:1.1rem 1rem 1rem;border-radius:22px;background:var(--tb);max-width:44rem;display:grid;gap:.9rem}
+.ea-d-fig--stretta{max-width:30rem}
+:root[data-theme="dark"] .ea-d-fig{background:rgba(var(--tg,95,211,196),.08);box-shadow:inset 0 0 0 1px rgba(var(--tg,95,211,196),.22)}
+.ea-d-tit{margin:0;font-weight:800;font-size:1.125rem;line-height:1.3;color:var(--color-ink)}
+.ea-d-cap{margin:0;font-size:.9375rem;line-height:1.5;color:var(--color-ink-soft,var(--color-muted))}
+.ea-d-nome{display:block;font-weight:800;font-size:1rem;line-height:1.3;color:var(--color-ink)}
+.ea-d-cosa{display:block;font-size:.9375rem;line-height:1.4;color:var(--color-ink-soft,var(--color-muted))}
+
+.ea-d-svg{display:block;fill:none;stroke:var(--color-ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.ea-d-svg .ea-d-carta{fill:var(--color-paper)}
+.ea-d-svg .ea-d-nofill{fill:none}
+.ea-d-svg .ea-d-fine{stroke-width:1.75}
+.ea-d-svg .ea-d-ogg{stroke:color-mix(in srgb,var(--color-ink) 50%,var(--color-paper))}
+.ea-d-svg .ea-d-sangue{fill:#b5483c;fill-opacity:.82;stroke:none}
+.ea-d-svg .ea-d-urina{fill:#e6c95a;fill-opacity:.6;stroke:none}
+.ea-d-svg .ea-d-vetro{stroke:#fff;stroke-opacity:.45;stroke-width:3}
+.ea-d-svg .ea-d-tappo-r{stroke:#fff;stroke-opacity:.55}
+
+/* Le provette: due per riga sul telefono, quattro in fila sugli schermi larghi. */
+.ea-d-provette{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.ea-d-provette li{display:grid;justify-items:center;align-content:start;gap:.2rem;padding:.9rem .5rem .8rem;border-radius:16px;background:var(--color-paper);text-align:center}
+:root[data-theme="dark"] .ea-d-provette li{background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.ea-d-prov{width:54px;height:auto;margin-bottom:.4rem}
+@media (min-width:640px){.ea-d-provette{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Il viaggio del campione: in colonna con il filo tratteggiato; in riga sugli schermi larghi. */
+.ea-d-viaggio{list-style:none;margin:0;padding:0;display:grid;gap:1.1rem}
+.ea-d-viaggio li{position:relative;display:grid;grid-template-columns:3.75rem minmax(0,1fr);gap:.9rem;align-items:center}
+.ea-d-viaggio li+li::before{content:"";position:absolute;left:1.875rem;top:-1.1rem;height:1.1rem;border-left:2.5px dotted color-mix(in srgb,var(--ta) 55%,transparent);transform:translateX(-50%)}
+.ea-d-tappa{position:relative;display:grid;place-items:center;width:3.75rem;height:3.75rem;border-radius:50%;background:var(--color-paper);color:var(--ta);box-shadow:0 0 0 2px color-mix(in srgb,var(--ta) 30%,transparent)}
+:root[data-theme="dark"] .ea-d-tappa{background:rgba(var(--tg,95,211,196),.14)}
+.ea-d-tappa-ico{width:2rem;height:2rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ea-d-n{position:absolute;left:-.35rem;top:-.35rem;display:grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--ta);color:var(--color-paper);font-weight:800;font-size:.9375rem;line-height:1;box-shadow:0 0 0 2px var(--tb)}
+:root[data-theme="dark"] .ea-d-n{color:#06222a;box-shadow:0 0 0 2px var(--color-canvas)}
+.ea-d-tappa-tx{display:grid;gap:.1rem}
+@media (min-width:760px){
+  .ea-d-viaggio{grid-template-columns:repeat(5,minmax(0,1fr));gap:.6rem}
+  .ea-d-viaggio li{grid-template-columns:minmax(0,1fr);justify-items:center;align-items:start;text-align:center;gap:.6rem}
+  .ea-d-viaggio li+li::before{left:calc(-50% + 2.2rem);right:calc(50% + 2.5rem);top:1.875rem;height:0;width:auto;border-left:0;border-top:2.5px dotted color-mix(in srgb,var(--ta) 55%,transparent);transform:none}
+}
+
+/* Le cento persone. */
+.ea-d-cento{width:100%;height:auto;stroke:none}
+.ea-d-p circle,.ea-d-p path{fill:color-mix(in srgb,var(--color-ink) 20%,var(--color-paper));stroke:none}
+.ea-d-p-si circle,.ea-d-p-si path{fill:var(--ta)}
+.ea-d-p .ea-d-ast{fill:none;stroke:var(--color-ink);stroke-width:1.9}
+.ea-d-legenda{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;font-size:1rem;line-height:1.4;color:var(--color-ink)}
+.ea-d-legenda li{display:flex;align-items:center;gap:.5rem}
+.ea-d-chiave{flex:none;width:1rem;height:1rem;border-radius:50%;background:color-mix(in srgb,var(--color-ink) 20%,var(--color-paper))}
+.ea-d-chiave-si{background:var(--ta)}

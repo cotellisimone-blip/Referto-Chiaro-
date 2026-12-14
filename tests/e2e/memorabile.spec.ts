@@ -181,7 +181,8 @@ test.describe("home chiara e scura", () => {
 
   test("le pagine delle tessere: un titolo, la bozza dichiarata, i rimandi alle guide", async ({ page }) => {
     for (const [path, h1] of [
-      ["/prevenzione/esami-di-base", /L’elenco degli\s*esami di base\./],
+      // 14/12/2026: «L’elenco degli esami di base» resta, con «per te» (sesta sezione rifatta).
+      ["/prevenzione/esami-di-base", /L’elenco degli\s*esami di base, per te\./],
       ["/prevenzione/intestino-e-microbiota", /Equilibrio intestinale:\s*fibre, fermentati, probiotici\./],
       ["/prevenzione/alimentazione", /Imparare a mangiare,\s*una settimana alla volta\./],
       ["/prevenzione/screening", /Gli screening gratuiti,\s*per chi e quando\./],
@@ -195,7 +196,8 @@ test.describe("home chiara e scura", () => {
     // L'elenco degli esami di base spiega l'asterisco e porta alle guide
     await page.goto("/prevenzione/esami-di-base");
     await expect(page.locator("#senza-ricetta")).toContainText("In molti laboratori privati");
-    await page.getByRole("link", { name: /Emocromo/ }).first().click();
+    await page.getByTestId("scheda-emocromo").locator("summary").click();
+    await page.getByTestId("scheda-emocromo").getByRole("link", { name: /La guida completa/ }).click();
     await expect(page).toHaveURL(/\/guide\/emocromo$/);
     // Il Market (3/12/2026): prodotti di esempio dichiarati, nessun prezzo
     await page.goto("/market");
