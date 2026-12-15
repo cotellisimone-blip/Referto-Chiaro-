@@ -5,6 +5,7 @@
  * fotografa ogni fotogramma, poi ffmpeg li unisce. Uso, con il sito avviato:
  *   node scripts/video-capisci.cjs http://localhost:3300 /percorso/uscita.mp4 [fps]
  */
+/* eslint-disable @typescript-eslint/no-require-imports -- script Node CommonJS, fuori dal sito */
 const { chromium } = require("playwright");
 const { spawn } = require("node:child_process");
 
