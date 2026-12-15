@@ -53,7 +53,7 @@ test.describe("ciclo 5 · colpo d'occhio e percorso", () => {
 
     // Prima schermata: quanti valori, quanti fuori e quale.
     await expect(glance.getByRole("heading", { name: "5 valori letti" })).toBeInViewport();
-    await expect(glance).toContainText("dentro l'intervallo stampato");
+    await expect(glance).toContainText("dentro i valori del laboratorio");
     await expect(glance).toContainText("sopra");
     await expect(glance.getByText("Colesterolo LDL")).toBeInViewport();
     await expect(glance).toContainText("non un giudizio");
@@ -73,18 +73,18 @@ test.describe("ciclo 5 · colpo d'occhio e percorso", () => {
     await expect(cards).toHaveCount(5, { timeout: 20_000 });
     const first = cards.first();
     await expect(first).toContainText("Colesterolo LDL");
-    await expect(first).toContainText("Sopra l'intervallo stampato");
+    await expect(first).toContainText("Sopra i valori del laboratorio");
     // La voce fuori dall'intervallo è già aperta, le altre sono chiuse.
     await expect(first.locator("details").first()).toHaveAttribute("open", "");
     await expect(cards.nth(1).locator("details").first()).not.toHaveAttribute("open", "");
-    await expect(cards.nth(1)).toContainText("Dentro l'intervallo stampato");
+    await expect(cards.nth(1)).toContainText("Dentro i valori del laboratorio");
 
     // «Da chiedere al medico» porta alla scheda del valore.
     await page.getByTestId("colpo-occhio").getByRole("link", { name: /Colesterolo LDL/ }).or(page.getByTestId("colpo-occhio").getByRole("button", { name: /Colesterolo LDL/ })).click();
     await expect(first).toBeInViewport();
 
     const questions = page.locator("#domande-medico");
-    await expect(questions.getByRole("listitem").first()).toHaveText(/Colesterolo LDL: il numero è sopra l'intervallo stampato dal laboratorio\. Che cosa significa nel mio caso, se significa qualcosa\?/);
+    await expect(questions.getByRole("listitem").first()).toHaveText(/Colesterolo LDL: il numero è sopra i valori di riferimento del laboratorio\. Che cosa significa nel mio caso, se significa qualcosa\?/);
 
     // Nessun aggettivo clinico nel report.
     const text = (await page.locator("main").innerText()).toLowerCase();

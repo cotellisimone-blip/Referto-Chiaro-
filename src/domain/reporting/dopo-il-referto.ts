@@ -78,7 +78,6 @@ export function prossimoPrelievo(items: Pick<ExplanationItem, "nameExact">[]): P
 export const DOMANDE_IN_PIU = [
   "Questi valori di riferimento valgono anche per la mia età e il mio sesso?",
   "Le medicine o gli integratori che prendo possono cambiare questi numeri?",
-  "Serve ripetere qualche esame? Se sì, quando, e devo prepararmi in qualche modo?",
 ] as const;
 
 /** «Quando non aspettare»: sempre uguale, in cima al report e nella pagina del servizio. */
@@ -89,7 +88,7 @@ export const QUANDO_NON_ASPETTARE = {
 
 /** «E adesso?»: i passi dopo la lettura, uguali per tutti. */
 export const E_ADESSO = [
-  { t: "Porta il foglio al medico", d: "Al medico di famiglia o allo specialista che ha chiesto gli esami: stampato o sul telefono." },
-  { t: "Se ripetere un esame lo decide il medico", d: "Quando te lo dice, segna la data nel tuo spazio: ti mandiamo un promemoria." },
-  { t: "Tienilo nel tuo spazio", d: "Al prossimo referto vedi lo stesso esame in fila con questo, sullo stesso grafico." },
+  { t: "Porta il foglio al medico", d: "A chi ha chiesto gli esami: stampato o sul telefono." },
+  { t: "Ripetere un esame lo decide il medico", d: "Quando te lo dice, segna la data: ti avvisiamo." },
+  { t: "Tienilo nel tuo spazio", d: "Il prossimo referto si mette in fila con questo." },
 ] as const;

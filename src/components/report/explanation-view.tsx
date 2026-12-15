@@ -97,7 +97,7 @@ export function ExplanationView({ explanation, onReveal, enrichment }: { explana
             <li className="glance-count">
               <span className="glance-num tabular">{glance.inside}</span>
               <span>
-                dentro l&apos;intervallo <span className="whitespace-nowrap">stampato</span>
+                dentro i valori <span className="whitespace-nowrap">del laboratorio</span>
               </span>
             </li>
           ) : null}
@@ -251,7 +251,7 @@ export function ExplanationView({ explanation, onReveal, enrichment }: { explana
                           {enrichment.history[id].map((p) => (
                             <li key={p.documentId + p.reportDate}>
                               {fmtDate(p.reportDate)}: <span className="tabular font-semibold text-ink">{p.valueExact} {p.unitExact}</span>
-                              {p.referenceExact ? <span className="text-muted"> (intervallo {p.referenceExact})</span> : null}
+                              {p.referenceExact ? <span className="text-muted"> (valori di riferimento {p.referenceExact})</span> : null}
                             </li>
                           ))}
                         </ul>
@@ -338,10 +338,15 @@ export function ExplanationView({ explanation, onReveal, enrichment }: { explana
           ))}
         </ol>
         {prelievo.length ? (
-          <div className="prelievo" data-testid="prossimo-prelievo">
-            <p className="prelievo-t">
-              <CalendarClock aria-hidden className="h-5 w-5 text-teal" /> Il prossimo prelievo, se il medico lo chiede
-            </p>
+          <details className="prelievo" data-testid="prossimo-prelievo">
+            <summary className="prelievo-t">
+              <CalendarClock aria-hidden className="h-5 w-5 shrink-0 text-teal" />
+              <span className="min-w-0">
+                Il prossimo prelievo, se il medico lo chiede
+                <span className="prelievo-sum">{prelievo.map((r) => `${r.nome}: ${r.digiuno.toLowerCase()}`).join(" · ")}</span>
+              </span>
+              <ChevronDown aria-hidden className="prelievo-ico h-5 w-5 shrink-0" />
+            </summary>
             <ul>
               {prelievo.map((r) => (
                 <li key={r.id}>
@@ -359,7 +364,7 @@ export function ExplanationView({ explanation, onReveal, enrichment }: { explana
                 Come prepararsi al prelievo, con il promemoria per la sera prima
               </Link>
             </p>
-          </div>
+          </details>
         ) : null}
       </section>
 
