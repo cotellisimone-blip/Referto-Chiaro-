@@ -456,9 +456,9 @@ export function VideoComeFunziona({ ctaHref, ctaLabel, autoplay = false, registr
         <div aria-hidden>
           <Fotogramma t={stato === "poster" ? CAPITOLI[0].ms * 0.9 : t} finale={finito} />
         </div>
-        {stato !== "poster" ? <span className="vc-tag">Esempio · valori inventati</span> : null}
         {stato !== "poster" ? (
           <p className="vc-caption" aria-live="polite">
+            <span className="vc-tag" aria-hidden>Esempio · valori inventati</span>
             {CAPITOLI[i].testo}
           </p>
         ) : null}
