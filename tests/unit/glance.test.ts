@@ -11,7 +11,7 @@ const it0 = (value: string, reference: string | null, name = "Esame") => ({ name
 
 describe("colpo d'occhio: posizione rispetto all'intervallo stampato (ciclo 5)", () => {
   it("dentro, sopra, sotto e non confrontabile, con le parole giuste", () => {
-    expect(itemGlance(it0("92", "70 - 99")).label).toBe("Dentro l'intervallo stampato");
+    expect(itemGlance(it0("92", "70 - 99")).label).toBe("Dentro i valori del laboratorio");
     expect(itemGlance(it0("134", "< 115")).short).toBe("Sopra");
     expect(itemGlance(it0("3,1", "4,0 - 5,6")).short).toBe("Sotto");
     expect(itemGlance(it0("38", "> 40")).short).toBe("Sotto");
@@ -58,12 +58,12 @@ describe("colpo d'occhio: posizione rispetto all'intervallo stampato (ciclo 5)",
     if (!r.ok) throw new Error(r.message);
     const g = reportGlance(r.explanation);
     expect([g.total, g.inside, g.above, g.below, g.notComparable]).toEqual([5, 4, 1, 0, 0]);
-    expect(g.sentence).toBe("4 dentro l'intervallo stampato, 1 sopra.");
+    expect(g.sentence).toBe("4 dentro i valori del laboratorio, 1 sopra.");
     expect(g.ordered[0].item.nameExact).toBe("Colesterolo LDL");
     // Gli altri restano nell'ordine del referto.
     expect(g.ordered.slice(1).map((x) => x.item.nameExact)).toEqual(r.explanation.items.filter((i) => i.nameExact !== "Colesterolo LDL").map((i) => i.nameExact));
     // La domanda per il medico nomina l'esame ed è la prima.
-    expect(r.explanation.questionsForDoctor[0]).toMatch(/^Colesterolo LDL: il numero è sopra l'intervallo stampato dal laboratorio\./);
+    expect(r.explanation.questionsForDoctor[0]).toMatch(/^Colesterolo LDL: il numero è sopra i valori di riferimento del laboratorio\./);
   });
 
   it("le domande sui valori fuori intervallo restano domande, senza linguaggio clinico", () => {
@@ -78,7 +78,7 @@ describe("colpo d'occhio: posizione rispetto all'intervallo stampato (ciclo 5)",
     expect(outOfRangeQuestions([it0("92", "70 - 99")])).toEqual([]);
     // Con molti valori dallo stesso lato la domanda non diventa un elenco.
     const many = outOfRangeQuestions(["A", "B", "C", "D"].map((n) => it0("300", "< 200", n)));
-    expect(many).toEqual(["Più valori sono sopra l'intervallo stampato dal laboratorio: che cosa significa nel mio caso, se significa qualcosa?"]);
+    expect(many).toEqual(["Più valori sono sopra i valori di riferimento del laboratorio: che cosa significa nel mio caso, se significa qualcosa?"]);
   });
 
   it("i testi del colpo d'occhio passano il controllo del linguaggio per tutti i referti di esempio", async () => {
@@ -102,9 +102,9 @@ describe("PDF: il foglio per il medico (ciclo 5)", () => {
     expect((await PDFDocument.load(bytes)).getPageCount()).toBe(2);
     const { text } = await extractText(new Uint8Array(bytes), { mergePages: false });
     const p1 = text[0].replace(/\s+/g, " ");
-    expect(p1).toContain("5 valori letti: 4 dentro l'intervallo stampato, 1 sopra.");
+    expect(p1).toContain("5 valori letti: 4 dentro i valori del laboratorio, 1 sopra.");
     expect(p1).toContain("Da chiedere al medico:");
-    expect(p1).toContain("Colesterolo LDL (134 mg/dL, sopra l'intervallo stampato)");
+    expect(p1).toContain("Colesterolo LDL (134 mg/dL, sopra i valori del laboratorio: 19 in più del limite, circa il 17%)");
     expect(p1).toContain("Posizione");
     expect(p1).toContain("Domande da portare al medico");
     const p2 = text[1].replace(/\s+/g, " ");

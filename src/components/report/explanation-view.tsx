@@ -4,10 +4,12 @@ import "@/components/report/report.css";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { clsx } from "clsx";
-import { ArrowDown, ArrowRight, ArrowUp, BookOpen, Check, ChevronDown, ChevronsUpDown, FileDown, History, MessageCircleQuestionMark, Minus, ScanEye, SlidersHorizontal } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, BookOpen, CalendarClock, Check, ChevronDown, ChevronsUpDown, Droplet, FileDown, History, Info, MessageCircleQuestionMark, Minus, Phone, Ruler, ScanEye, SlidersHorizontal } from "lucide-react";
 import type { Explanation } from "@/domain/reporting/explanation-schema";
 import type { ReportEnrichment } from "@/domain/reporting/enrich";
-import { reportGlance, type ItemGlance } from "@/domain/reporting/glance";
+import { reportGlance, segnoDelLaboratorio, type ItemGlance } from "@/domain/reporting/glance";
+import { DOMANDE_IN_PIU, E_ADESSO, QUANDO_NON_ASPETTARE, prossimoPrelievo, spiegaUnita } from "@/domain/reporting/dopo-il-referto";
+import { Ascolta } from "@/components/report/ascolta";
 import { GuidaPersonaleView } from "@/components/report/guida-personale-view";
 
 const fmtDate = (d: string) => new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(d + "T00:00:00Z"));
@@ -58,6 +60,13 @@ export function PositionLabel({ glance, className }: { glance: ItemGlance; class
 export function ExplanationView({ explanation, onReveal, enrichment }: { explanation: Explanation; onReveal: (line: number) => void; enrichment?: ReportEnrichment | null }) {
   const glance = useMemo(() => reportGlance(explanation), [explanation]);
   const watch = glance.ordered.filter((r) => isOut(r.glance));
+  const prelievo = useMemo(() => prossimoPrelievo(explanation.items), [explanation]);
+  // 15/12/2026: il riassunto lo scrive il codice, con i conteggi; il testo dell'AI resta nel PDF e nei dati.
+  const riassunto =
+    glance.total === 1
+      ? `Il referto contiene un valore: ${glance.ordered[0].glance.label.toLowerCase()}.`
+      : `Il referto contiene ${glance.total} valori: ${glance.sentence.replace(/\.$/, "")}.${watch.length ? ` ${watch.length === 1 ? "Quello fuori lo trovi" : "Quelli fuori li trovi"} per primi.` : ""}`;
+  const ascolto = [riassunto, ...watch.map((r) => `${r.item.nameExact}. ${r.glance.frase}`)].join(" ");
   const allIds = glance.ordered.map((r) => r.item.sourceObservationId);
   const [open, setOpen] = useState<Set<string>>(() => new Set(glance.total === 1 ? allIds : watch.map((r) => r.item.sourceObservationId)));
   const allOpen = allIds.every((id) => open.has(id));
@@ -82,6 +91,7 @@ export function ExplanationView({ explanation, onReveal, enrichment }: { explana
           {glance.total === 1 ? "Un valore letto" : `${glance.total} valori letti`}
           <span className="sr-only">: {glance.sentence}</span>
         </h2>
+        <p className="glance-riassunto" data-testid="riassunto-codice">{riassunto}</p>
         <ul className="glance-counts" aria-hidden>
           {glance.inside ? (
             <li className="glance-count">
@@ -130,7 +140,7 @@ export function ExplanationView({ explanation, onReveal, enrichment }: { explana
                         <span className="tabular">
                           {item.originalValueExact} {item.originalUnitExact}
                         </span>{" "}
-                        · {g.short.toLowerCase()} l&apos;intervallo stampato
+                        · {g.short.toLowerCase()} i valori del laboratorio{g.distanza ? `: ${g.distanza}` : ""}
                       </span>
                     </span>
                     <ArrowRight aria-hidden className="h-5 w-5 shrink-0 text-warn" />
@@ -140,14 +150,18 @@ export function ExplanationView({ explanation, onReveal, enrichment }: { explana
             </ul>
           </div>
         ) : glance.notComparable === 0 ? (
-          <p className="glance-allin">
+          <div className="glance-allin">
             <span aria-hidden className="pos-ico">
-              <Check strokeWidth={3} />
+              <Info strokeWidth={2.5} />
             </span>
-            Nessun numero è fuori dall&apos;intervallo stampato dal laboratorio.
-          </p>
+            <span>
+              Nessun numero è fuori dai valori di riferimento del laboratorio.
+              <span className="glance-allin-d">Da solo non dice che cosa significhi per te: lo valuta il medico, insieme alla tua storia.</span>
+            </span>
+          </div>
         ) : null}
         <p className="glance-note">È un confronto tra numeri, non un giudizio: il significato per te lo dice il medico.</p>
+        <Ascolta testo={ascolto} />
         <p className="glance-links">
           {enrichment?.guida?.gruppi.length ? (
             <a href="#guida-personale">
@@ -163,6 +177,13 @@ export function ExplanationView({ explanation, onReveal, enrichment }: { explana
         </p>
       </section>
 
+      <aside className="urgenza" aria-labelledby="urgenza-t" data-testid="quando-non-aspettare">
+        <Phone aria-hidden className="urgenza-ic" />
+        <p>
+          <b id="urgenza-t">{QUANDO_NON_ASPETTARE.titolo}.</b> {QUANDO_NON_ASPETTARE.testo}
+        </p>
+      </aside>
+
       <div>
         <div className="flex items-center justify-between gap-3">
           <h2 className="area-h2 min-w-0">I tuoi valori</h2>
@@ -172,10 +193,12 @@ export function ExplanationView({ explanation, onReveal, enrichment }: { explana
             </button>
           ) : null}
         </div>
-        <p className="mt-1.5 text-[1.0625rem] text-ink-soft">{watch.length && watch.length < glance.total ? "Prima quelli fuori dall'intervallo." : "Tocca una voce per aprire la spiegazione."}</p>
+        <p className="mt-1.5 text-[1.0625rem] text-ink-soft">{watch.length && watch.length < glance.total ? "Prima quelli fuori dai valori del laboratorio. Ogni voce si legge in tre livelli: la frase, che cosa misura, per saperne di più." : "Ogni voce si legge in tre livelli: la frase, che cosa misura, per saperne di più. Tocca per aprire."}</p>
         <ol className="mt-4 space-y-3" aria-label="Spiegazione dei valori" data-testid="valori-colpo-occhio">
           {glance.ordered.map(({ item: it, glance: g }) => {
             const id = it.sourceObservationId;
+            const segno = segnoDelLaboratorio(it.sourceCitation.excerpt);
+            const unita = spiegaUnita(it.originalUnitExact);
             return (
               <li key={id} id={`voce-${id}`} className={clsx("val-card scroll-mt-28", isOut(g) && "is-out")}>
                 <details open={open.has(id)} onToggle={(e) => setOne(id, e.currentTarget.open)}>
@@ -187,6 +210,12 @@ export function ExplanationView({ explanation, onReveal, enrichment }: { explana
                       </span>
                     </span>
                     <RangeBar glance={g} className="mt-3.5" />
+                    <span className="val-frase" data-testid="frase-livello-1">{g.frase}</span>
+                    {segno ? (
+                      <span className="val-segno">
+                        Sul foglio il laboratorio ha messo accanto a questo valore il segno <b>«{segno}»</b>.
+                      </span>
+                    ) : null}
                     <span className="val-foot">
                       <PositionLabel glance={g} />
                       <span className="val-more">
@@ -199,10 +228,20 @@ export function ExplanationView({ explanation, onReveal, enrichment }: { explana
                     </span>
                   </summary>
                   <div className="val-body">
+                    <p className="val-liv">Che cosa misura</p>
                     <p className="text-lg text-ink">{it.plainLanguageDefinition}</p>
                     <p className="mt-3 text-[1.0625rem] text-ink-soft">
-                      Intervallo stampato sul referto: <span className="tabular font-semibold text-ink">{it.originalReferenceExact ?? "non riportato"}</span>. {it.printedRangeNote}
+                      Valori di riferimento sul referto: <span className="tabular font-semibold text-ink">{it.originalReferenceExact ?? "non riportati"}</span>. {it.printedRangeNote}
                     </p>
+                    <p className="val-liv mt-5">Per saperne di più</p>
+                    {unita ? (
+                      <p className="val-unita">
+                        <Ruler aria-hidden className="h-5 w-5 shrink-0 text-teal" />
+                        <span>
+                          <b className="tabular">{it.originalUnitExact}</b> vuol dire {unita}.
+                        </span>
+                      </p>
+                    ) : null}
                     {enrichment?.history[id] ? (
                       <div className="mt-4 rounded-xl bg-canvas px-4 py-3">
                         <p className="flex items-center gap-2 font-semibold text-ink">
@@ -274,11 +313,55 @@ export function ExplanationView({ explanation, onReveal, enrichment }: { explana
         <p className="eyebrow">Per la visita</p>
         <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-ink sm:text-[1.75rem]">Domande da portare al medico</h2>
         <ol className="num-list num-list-mist mt-5 text-lg leading-snug text-ink">
-          {explanation.questionsForDoctor.map((q) => (
+          {[...explanation.questionsForDoctor, ...DOMANDE_IN_PIU.filter((q) => !explanation.questionsForDoctor.includes(q))].map((q) => (
             <li key={q}>{q}</li>
           ))}
         </ol>
       </div>
+
+      <section className="dopo" aria-labelledby="dopo-t" data-testid="e-adesso">
+        <p className="eyebrow">Dopo la lettura</p>
+        <h2 id="dopo-t" className="dopo-t">
+          E adesso?
+        </h2>
+        <ol className="dopo-passi">
+          {E_ADESSO.map((p, i) => (
+            <li key={p.t}>
+              <span className="dopo-n" aria-hidden>
+                {i + 1}
+              </span>
+              <span>
+                <b>{p.t}</b>
+                <span>{p.d}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+        {prelievo.length ? (
+          <div className="prelievo" data-testid="prossimo-prelievo">
+            <p className="prelievo-t">
+              <CalendarClock aria-hidden className="h-5 w-5 text-teal" /> Il prossimo prelievo, se il medico lo chiede
+            </p>
+            <ul>
+              {prelievo.map((r) => (
+                <li key={r.id}>
+                  <span className="prelievo-n">
+                    <Droplet aria-hidden className="h-4 w-4" /> {r.nome}
+                  </span>
+                  <span className="prelievo-d">{r.digiuno}.</span>
+                  <span className="prelievo-f">Può cambiare il numero, in generale: {r.falsano.map((f) => f.charAt(0).toLowerCase() + f.slice(1)).join("; ")}.</span>
+                </li>
+              ))}
+            </ul>
+            <p className="prelievo-note">
+              Informazioni generali, uguali per tutti. Non sospendere le medicine prima del prelievo senza averlo chiesto al medico.{" "}
+              <Link href="/prevenzione/esami-di-base/il-giorno-del-prelievo#strumento" className="link">
+                Come prepararsi al prelievo, con il promemoria per la sera prima
+              </Link>
+            </p>
+          </div>
+        ) : null}
+      </section>
 
       <div className="rounded-[var(--radius-lg)] bg-cream/60 p-5 text-base text-ink sm:p-6 sm:text-[1.0625rem]">
         <p className="font-semibold">Limiti di questa spiegazione</p>

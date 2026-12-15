@@ -133,7 +133,7 @@ export function GuidaPersonaleView({ guida, esempio = false, apribile = !esempio
 
 const NOTA = (
   <p className="gp-note">
-    Informazioni generali, scelte in base al nome degli esami e a dove cade il numero rispetto all’intervallo stampato: non dicono che cosa fare. Prima di cominciare un integratore
+    Informazioni generali, scelte in base al nome degli esami presenti nel referto, non al tuo numero: non dicono che cosa fare. Prima di cominciare un integratore
     o una dieta, parlane con il medico o con il farmacista.
   </p>
 );
@@ -141,7 +141,7 @@ const NOTA = (
 /** Nell'esempio la nota dice anche che i valori sono inventati; sta dentro la scheda, così su telefono si legge aprendola. */
 const NOTA_ESEMPIO = (
   <p className="gp-note">
-    Esempio con valori inventati. Le letture sono scelte in base al nome degli esami e a dove cade il numero rispetto all’intervallo stampato: la guida non dice che cosa fare né
+    Esempio con valori inventati. Le letture sono scelte in base al nome degli esami presenti nel referto, non al tuo numero: la guida non dice che cosa fare né
     che cosa prendere, lo decidi con il medico o con il farmacista.
   </p>
 );

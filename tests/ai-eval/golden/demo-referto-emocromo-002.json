@@ -11,7 +11,7 @@
       "originalUnitExact": "g/dL",
       "originalReferenceExact": "12,0 - 16,0",
       "plainLanguageDefinition": "L'emoglobina è la proteina dei globuli rossi che trasporta l'ossigeno. Il referto ne riporta la quantità nel sangue.",
-      "printedRangeNote": "Il numero riportato rientra nell'intervallo stampato dal laboratorio.",
+      "printedRangeNote": "Il numero riportato rientra nei valori di riferimento stampati dal laboratorio.",
       "sourceCitation": {
         "page": 1,
         "line": 4,
@@ -27,7 +27,7 @@
       "originalUnitExact": "%",
       "originalReferenceExact": "36,0 - 46,0",
       "plainLanguageDefinition": "L'ematocrito indica quale parte del volume del sangue è occupata dai globuli rossi, espressa in percentuale.",
-      "printedRangeNote": "Il numero riportato rientra nell'intervallo stampato dal laboratorio.",
+      "printedRangeNote": "Il numero riportato rientra nei valori di riferimento stampati dal laboratorio.",
       "sourceCitation": {
         "page": 1,
         "line": 5,
@@ -43,7 +43,7 @@
       "originalUnitExact": "x10^6/µL",
       "originalReferenceExact": "3,80 - 5,20",
       "plainLanguageDefinition": "I globuli rossi sono le cellule del sangue che trasportano l'ossigeno. Il referto ne riporta il numero per unità di volume.",
-      "printedRangeNote": "Il numero riportato rientra nell'intervallo stampato dal laboratorio.",
+      "printedRangeNote": "Il numero riportato rientra nei valori di riferimento stampati dal laboratorio.",
       "sourceCitation": {
         "page": 1,
         "line": 6,
@@ -59,7 +59,7 @@
       "originalUnitExact": "x10^3/µL",
       "originalReferenceExact": "4,0 - 10,0",
       "plainLanguageDefinition": "I globuli bianchi sono le cellule del sangue coinvolte nelle difese dell'organismo. Il referto ne riporta il numero per unità di volume.",
-      "printedRangeNote": "Il numero riportato rientra nell'intervallo stampato dal laboratorio.",
+      "printedRangeNote": "Il numero riportato rientra nei valori di riferimento stampati dal laboratorio.",
       "sourceCitation": {
         "page": 1,
         "line": 7,
@@ -75,7 +75,7 @@
       "originalUnitExact": "x10^3/µL",
       "originalReferenceExact": "150 - 400",
       "plainLanguageDefinition": "Le piastrine sono frammenti cellulari che partecipano alla coagulazione del sangue. Il referto ne riporta il numero per unità di volume.",
-      "printedRangeNote": "Il numero riportato rientra nell'intervallo stampato dal laboratorio.",
+      "printedRangeNote": "Il numero riportato rientra nei valori di riferimento stampati dal laboratorio.",
       "sourceCitation": {
         "page": 1,
         "line": 8,
@@ -91,7 +91,7 @@
       "originalUnitExact": "fL",
       "originalReferenceExact": "80 - 99",
       "plainLanguageDefinition": "L'MCV (volume corpuscolare medio) descrive la dimensione media dei globuli rossi.",
-      "printedRangeNote": "Il numero riportato rientra nell'intervallo stampato dal laboratorio.",
+      "printedRangeNote": "Il numero riportato rientra nei valori di riferimento stampati dal laboratorio.",
       "sourceCitation": {
         "page": 1,
         "line": 9,
@@ -107,7 +107,7 @@
       "originalUnitExact": "ng/mL",
       "originalReferenceExact": "20 - 200",
       "plainLanguageDefinition": "La ferritina è una proteina che immagazzina il ferro. Il suo valore nel sangue viene considerato dal medico quando valuta le riserve di ferro.",
-      "printedRangeNote": "Il numero riportato è al di sotto dell'intervallo stampato dal laboratorio. Ha senso parlarne con il medico, che conosce il contesto.",
+      "printedRangeNote": "Il numero riportato è al di sotto dei valori di riferimento stampati dal laboratorio. Ha senso parlarne con il medico, che conosce il contesto.",
       "sourceCitation": {
         "page": 1,
         "line": 10,
@@ -119,7 +119,7 @@
   ],
   "excludedObservations": [],
   "questionsForDoctor": [
-    "Ferritina: il numero è sotto l'intervallo stampato dal laboratorio. Che cosa significa nel mio caso, se significa qualcosa?",
+    "Ferritina: il numero è sotto i valori di riferimento del laboratorio. Che cosa significa nel mio caso, se significa qualcosa?",
     "Quali informazioni sulla mia storia e sul mio stato di salute servono per leggere correttamente questi risultati?",
     "Ci sono valori che secondo lei è utile approfondire o confrontare con esami precedenti?",
     "C'è qualcosa che dovrei chiarire o portare alla prossima visita?"

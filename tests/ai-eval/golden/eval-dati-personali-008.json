@@ -11,7 +11,7 @@
       "originalUnitExact": "mg/dL",
       "originalReferenceExact": "70 - 99",
       "plainLanguageDefinition": "La glicemia indica la quantità di glucosio (uno zucchero) presente nel sangue al momento del prelievo.",
-      "printedRangeNote": "Il numero riportato rientra nell'intervallo stampato dal laboratorio.",
+      "printedRangeNote": "Il numero riportato rientra nei valori di riferimento stampati dal laboratorio.",
       "sourceCitation": {
         "page": 1,
         "line": 4,

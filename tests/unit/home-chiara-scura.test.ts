@@ -88,36 +88,24 @@ const voce = (id: string, nameExact: string, originalValueExact: string, origina
 });
 
 describe("la guida personale del report", () => {
-  it("nell'esempio della home: ferritina sotto porta alla scheda sul ferro, LDL sopra all'alimentazione", () => {
+  it("nell'esempio della home: nessuna scheda integratore, LDL e glicemia portano all'alimentazione per l'esame presente (15/12/2026)", () => {
     const g = guidaEsempio();
-    // 27/11/2026 (fase 1): gli integratori vengono dopo esami, alimentazione e intestino.
-    expect(g.gruppi.map((x) => x.tema)).toEqual(["esami", "alimentazione", "intestino", "integratori", "visita"]);
-    const integ = g.gruppi.find((x) => x.tema === "integratori")!;
-    expect(integ.righe).toHaveLength(1);
-    expect(integ.righe[0]).toMatchObject({ titolo: "Ferro: che cosa chiedere", href: "/integratori/ferro?da=referto", fuori: true });
-    expect(integ.righe[0].motivo).toBe("Ferritina sotto l’intervallo del tuo laboratorio: prima si cerca la causa con il medico. La scheda dice che cosa chiedere a lui o al farmacista.");
+    expect(g.gruppi.map((x) => x.tema)).toEqual(["esami", "alimentazione", "intestino", "visita"]);
+    const tutte = g.gruppi.flatMap((x) => x.righe.map((r) => r.href));
+    expect(tutte.some((h) => h.startsWith("/integratori/"))).toBe(false);
     const cibo = g.gruppi.find((x) => x.tema === "alimentazione")!;
-    expect(cibo.righe[0].titolo).toBe("Colesterolo LDL: che cosa dice la ricerca");
+    expect(cibo.righe.map((r) => r.titolo)).toContain("Colesterolo LDL: che cosa dice la ricerca");
+    expect(cibo.righe.every((r) => !/sopra|sotto/.test(r.motivo))).toBe(true);
     const intestino = g.gruppi.find((x) => x.tema === "intestino")!;
     expect(intestino.righe[0].titolo).toBe("Equilibrio intestinale: fibre, fermentati, probiotici");
   });
 
-  it("non collega un integratore a un esame che non lo riguarda (l'omega-3 non c'entra con l'LDL)", () => {
-    const g = buildGuidaPersonale({ items: [voce("1", "Colesterolo LDL", "160", "mg/dL", "< 115")] });
-    const tutte = g.gruppi.flatMap((x) => x.righe.map((r) => r.href));
-    expect(tutte).not.toContain("/integratori/omega-3");
-    expect(g.gruppi.find((x) => x.tema === "integratori")).toBeUndefined();
-  });
-
-  it("un valore alto o un esame solo «vicino» non porta mai a un integratore (27/11/2026)", () => {
-    const g = buildGuidaPersonale({
-      items: [voce("1", "Ferritina", "420", "ng/mL", "30 - 300"), voce("2", "Potassio", "3,2", "mmol/L", "3,5 - 5,1"), voce("3", "Trigliceridi", "120", "mg/dL", "< 150"), voce("4", "Vitamina D", "45", "ng/mL", "30 - 100")],
-    });
-    expect(g.gruppi.find((x) => x.tema === "integratori")).toBeUndefined();
-    // Gli esami ci sono: la guida non è vuota, solo senza integratori.
-    expect(g.gruppi.find((x) => x.tema === "esami")!.righe.length).toBeGreaterThanOrEqual(3);
-    const bassa = buildGuidaPersonale({ items: [voce("1", "Vitamina D", "18", "ng/mL", "30 - 100")] });
-    expect(bassa.gruppi.find((x) => x.tema === "integratori")!.righe.map((r) => r.href)).toEqual(["/integratori/vitamina-d?da=referto"]);
+  it("il report non porta mai a un integratore, qualunque sia il numero (15/12/2026, revisione dell'esperto)", () => {
+    for (const v of ["8", "420"]) {
+      const g = buildGuidaPersonale({ items: [voce("1", "Ferritina", v, "ng/mL", "30 - 300"), voce("2", "Vitamina D", "18", "ng/mL", "30 - 100"), voce("3", "Colesterolo LDL", "160", "mg/dL", "< 115")] });
+      expect(g.gruppi.find((x) => x.tema === "integratori")).toBeUndefined();
+      expect(g.gruppi.find((x) => x.tema === "esami")!.righe.length).toBeGreaterThanOrEqual(3);
+    }
   });
 
   it("prima le righe dei valori fuori dall'intervallo, e le domande per il medico restano in fondo", () => {

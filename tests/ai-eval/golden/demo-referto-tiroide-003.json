@@ -11,7 +11,7 @@
       "originalUnitExact": "µUI/mL",
       "originalReferenceExact": "0,40 - 4,00",
       "plainLanguageDefinition": "Il TSH è un ormone prodotto dall'ipofisi che regola l'attività della tiroide. Il referto ne riporta la concentrazione nel sangue.",
-      "printedRangeNote": "Il numero riportato rientra nell'intervallo stampato dal laboratorio.",
+      "printedRangeNote": "Il numero riportato rientra nei valori di riferimento stampati dal laboratorio.",
       "sourceCitation": {
         "page": 1,
         "line": 4,
@@ -27,7 +27,7 @@
       "originalUnitExact": "ng/dL",
       "originalReferenceExact": "0,80 - 1,70",
       "plainLanguageDefinition": "L'FT4 è la frazione libera della tiroxina, un ormone prodotto dalla tiroide.",
-      "printedRangeNote": "Il numero riportato rientra nell'intervallo stampato dal laboratorio.",
+      "printedRangeNote": "Il numero riportato rientra nei valori di riferimento stampati dal laboratorio.",
       "sourceCitation": {
         "page": 1,
         "line": 5,
@@ -43,7 +43,7 @@
       "originalUnitExact": "pg/mL",
       "originalReferenceExact": "2,3 - 4,2",
       "plainLanguageDefinition": "L'FT3 è la frazione libera della triiodotironina, un ormone prodotto dalla tiroide.",
-      "printedRangeNote": "Il numero riportato rientra nell'intervallo stampato dal laboratorio.",
+      "printedRangeNote": "Il numero riportato rientra nei valori di riferimento stampati dal laboratorio.",
       "sourceCitation": {
         "page": 1,
         "line": 6,

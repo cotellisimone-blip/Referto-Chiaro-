@@ -2,7 +2,6 @@ import type { Explanation } from "@/domain/reporting/explanation-schema";
 import type { RangePosition } from "@/domain/extraction/reference";
 import { itemGlance } from "@/domain/reporting/glance";
 import { guideForExam } from "@/domain/reporting/enrich";
-import { INTEGRATORI } from "@/content/integratori";
 
 /**
  * «La tua guida personale» (19/11/2026, Simone: «dentro il report la guida personale»). È inclusa nel report a pagamento, senza costi in più.
@@ -10,7 +9,7 @@ import { INTEGRATORI } from "@/content/integratori";
  * Deterministica: non scrive testo nuovo sulla persona e non chiede niente all'AI. A partire dagli esami confermati del
  * referto (il nome e la posizione rispetto all'intervallo stampato, calcolata dal codice in glance.ts) mette in fila le
  * letture del sito che li riguardano: le guide agli esami, le pagine su alimentazione e intestino, per ultime le schede
- * sugli integratori (solo per un valore basso della sostanza stessa), la preparazione alla visita.
+ * la preparazione alla visita. Dal 15/12/2026 nessuna scheda integratore.
  * Non dice che cosa fare né che cosa prendere: è fatta per preparare il piano con il medico o con il farmacista.
  * Si calcola sul server (le guide sono pesanti) e viaggia con gli altri arricchimenti del report.
  */
@@ -36,10 +35,10 @@ export interface GuidaPersonale {
 }
 
 const DOVE: Record<RangePosition, string> = {
-  "above-range": "sopra l’intervallo del tuo laboratorio",
-  "below-range": "sotto l’intervallo del tuo laboratorio",
-  inside: "dentro l’intervallo del tuo laboratorio",
-  "not-comparable": "non confrontabile con l’intervallo stampato",
+  "above-range": "sopra i valori del tuo laboratorio",
+  "below-range": "sotto i valori del tuo laboratorio",
+  inside: "dentro i valori del tuo laboratorio",
+  "not-comparable": "non confrontabile con i valori del laboratorio",
 };
 
 const isOut = (p: RangePosition) => p === "above-range" || p === "below-range";
@@ -85,12 +84,6 @@ const ORDINE: GuidaTema[] = ["esami", "alimentazione", "intestino", "integratori
  * proprio quella sostanza (ferritina → ferro, vitamina D, B12, folati). Prima bastava che l'esame fosse «collegato»:
  * una ferritina alta portava a «Ferro: prima di prenderlo», un potassio al magnesio, i trigliceridi all'omega-3.
  */
-const INTEGRATORE_DIRETTO: Record<string, string> = {
-  ferritina: "ferro",
-  "vitamina-d": "vitamina-d",
-  "vitamina-b12": "vitamina-b12",
-  folati: "acido-folico",
-};
 
 /**
  * 12/12/2026 (sezione «Segui un genitore», punto 17): se il referto è nella scheda di un genitore o di un nonno, la
@@ -121,25 +114,19 @@ export function buildGuidaPersonale(explanation: Pick<Explanation, "items">, opz
       righe.esami.push({ titolo: guida.examName, motivo: `Nel tuo referto: ${valore}, ${dove}.`, href: `/guide/${guida.slug}`, fuori });
     }
 
-    const diretto = pos === "below-range" ? INTEGRATORI.find((i) => i.slug === INTEGRATORE_DIRETTO[guida.slug]) : undefined;
-    if (diretto && !viste.has(`i:${diretto.slug}`)) {
-      viste.add(`i:${diretto.slug}`);
-      righe.integratori.push({
-        titolo: `${diretto.name}: che cosa chiedere`,
-        motivo: `${guida.examName} ${dove}: prima si cerca la causa con il medico. La scheda dice che cosa chiedere a lui o al farmacista.`,
-        // 3/12/2026: «?da=referto» spegne i prodotti in fondo alla scheda (src/components/market/solo-fuori-dal-referto.tsx).
-        href: `/integratori/${diretto.slug}?da=referto`,
-        fuori,
-      });
-    }
+    // 15/12/2026 (revisione dell'esperto di lettura dei referti, rischio legale): il report non collega più un esame a una
+    // scheda integratore. Legata al numero somigliava a una raccomandazione (MDR regola 11) e, con il Market nel sito, a
+    // una pratica commerciale scorretta (Codice del consumo); legata al solo esame mostrerebbe il ferro anche a chi ha la
+    // ferritina sopra. Resta la frase fissa della nota: prima di qualsiasi integratore, medico o farmacista.
 
     if (ALIMENTAZIONE.has(guida.slug)) {
       cibo = true;
-      if (fuori && !viste.has(`a:${guida.slug}`)) {
+      // 15/12/2026: proposta per l'esame presente, non per il numero fuori (informazione generale, uguale per tutti).
+      if (!viste.has(`a:${guida.slug}`)) {
         viste.add(`a:${guida.slug}`);
         righe.alimentazione.push({
           titolo: `${guida.examName}: che cosa dice la ricerca`,
-          motivo: `Nel tuo referto è ${dove}. Alimentazione e movimento, in generale, da parlarne con il medico.`,
+          motivo: `Nel tuo referto c’è ${guida.examName}. Alimentazione e movimento, in generale, da parlarne con il medico.`,
           href: "/prevenzione/alimentazione#con-i-tuoi-esami",
           fuori,
         });
@@ -152,7 +139,8 @@ export function buildGuidaPersonale(explanation: Pick<Explanation, "items">, opz
       righe.esami.push({ titolo: `${guida.examName} e lo screening`, motivo: "Se l’esame fa parte di uno screening: che cosa succede dopo, quando torna l’invito e come segnarlo nel registro.", href: `/prevenzione/screening/${scr}`, fuori: false });
     }
 
-    if (MOVIMENTO.has(guida.slug) && fuori && !movimento) movimento = guida.examName;
+    // 15/12/2026: come per gli integratori, il movimento si propone per l'esame presente, non per il numero fuori.
+    if (MOVIMENTO.has(guida.slug) && !movimento) movimento = guida.examName;
 
     if (INTESTINO.has(guida.slug) && !intestino) {
       intestino = true;
@@ -167,9 +155,9 @@ export function buildGuidaPersonale(explanation: Pick<Explanation, "items">, opz
   if (movimento) {
     righe.alimentazione.push({
       titolo: "Muoversi: da dove parti e otto settimane per cominciare",
-      motivo: `${movimento} è fuori dall’intervallo: anche il movimento conta, in generale. Sette domande per capire il tuo livello, poi un percorso da parlare con il medico.`,
+      motivo: `Nel tuo referto c’è ${movimento}, su cui in generale conta anche il movimento. Sette domande per capire il tuo livello, poi un percorso da parlare con il medico.`,
       href: "/prenditi-cura-di-te/movimento/autovalutazione-da-dove-parti",
-      fuori: true,
+      fuori: false,
     });
   }
   if (cibo) {
