@@ -450,13 +450,13 @@ export function VideoComeFunziona({ ctaHref, ctaLabel, autoplay = false, registr
 
   const finito = stato === "fine";
   return (
-    <figure className={`vc${registrazione ? " is-rec" : ""}`} aria-label="Video: come funziona Capisci il referto, in un minuto" data-testid="video-capisci">
+    <figure className={`vc${registrazione ? " is-rec" : ""}`} data-durata={DURATA} aria-label="Video: come funziona Capisci il referto, in un minuto" data-testid="video-capisci">
       <div className="vc-stage" onClick={stato === "poster" ? undefined : toggle} data-stato={stato}>
         <div className="vc-glow" aria-hidden />
         <div aria-hidden>
           <Fotogramma t={stato === "poster" ? CAPITOLI[0].ms * 0.9 : t} finale={finito} />
         </div>
-        {!registrazione && stato !== "poster" ? <span className="vc-tag">Esempio · valori inventati</span> : null}
+        {stato !== "poster" ? <span className="vc-tag">Esempio · valori inventati</span> : null}
         {stato !== "poster" ? (
           <p className="vc-caption" aria-live="polite">
             {CAPITOLI[i].testo}

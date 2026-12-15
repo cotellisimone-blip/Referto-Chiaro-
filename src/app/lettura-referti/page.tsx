@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { StepScene } from "@/components/wow/scenes";
 import { FoglioMedico } from "@/components/wow/foglio";
-import { ArrowRight, BellRing, Check, ChartLine, CircleCheck, CircleX, FolderHeart, Lock, Phone, ShieldCheck, Stethoscope, UsersRound } from "lucide-react";
+import { ArrowRight, BellRing, Check, ChartLine, CircleCheck, CircleX, FolderHeart, Lock, Phone, Stethoscope, UsersRound } from "lucide-react";
 import { BeforeAfter } from "@/components/offerta/before-after";
 import { MEDICI_HREF, StatoDomicilio, PercorsoSezioni } from "@/components/sezioni/parts";
 import { VideoComeFunziona } from "@/components/capisci/video-come-funziona";
@@ -24,7 +23,7 @@ import { guidaEsempio } from "@/domain/reporting/guida-personale";
 
 export const metadata: Metadata = {
   title: "Capisci il referto: in parole semplici",
-  description: "Carichi il referto, controlli i valori letti e per ogni esame leggi una frase semplice: che cosa misura, dove sta il tuo numero e di quanto. Con le domande per il medico e lo spazio per i tuoi referti. Non è una diagnosi.",
+  description: "Per ogni esame una frase semplice: che cosa misura, dove sta il tuo numero e di quanto. Domande per il medico e spazio per i tuoi referti. Non è una diagnosi.",
   alternates: { canonical: "/lettura-referti" },
 };
 
@@ -113,31 +112,12 @@ export default function LetturaRefertiPage() {
             <p>Trascina il cursore con il dito: da una parte il referto com’è, dall’altra lo stesso referto in parole semplici.</p>
           </div>
           <BeforeAfter />
-          <ol className="tm-how">
-            <li>
-              <StepScene n={1} />
-              <span className="tm-n">1</span>
-              <b>Carichi il referto</b>
-              <span className="tm-d">Un PDF o una foto del foglio.</span>
-            </li>
-            <li>
-              <StepScene n={2} />
-              <span className="tm-n">2</span>
-              <b>Controlli i valori letti</b>
-              <span className="tm-d">Li confermi tu, uno per uno.</span>
-            </li>
-            <li>
-              <StepScene n={3} />
-              <span className="tm-n">3</span>
-              <b>Paghi e leggi il report</b>
-              <span className="tm-d">Di norma in pochi minuti.</span>
-            </li>
-            <li className="tm-how-cta">
-              <Link href="/referti/esempio" className="tm-tlink">
-                Apri l’esempio completo
-              </Link>
-            </li>
-          </ol>
+          {/* 15/12/2026: i tre passi li racconta il video in cima; qui resta il rimando all'esempio completo. */}
+          <p className="cx-esempio-link">
+            <Link href="/referti/esempio" className="tm-tlink">
+              Apri l’esempio completo, dal documento al foglio per la visita
+            </Link>
+          </p>
           {prices ? <p className="tm-note">{PRICE_NOTE}</p> : null}
         </div>
       </section>
@@ -238,6 +218,7 @@ export default function LetturaRefertiPage() {
                 <li>Se e quando ripetere un esame</li>
                 <li>Se una cosa è urgente</li>
               </ul>
+              <p className="cx-no-nota">La spiegazione la scrive un sistema automatico; i numeri restano quelli del tuo referto, confermati da te. Non legge immagini diagnostiche, referti istologici o genetici, e non collega i tuoi numeri a prodotti o diete.</p>
             </div>
           </div>
           <p className="cx-urgenza" data-testid="quando-non-aspettare-pagina">
@@ -364,19 +345,6 @@ export default function LetturaRefertiPage() {
                 Che cosa manca per il servizio reale
               </Link>
             </p>
-          </div>
-          <div className="ds-rule">
-            <ShieldCheck aria-hidden className="tm-ic" />
-            <div>
-              <h2 id="lr-limiti">Che cosa non fa</h2>
-              <ul>
-                <li>Non fa diagnosi e non dice che cosa fare: il giudizio spetta al medico.</li>
-                <li>La spiegazione la scrive un sistema automatico; i numeri restano quelli del tuo referto, confermati da te.</li>
-                <li>Non è per le urgenze: se stai male adesso, chiama il 112.</li>
-                <li>Non collega i tuoi numeri a prodotti, integratori o diete.</li>
-                <li>Non legge immagini diagnostiche, referti istologici o genetici.</li>
-              </ul>
-            </div>
           </div>
         </div>
       </section>

@@ -115,7 +115,10 @@ test.describe("ciclo 5 · colpo d'occhio e percorso", () => {
     // 3/12/2026: sotto il report entra «Quando rifai questo esame?» (tre pulsanti, circa 0,4 schermate): il limite passa da 7 a 7,5.
     // 5/12/2026 (venti punti 13, 14, 16): accanto al report entrano «I prossimi tre passi» (finché non sono fatti),
     // «Aggiungi alla schermata Home» e «Dicci com'è andata»: circa 0,45 schermate. Il limite passa da 7,5 a 8,1.
-    expect(screens).toBeLessThan(8.1);
+    // 15/12/2026 (sezione Capisci rifatta, Simone: «migliora tantissimo la comprensibilità»): ogni scheda ha la frase di
+    // primo livello, sopra i valori c'è «Quando non aspettare», sotto le domande «E adesso?» e il prossimo prelievo
+    // (chiuso). Circa 2,3 schermate in più: il limite passa da 8,1 a 10,8.
+    expect(screens).toBeLessThan(10.8);
     const guida = page.getByTestId("guida-personale");
     await expect(guida.getByRole("button", { name: /Apri la guida/ })).toHaveAttribute("aria-expanded", "false");
     await expect(guida.locator(".gp-row").first()).toBeHidden();
