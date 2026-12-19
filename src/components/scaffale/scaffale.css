@@ -138,3 +138,32 @@
   .scf .scf-head{gap:.8rem}
   .scf .scf-fondo{gap:.5rem}
 }
+
+/* 19/12/2026 notte: la vetrina non è più alta di quella di prima (prove: home ≤ 12,2 schermate da telefono, 8,3 da computer). */
+.scf .scf-tag-ex{min-height:24px;padding:0 .5rem;letter-spacing:0;text-transform:none}
+.scf .scf-costo{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .45rem}
+.scf .scf-ue{display:block}
+.scf .scf-ue-k{margin-right:.15rem}
+.scf .scf-chi-stretto,.scf .scf-chi-largo{display:none}
+.scf-chi-det summary{display:inline-flex;align-items:center;min-height:44px;font-weight:800;color:var(--scf-link);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.scf-chi-det[open] summary{margin-bottom:.2rem}
+.scf .scf-fondo{align-items:center}
+@media (min-width:1024px){.scf .scf-fondo{margin-top:1.25rem;padding-top:1rem}}
+.scf .scf-avviso-r{padding-block:.65rem}
+.scf-vetrina{position:relative}
+.scf .scf-ue-k{display:inline;font-size:.875rem}
+.scf .scf-fondo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:.5rem 1rem}
+.scf .scf-chi{flex:1 1 12rem;min-width:0}
+.scf .scf-fmt{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem}
+.scf .scf-ue{line-height:1.45}
+.scf .scf-ue-t{display:inline}
+.scf .scf-avviso-r + .scf-avviso-r{border-top:0;padding-top:0}
+@media (max-width:767px){
+  .scf .scf-tag-ex{padding:0 .4rem}
+  .scf .scf-vetrina{gap:.4rem}
+  .scf .scf-act{padding-top:.3rem;padding-bottom:.5rem;gap:0}
+  .scf .scf-read{padding-block:.4rem}
+  .scf .scf-shop{margin-top:.1rem}
+  .scf .scf-fondo{margin-top:.5rem;padding-top:.5rem}
+}
+:root .scf .scf-ue,:root .scf .scf-ue-no{font-size:1rem;line-height:1.45}

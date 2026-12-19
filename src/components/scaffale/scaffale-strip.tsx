@@ -124,7 +124,7 @@ export function ScaffaleStrip({
   const sottotitolo = quando
     ? `Le categorie ${quando}: prima leggi, poi confronta tre confezioni.`
     : "Per ogni categoria: prima leggi, poi confronta tre confezioni.";
-  const comeScegliamo = `Una confezione e due alternative per categoria, confrontate per contenuto, costo ed etichetta. Mai collegate ai tuoi referti. Tra virgolette la frase dell'UE: ${TESTI_MARKET.ueCondizione.charAt(0).toLowerCase()}${TESTI_MARKET.ueCondizione.slice(1)}`;
+  const comeScegliamo = `Una confezione e due alternative per categoria, confrontate per contenuto, costo ed etichetta. Mai collegate ai tuoi referti. Il costo al giorno è calcolato sui prezzi del ${DATA_RILEVAZIONE_TESTO}. Tra virgolette la frase dell'UE: ${TESTI_MARKET.ueCondizione.charAt(0).toLowerCase()}${TESTI_MARKET.ueCondizione.slice(1)}`;
   return (
     <aside className="scf" id={id} aria-labelledby={`${id}-t`} data-testid="scaffale">
       <div className="scf-head">
@@ -178,16 +178,15 @@ export function ScaffaleStrip({
             <li key={p.id} className="scf-card" data-prodotto={p.id} data-ruolo={p.ruolo} style={{ "--scf-c": c, "--scf-d": d } as CSSProperties}>
               {/* La vetrina: il colore della categoria, la confezione disegnata secondo la forma e chi è il prodotto. */}
               <div className="scf-vetrina">
-                <span className="scf-tags">
-                  <span className="scf-tag">Scelta tra 3</span>
-                  {esempio ? <span className="scf-tag-ex">Esempio</span> : null}
-                </span>
                 <div className="scf-id">
                   <Confezione forma={formaProdotto(p.formato)} c={c} d={d} />
                   <div className="scf-id-t">
                     <p className="scf-brand">{p.marca}</p>
                     <h3 className="scf-nome">{p.nome}</h3>
-                    <p className="scf-fmt">{p.formato}</p>
+                    <p className="scf-fmt">
+                      {p.formato}
+                      {esempio ? <span className="scf-tag-ex">Esempio</span> : null}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -196,16 +195,14 @@ export function ScaffaleStrip({
                 {costo ? (
                   <p className="scf-costo">
                     <b>{costo}</b>
-                    <small>Prezzo del {DATA_RILEVAZIONE_TESTO}</small>
                   </p>
                 ) : null}
                 {ue ? (
                   "frase" in ue ? (
                     <p className="scf-ue">
-                      <span className="scf-ue-k">{TESTI_MARKET.ueTitolo}</span>
                       {/* La condizione segue la frase nella stessa riga: si leggono insieme, e la carta resta corta. */}
                       <span className="scf-ue-t">
-                        <q className="scf-ue-q">{ue.frase}</q>
+                        <span className="scf-ue-k">Frase UE</span> <q className="scf-ue-q">{ue.frase}</q>
                       </span>
                     </p>
                   ) : (
@@ -240,18 +237,14 @@ export function ScaffaleStrip({
       <div className="scf-fondo">
         {/* Chi sceglie, sempre in vista (non più chiuso in un «Perché e come scegliamo»). */}
         <div className="scf-chi">
-          {/* Sul computer in vista; sul telefono si apre con un tocco, perché la home non si allunghi. */}
-          <div className="scf-chi-largo">
-            <p className="scf-chi-t">Come scegliamo</p>
-            <p className="scf-chi-d">{comeScegliamo}</p>
-          </div>
-          <details className="scf-chi-stretto">
+          {/* Si apre con un tocco, come il vecchio «Perché e come scegliamo»: la home non si allunga. */}
+          <details className="scf-chi-det">
             <summary>Come scegliamo</summary>
             <p className="scf-chi-d">{comeScegliamo}</p>
+            <p className="scf-firma" data-testid="scaffale-firma">
+              <PenLine aria-hidden /> <span>{firmaSelezione(farmacistaSelezione())}</span>
+            </p>
           </details>
-          <p className="scf-firma" data-testid="scaffale-firma">
-            <PenLine aria-hidden /> <span>{firmaSelezione(farmacistaSelezione())}</span>
-          </p>
         </div>
         {criteri ? (
           <Link prefetch={false} href="/market" className="scf-tutto">
