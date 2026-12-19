@@ -83,6 +83,8 @@ self.addEventListener("fetch", (event) => {
             const copy = res.clone();
             const c = await caches.open(DATI);
             await c.put(req, copy);
+            // Se intanto la persona ha spento la voce, questa risposta arrivata in ritardo non deve far rinascere la copia.
+            if (!(await copiaAccesa())) await caches.delete(DATI);
           }
           if (res.status === 401) await cancellaCopia();
           return res;
@@ -113,7 +115,7 @@ self.addEventListener("fetch", (event) => {
           const area = url.pathname.startsWith("/area-personale");
           if (res.ok && res.headers.get("content-type")?.includes("text/html") && !url.pathname.startsWith("/accedi") && !url.search.includes("token") && (!area || (await copiaAccesa()))) {
             const copy = res.clone();
-            caches.open(PAGINE).then((c) => c.put(url.pathname, copy));
+            event.waitUntil(caches.open(PAGINE).then((c) => c.put(url.pathname, copy)));
           }
           return res;
         } catch {

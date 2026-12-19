@@ -51,11 +51,26 @@ test("senza rete: con la copia accesa il quadro si rilegge, con la riga che lo d
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
   await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)), { timeout: 15_000 }).toBe(true);
+  // La voce si legge dal browser dopo il montaggio: finché è grigia non dice ancora com'è.
+  await expect(page.getByTestId("copia-telefono")).toBeEnabled();
   await page.getByTestId("copia-telefono").check();
   await expect(page.getByTestId("impostazioni-telefono").getByRole("status")).toContainText("Acceso");
   await page.goto("/area-personale/quadro");
   await expect(page.getByTestId("quadro-esame").first()).toBeVisible();
-  await page.waitForTimeout(500);
+  // Si va senza rete solo quando la copia c'è davvero: i dati del quadro e la pagina.
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async () => {
+          const dati = (await caches.has("cp-dati")) ? (await (await caches.open("cp-dati")).keys()).map((r) => r.url) : [];
+          const nomi = await caches.keys();
+          const pag = nomi.find((n) => n.endsWith("-pagine"));
+          const pagina = pag ? Boolean(await (await caches.open(pag)).match("/area-personale/quadro")) : false;
+          return dati.some((u) => u.includes("/api/v1/area/nel-tempo")) && pagina;
+        }),
+      { timeout: 15_000 },
+    )
+    .toBe(true);
   await ctx.setOffline(true);
   await page.reload();
   await expect(page.getByTestId("quadro-esame").first()).toBeVisible();
@@ -66,6 +81,7 @@ test("senza rete: con la copia accesa il quadro si rilegge, con la riga che lo d
   await ctx.setOffline(false);
   // Spenta la voce, la copia sparisce.
   await page.goto("/area-personale/impostazioni");
+  await expect(page.getByTestId("copia-telefono")).toBeChecked();
   await page.getByTestId("copia-telefono").uncheck();
   await expect.poll(() => page.evaluate(async () => (await caches.keys()).includes("cp-dati"))).toBe(false);
   await ctx.close();

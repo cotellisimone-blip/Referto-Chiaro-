@@ -42,6 +42,13 @@ export async function impostaCopia(accesa: boolean): Promise<void> {
   } catch {
     // archiviazione bloccata: la copia resta spenta
   }
+  // La voce si scrive anche da qui, prima del messaggio: il service worker la legge alla prossima richiesta,
+  // senza dipendere da quando gli arriva il messaggio.
+  try {
+    if (typeof caches !== "undefined") await (await caches.open("cp-impostazioni")).put("/__copia", new Response(accesa ? "1" : "0"));
+  } catch {
+    // archiviazione bloccata: resta il messaggio
+  }
   await manda({ tipo: "copia", accesa });
   if (!accesa) {
     try {

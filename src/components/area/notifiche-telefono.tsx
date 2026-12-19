@@ -102,8 +102,9 @@ export function TelefonoApp() {
   }, []);
 
   async function cambia(v: boolean) {
-    await impostaCopia(v);
+    // La spunta segue subito il dito; la copia si accende o si cancella subito dopo.
     setCopia(v);
+    await impostaCopia(v);
     setMsg(
       v
         ? "Acceso. Da ora ogni pagina che apri del tuo spazio resta leggibile anche senza rete, su questo telefono."
