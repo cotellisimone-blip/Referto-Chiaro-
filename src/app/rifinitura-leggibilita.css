@@ -22,7 +22,7 @@
 }
 
 /* ───── Scala S: titoli di righe, elenchi, avvisi (Manrope) ───── */
-:root :is(.side-card-title, .callout-title, .sn-vai-t, .sn-riquadro-t, .st-aiuto-t, .ml-referto-t, .prossimo-passo-link b, .mk-card:not(.mk-card-scelta) .mk-name, .scf-name, .gp-g-t, .ht-voce-t b) {
+:root :is(.side-card-title, .callout-title, .sn-vai-t, .sn-riquadro-t, .st-aiuto-t, .ml-referto-t, .prossimo-passo-link b, .mk-card:not(.mk-card-scelta) .mk-name, .gp-g-t, .ht-voce-t b) {
   font-size: 1.1875rem;
   line-height: 1.3;
 }

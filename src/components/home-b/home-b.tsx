@@ -724,7 +724,7 @@ export function HomeB() {
               Tutto gratis, senza registrarti. <Link href={HOME_B_LINKS.curaDiTe}>Tutto il passo 5</Link>
             </span>
           </p>
-          <ScaffaleStrip limit={3} id="scaffale" titolo="Dopo aver capito: il Market" stagione />
+          <ScaffaleStrip limit={3} id="scaffale" stagione />
         </div>
       </section>
 

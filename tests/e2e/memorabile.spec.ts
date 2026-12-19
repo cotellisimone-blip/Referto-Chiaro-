@@ -129,7 +129,7 @@ test.describe("home chiara e scura", () => {
     // I mondi da esplorare, vicino a casa e nel tempo, il tuo spazio; lo Scaffale in fondo al passo 5, segnato come
     // pubblicità e, finché non ci sono affiliazioni, come esempio (22/11/2026, sì di Simone).
     for (const href of ["/integratori", "/prevenzione/intestino-e-microbiota", "/prevenzione/alimentazione", "/prenditi-cura-di-te/sonno", "/vicino-a-te", "/area-personale/nel-tempo", "/market", "/accedi"]) await expect(main.locator(`a[href="${href}"]`).first()).toBeVisible();
-    await expect(main.locator("#scaffale")).toContainText("nessun accordo");
+    await expect(main.locator("#scaffale")).toContainText("Nessuno ci paga");
     await expect(main.locator("#scaffale")).toContainText("Esempio");
     await expect(main.locator("#scaffale")).toContainText("non abbiamo ancora accordi");
     for (const a of await main.locator('#scaffale a[target="_blank"]').all()) await expect(a).toHaveAttribute("rel", /sponsored/);
