@@ -116,7 +116,7 @@ type VetrinaData = {
   afterTrial?: { examples: number; usefulYes: number; usefulNo: number; signupsAfterTrial: number };
 };
 
-const SERVICE_NAMES: Record<string, string> = { capisci: "Capisci il tuo referto", domicilio: "Visita a domicilio", "parla-con-un-medico": "Videoconsulto", "secondo-parere": "Secondo parere" };
+const SERVICE_NAMES: Record<string, string> = { capisci: "Capisci il referto", domicilio: "Visita a domicilio", "parla-con-un-medico": "Videoconsulto", "secondo-parere": "Secondo parere" };
 
 /** Percentuale leggibile: «—» quando il denominatore è zero, mai una divisione per zero. */
 function pct(n: number, d: number): string {

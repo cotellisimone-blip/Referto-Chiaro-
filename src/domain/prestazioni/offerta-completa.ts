@@ -3,7 +3,7 @@ import { CORE_SERVICES, type CoreServiceId } from "@/domain/offerta";
 import { PRESTAZIONI, type PrestazioneKind } from "./listino";
 
 /**
- * L'offerta completa in un solo elenco (ciclo 4): «Capisci il tuo referto» e le tre prestazioni con un medico.
+ * L'offerta completa in un solo elenco (ciclo 4): «Capisci il referto» e le tre prestazioni con un medico.
  * Servizi, Prezzi e la scelta guidata leggono da qui, così ogni servizio compare una volta sola e nello stesso ordine
  * del menu: Capisci, a domicilio, videoconsulto, secondo parere.
  */

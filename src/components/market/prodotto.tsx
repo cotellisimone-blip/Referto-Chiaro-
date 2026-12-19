@@ -13,7 +13,9 @@ import { SalvaProdotto } from "./lista";
  * (src/content/market-dati.ts); il prezzo vero resta quello della farmacia. Nella scelta, una riga «Che cosa
  * dice l'UE» cita per intero la prima frase autorizzata della categoria (se ce n'è una vera).
  */
-export function ProdottoCard({ p, economico = false }: { p: ProdottoScaffale; economico?: boolean }) {
+/** 19/12/2026 (accessibilità): nel Market il nome è un h4 (sotto la categoria, h3); nelle schede integratore un h3 (sotto un h2). */
+export function ProdottoCard({ p, economico = false, livello = 4 }: { p: ProdottoScaffale; economico?: boolean; livello?: 3 | 4 }) {
+  const Nome = livello === 3 ? "h3" : "h4";
   const scelta = p.ruolo === "scelta";
   const cat = categoriaMarket(p.categoria);
   const [c, d] = cat?.colori ?? ["#F6B98E", "#A4471F"];
@@ -55,7 +57,7 @@ export function ProdottoCard({ p, economico = false }: { p: ProdottoScaffale; ec
           <Jar c={c} d={d} size={scelta ? 56 : 44} />
           <div className="mk-card-txt">
             <p className="mk-brand">{p.marca}</p>
-            <h4 className="mk-name">{p.nome}</h4>
+            <Nome className="mk-name">{p.nome}</Nome>
             <p className="mk-fmt">{p.formato}</p>
           </div>
         </div>

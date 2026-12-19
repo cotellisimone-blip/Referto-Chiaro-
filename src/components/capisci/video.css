@@ -151,7 +151,8 @@
 .vc-btn svg { width: 20px; height: 20px; }
 .vc-voice { padding: 0 14px; background: transparent; color: inherit; border: 1.5px solid currentColor; opacity: 0.85; }
 .vc-voice[aria-pressed="true"] { background: var(--vc-mint); color: var(--vc-ink); border-color: var(--vc-mint); opacity: 1; }
-.vc-chapters { display: flex; flex: 1; gap: 2px; min-width: 0; }
+.vc-chapters { display: flex; flex: 1; flex-wrap: wrap; gap: 0 2px; min-width: 0; }
+.vc-chapters li { flex-grow: 1; }
 .vc-chapters li { flex-basis: 0; min-width: 24px; }
 .vc-chapters button { position: relative; display: block; width: 100%; height: 44px; background: none; cursor: pointer; }
 .vc-chapters button::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 6px; translate: 0 -50%; border-radius: 99px; background: color-mix(in srgb, currentColor 18%, transparent); }

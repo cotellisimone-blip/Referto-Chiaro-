@@ -350,7 +350,7 @@ function Medico({ p, finale }: { p: number; finale: boolean }) {
       </div>
       <div className="vc-end" style={{ ...up(end, 4), visibility: end > 0 ? "visible" : "hidden" }}>
         <p className="vc-big is-end">
-          Capisci il tuo referto.
+          Capisci il referto.
           <br />
           <em style={{ backgroundSize: `${seg(p, 0.6, 0.8) * 100}% 62%` }}>Tienilo con te.</em>
         </p>

@@ -80,7 +80,7 @@ const FAQ = [
     a: "Mettiamo in fila solo lo stesso esame con la stessa unità di misura. Se un laboratorio usa un'unità diversa, i numeri restano su righe separate: confrontarli richiede il medico.",
   },
   {
-    q: "Lo spazio personale è gratis?",
+    q: "Il tuo spazio è gratis?",
     a: "Sì: il tuo archivio, i tuoi numeri nel tempo e i tuoi promemoria restano gratuiti. Il piano Famiglia serve quando segui anche altre persone, o quando fai spiegare molti referti.",
   },
   {

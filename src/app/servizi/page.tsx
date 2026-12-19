@@ -21,9 +21,9 @@ export const metadata: Metadata = {
   title: "I servizi",
   description: MEDICI
     ? videoconsultoEnabled()
-      ? "Capisci il tuo referto, videoconsulto con un medico, secondo parere specialistico: i servizi di Cura Privata e gli strumenti gratuiti."
-      : "Capisci il tuo referto, il secondo parere scritto di un medico: i servizi di Cura Privata e gli strumenti gratuiti."
-    : "Capisci il tuo referto, i numeri di tutta la famiglia nel tempo e gli strumenti gratuiti per arrivare preparato alla visita: che cosa offre Cura Privata.",
+      ? "Capisci il referto, videoconsulto con un medico, secondo parere specialistico: i servizi di Cura Privata e gli strumenti gratuiti."
+      : "Capisci il referto, il secondo parere scritto di un medico: i servizi di Cura Privata e gli strumenti gratuiti."
+    : "Capisci il referto, i numeri di tutta la famiglia nel tempo e gli strumenti gratuiti per arrivare preparato alla visita: che cosa offre Cura Privata.",
   alternates: { canonical: "/servizi" },
 };
 

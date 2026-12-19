@@ -538,7 +538,7 @@ export function DocumentWorkflow({ documentId, paidNote = "none" }: { documentId
           ) : null}
           {/* Su telefono la riga dei dati del documento va in fondo: prima il colpo d'occhio. */}
           <p className="meta mt-2 max-sm:order-last max-sm:mt-6">
-            {doc.title} · Capisci il tuo referto · generato il {readyReport.generatedAt ? formatDate(readyReport.generatedAt) : ""}
+            {doc.title} · Capisci il referto · generato il {readyReport.generatedAt ? formatDate(readyReport.generatedAt) : ""}
           </p>
           {/* Su schermi larghi il documento resta in vista mentre si legge: è l'ultimo blocco della colonna e si ferma in alto. */}
           <div className="mt-5 grid gap-8 sm:mt-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] xl:gap-10 [&>*]:min-w-0">

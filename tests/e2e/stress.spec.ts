@@ -58,6 +58,9 @@ test("la pagina Stress: aiuto in cima, sei porte, il percorso, gli strumenti e c
   expect((await dl).suggestedFilename()).toMatch(/\.ics$/);
 
   await senzaScorrimentoLaterale(page);
+  // Dopo i clic la pagina resta scorsa a metà e la barra fissa del telefono può coprire per un istante un pulsante
+  // tondo: axe lo conta come bersaglio piccolo. Si misura dall'inizio della pagina, come la vede chi arriva.
+  await page.evaluate(() => window.scrollTo(0, 0));
   await expectAccessible(page);
 });
 

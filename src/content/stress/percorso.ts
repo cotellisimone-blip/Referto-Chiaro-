@@ -91,7 +91,7 @@ export const PERCORSO_STRESS: StressPagina = {
         {
           p: "La sera, un minuto: quanto è stata pesante la giornata da 0 a 10, come hai dormito la notte prima, che cosa ha pesato di più (lavoro, famiglia, salute, soldi, un'attesa), dove l'hai sentito nel corpo e quale gesto hai fatto. Il sito calcola la media, i giorni più pesanti, che cosa torna più spesso e che cosa hai fatto per te.",
         },
-        { vai: { href: "/area-personale/diari/stress", titolo: "Apri il diario dello stress", testo: "Nell'area personale, gratis. C'è anche un account di prova con due settimane di esempio." } },
+        { vai: { href: "/area-personale/diari/stress", titolo: "Apri il diario dello stress", testo: "Nel tuo spazio, gratis. C'è anche un account di prova con due settimane di esempio." } },
         { vai: { href: "/diari/stress", titolo: "Preferisci la carta?", testo: "Il diario da stampare e la guida in cinque passi." } },
       ],
     },
@@ -138,7 +138,7 @@ export const PERCORSO_STRESS: StressPagina = {
     },
     {
       d: "Chi vede le mie spunte e il mio diario?",
-      r: "Le spunte restano solo su questo telefono. Il diario sta nella tua area personale, protetta; il foglio PDF lo scarichi tu e decidi tu a chi darlo.",
+      r: "Le spunte restano solo su questo telefono. Il diario sta nel tuo spazio, protetto; il foglio PDF lo scarichi tu e decidi tu a chi darlo.",
     },
   ],
   correlate: ["non-riesco-a-staccare", "penso-troppo-la-sera", "quando-chiedere-aiuto"],

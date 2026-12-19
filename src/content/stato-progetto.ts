@@ -34,7 +34,7 @@ export const PREREQUISITES_DOMICILIO = [
 ];
 
 export const WAITLIST_INTEREST: Partial<Record<CoreServiceId, "completo" | "secondo-parere" | "visite">> = {
-  // «completo» è il nome storico dell'interesse per il servizio sui referti: oggi è «Capisci il tuo referto».
+  // «completo» è il nome storico dell'interesse per il servizio sui referti: oggi è «Capisci il referto».
   capisci: "completo",
   "secondo-parere": "secondo-parere",
   "parla-con-un-medico": "visite",

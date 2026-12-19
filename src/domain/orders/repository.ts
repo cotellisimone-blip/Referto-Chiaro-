@@ -78,7 +78,7 @@ function toOrder(r: Record<string, unknown>): OrderRow {
 }
 
 /**
- * Come paga questo cliente «Capisci il tuo referto» adesso. In ordine (2/12/2026, «Battere i concorrenti»):
+ * Come paga questo cliente «Capisci il referto» adesso. In ordine (2/12/2026, «Battere i concorrenti»):
  *  1. piano Famiglia attivo con referti ancora inclusi → 0 €;
  *  2. un referto del pacchetto da 3 ancora da usare → 0 €;
  *  1b. (3/12/2026) «Il tuo anno» attivo con referti ancora inclusi → 0 €;

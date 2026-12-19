@@ -129,7 +129,7 @@ test.describe("home chiara e scura", () => {
     // I mondi da esplorare, vicino a casa e nel tempo, il tuo spazio; lo Scaffale in fondo al passo 5, segnato come
     // pubblicità e, finché non ci sono affiliazioni, come esempio (22/11/2026, sì di Simone).
     for (const href of ["/integratori", "/prevenzione/intestino-e-microbiota", "/prevenzione/alimentazione", "/prenditi-cura-di-te/sonno", "/vicino-a-te", "/area-personale/nel-tempo", "/market", "/accedi"]) await expect(main.locator(`a[href="${href}"]`).first()).toBeVisible();
-    await expect(main.locator("#scaffale")).toContainText("nessun accordo");
+    await expect(main.locator("#scaffale")).toContainText("Nessuno ci paga");
     await expect(main.locator("#scaffale")).toContainText("Esempio");
     await expect(main.locator("#scaffale")).toContainText("non abbiamo ancora accordi");
     for (const a of await main.locator('#scaffale a[target="_blank"]').all()) await expect(a).toHaveAttribute("rel", /sponsored/);
@@ -265,7 +265,7 @@ test.describe("percorsi A e D", () => {
     await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1440, height: 900 });
     await page.goto("/area-personale");
     const nav = page.getByRole("navigation", { name: "Area personale" }).last();
-    for (const label of isMobile ? ["Referti", "Numeri", "Famiglia", "Agenda"] : ["I miei documenti e report", "Nel tempo", "La famiglia", "Promemoria", "Dossier", "Pagamenti"]) await expect(nav.getByRole("link", { name: label })).toBeVisible();
+    for (const label of isMobile ? ["Referti", "Quadro", "Famiglia", "Agenda"] : ["I miei documenti e report", "Nel tempo", "La famiglia", "Promemoria", "Dossier", "Pagamenti"]) await expect(nav.getByRole("link", { name: label })).toBeVisible();
     for (const label of ["Medico", "Pareri", "Visite e videoconsulti", "I miei pareri"]) await expect(page.getByRole("link", { name: label, exact: true })).toHaveCount(0);
     for (const [path, h] of [["/area-personale/promemoria", /Le prossime cose da fare/], ["/area-personale/ordini", "Pagamenti"]] as const) {
       await page.goto(path);

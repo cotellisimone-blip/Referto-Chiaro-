@@ -1,43 +1,169 @@
-/* Lo Scaffale (22/11/2026): carte calde e tratteggiate come la tessera della home, sempre distinte dalle spiegazioni. */
-.scf{--scf-bg:#fff9ef;--scf-card:#fffdf8;--scf-line:#e6d6b3;--scf-ink:var(--color-ink);--scf-soft:var(--color-muted);--scf-accent:#7a5310;--scf-adv-bg:#fdebc8;
-  /* position: il testo nascosto per i lettori di schermo resta dentro la carta, non allarga la pagina. */
-  position:relative;min-width:0;max-width:100%;margin-top:1.75rem;padding:1.25rem;border:2px dashed var(--scf-line);border-radius:22px;background:var(--scf-bg);color:var(--scf-ink)}
-:root[data-theme="dark"] .scf{--scf-bg:#1d1a12;--scf-card:#26221a;--scf-line:rgba(255,217,138,.38);--scf-accent:#ffd98a;--scf-adv-bg:#3a2c12}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .scf{--scf-bg:#1d1a12;--scf-card:#26221a;--scf-line:rgba(255,217,138,.38);--scf-accent:#ffd98a;--scf-adv-bg:#3a2c12}}
-.scf-head{max-width:44rem}
-.scf-k{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0;font-size:.875rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--scf-accent)}
-.scf-adv{display:inline-flex;align-items:center;padding:.12rem .55rem;border-radius:999px;background:var(--scf-adv-bg);color:var(--scf-accent);font-size:.875rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
-.scf-ex{display:inline-flex;align-items:center;padding:.12rem .55rem;border-radius:999px;border:1.5px solid var(--scf-line);color:var(--scf-soft);font-size:.875rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
-.scf-t{margin:.45rem 0 .35rem;font-family:var(--font-fraunces),Georgia,serif;font-weight:400;font-size:clamp(1.35rem,4.6vw,1.75rem);line-height:1.2;text-wrap:balance}
-.scf-d{margin:0;font-size:1rem;line-height:1.5;color:var(--scf-soft)}
-.scf-list{list-style:none;margin:1.1rem 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr));gap:.8rem}
-.scf-card{position:relative;display:flex;flex-direction:column;min-width:0;padding:1rem;border-radius:18px;background:var(--scf-card);border:1px solid var(--scf-line)}
-.scf-top{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem}
-.scf-tags{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.3rem}
-.scf-brand{margin:.6rem 0 0;font-size:.875rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--scf-soft)}
-.scf-name{margin:.1rem 0 0;font-size:1.15rem;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
-.scf-fmt{margin:.15rem 0 0;font-size:.9375rem;color:var(--scf-soft)}
-.scf-read{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;margin-top:.35rem;font-weight:800;color:var(--color-teal-deep);text-decoration:underline;text-underline-offset:3px}
-.scf-read svg,.scf-shop svg{width:1rem;height:1rem;flex:none}
-.scf-shops-h{margin:.4rem 0 .35rem;font-size:.875rem;color:var(--scf-soft)}
-.scf-shops{list-style:none;margin:auto 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.45rem}
-.scf-shops li{flex:1 1 8rem;min-width:0}
-.scf-shop{display:flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;padding:.4rem .7rem;border-radius:999px;border:1.5px solid var(--scf-accent);color:var(--scf-ink);font-weight:800;font-size:.9375rem;text-align:center}
-.scf-shop:hover{background:var(--scf-adv-bg)}
-.scf-shop:focus-visible,.scf-read:focus-visible{outline:3px solid var(--color-teal);outline-offset:2px}
-.scf-foot{margin:1rem 0 0;font-size:1rem}
-.scf-foot a{font-weight:800;color:var(--color-teal-deep);text-decoration:underline;text-underline-offset:3px;display:inline-flex;min-height:44px;align-items:center}
-/* Sul telefono, con più di due prodotti, lo Scaffale è una fila da scorrere: non allunga la pagina di uno schermo intero. */
-@media (max-width:767px){
-  .scf-row{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:min(78%,17rem);overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-1.25rem;padding:0 1.25rem .5rem;scroll-padding-inline:1.25rem;overscroll-behavior-x:contain}
+/*
+ * Lo Scaffale, la striscia del Market (22/11/2026; ridisegnato il 19/12/2026).
+ * Un pannello di lino caldo, chiaramente distinto dalle spiegazioni ma senza il bordo tratteggiato «da cantiere».
+ * Testata in due colonne sul computer (titolo a sinistra, avviso a destra), tre carte che riempiono la larghezza,
+ * in fondo chi sceglie e il link al Market. Sul telefono una fila da scorrere, con carte corte.
+ * Le variabili stanno sulla classe (.scf), non su :root: quelle di :root nei fogli nuovi la build le perde.
+ * Mai Fraunces sotto i 20 px; testo 16–17 px, note 15 px, etichette 14 px; tocchi da almeno 44 px.
+ */
+.scf{
+  --scf-bg:#fbf5ea;--scf-glow:rgba(233,196,106,.22);--scf-card:#fffdf8;--scf-panel:#f3eadb;--scf-line:#e6d8bd;--scf-line-2:#d6c39c;
+  --scf-ink:var(--color-ink);--scf-ink-2:var(--color-ink-soft);--scf-soft:var(--color-muted);
+  --scf-accent:#7a5310;--scf-gold:#f6e2ad;--scf-gold-ink:#3a2a06;--scf-link:var(--color-teal-deep);
+  --scf-tint:38%;--scf-pad:clamp(1rem,3.2vw,2.25rem);
+  /* position: il testo nascosto per i lettori di schermo resta dentro il pannello, non allarga la pagina. */
+  position:relative;min-width:0;max-width:100%;margin-top:2rem;padding:var(--scf-pad);
+  border:1px solid var(--scf-line);border-radius:28px;color:var(--scf-ink);
+  background:radial-gradient(120% 70% at 100% 0%,var(--scf-glow),transparent 62%),var(--scf-bg);
+}
+:root[data-theme="dark"] .scf{--scf-bg:#1b1812;--scf-glow:rgba(255,217,138,.07);--scf-card:#24201a;--scf-panel:#2a241a;--scf-line:rgba(255,217,138,.2);--scf-line-2:rgba(255,217,138,.34);--scf-accent:#ffd98a;--scf-tint:20%}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .scf{--scf-bg:#1b1812;--scf-glow:rgba(255,217,138,.07);--scf-card:#24201a;--scf-panel:#2a241a;--scf-line:rgba(255,217,138,.2);--scf-line-2:rgba(255,217,138,.34);--scf-accent:#ffd98a;--scf-tint:20%}}
+
+/* ───── Testata ───── */
+.scf-head{display:grid;gap:1.1rem}
+.scf-k{margin:0;font-size:.875rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--scf-accent)}
+/* .scf .scf-t: in «Prenditi cura di te» la regola «.tm h2» porterebbe il titolo a 58 px. */
+.scf .scf-t{margin:.5rem 0 0;font-family:var(--font-fraunces),Georgia,serif;font-weight:400;font-size:clamp(1.75rem,1.1rem + 2.6vw,2.6rem);line-height:1.08;letter-spacing:-.012em;text-wrap:balance;color:var(--scf-ink)}
+.scf-sub{margin:.6rem 0 0;max-width:34rem;font-size:1.0625rem;line-height:1.5;color:var(--scf-soft)}
+
+/* L'avviso, una volta sola: esempi (o affiliazione) e la cautela, in un riquadro calmo. */
+.scf-avviso{display:grid;border-radius:18px;background:var(--scf-panel);border:1px solid var(--scf-line)}
+.scf-avviso-r{display:flex;flex-wrap:wrap;align-items:baseline;gap:.35rem .6rem;margin:0;padding:.85rem 1rem;font-size:1rem;line-height:1.5;color:var(--scf-ink-2)}
+.scf-avviso-r + .scf-avviso-r{border-top:1px solid var(--scf-line)}
+.scf-avviso-r > span:last-child{flex:1 1 14rem;min-width:0}
+.scf-cautela{font-weight:700;color:var(--scf-ink)}
+.scf-badge{display:inline-flex;align-items:center;min-height:28px;padding:.1rem .65rem;border-radius:999px;border:1.5px solid var(--scf-line-2);background:var(--scf-card);color:var(--scf-accent);font-size:.875rem;font-weight:800;letter-spacing:.04em;white-space:nowrap}
+.scf-badge-adv{background:var(--scf-gold);border-color:transparent;color:var(--scf-gold-ink);white-space:normal}
+
+/* ───── Le carte ───── */
+.scf-scorri{display:flex;align-items:center;gap:.35rem;margin:1.25rem 0 0;font-size:.9375rem;font-weight:700;color:var(--scf-soft)}
+.scf-scorri svg{width:1rem;height:1rem;flex:none}
+.scf-list{list-style:none;margin:1.5rem 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1rem}
+.scf-scorri + .scf-list{margin-top:.6rem}
+.scf-card{position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;border-radius:22px;background:var(--scf-card);border:1px solid var(--scf-line);box-shadow:0 1px 0 rgb(255 255 255 / .5) inset,0 18px 30px -26px rgb(60 40 10 / .45);transition:border-color .15s}
+.scf-card:hover{border-color:var(--scf-line-2)}
+
+/* La vetrina: il colore della categoria, come una piastrella di negozio. */
+.scf-vetrina{display:grid;gap:.6rem;padding:.85rem 1rem 1rem;background:color-mix(in srgb,var(--scf-c,#F6B98E) var(--scf-tint),var(--scf-card));border-bottom:1px solid color-mix(in srgb,var(--scf-d,#A4471F) 18%,transparent)}
+.scf-tags{display:flex;flex-wrap:wrap;gap:.35rem}
+.scf-tag,.scf-tag-ex{display:inline-flex;align-items:center;min-height:28px;padding:.1rem .6rem;border-radius:999px;font-size:.875rem;font-weight:800;line-height:1.2}
+.scf-tag{background:var(--scf-gold);color:var(--scf-gold-ink)}
+.scf-tag-ex{background:var(--scf-card);border:1px solid var(--scf-line-2);color:var(--scf-ink-2)}
+.scf-id{display:flex;align-items:center;gap:.85rem;min-width:0}
+.scf-pack,.scf-id .wow-jar{flex:none;width:46px;height:54px;filter:drop-shadow(0 6px 8px rgb(40 25 5 / .18))}
+.scf-id-t{min-width:0}
+.scf-brand{margin:0;font-size:.875rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--scf-ink-2)}
+/* .scf-nome, non .scf-name: la scala dei riquadri porterebbe il nome a 19 px, e Fraunces non scende sotto i 20. */
+.scf .scf-nome{margin:.1rem 0 0;font-family:var(--font-fraunces),Georgia,serif;font-weight:500;font-size:1.375rem;line-height:1.15;letter-spacing:-.005em;color:var(--scf-ink);overflow-wrap:anywhere;text-wrap:balance}
+.scf-fmt{margin:.15rem 0 0;font-size:1rem;color:var(--scf-ink-2)}
+
+.scf-body{display:grid;gap:.65rem;padding:.9rem 1rem 0}
+.scf-costo{margin:0;display:grid;gap:.1rem}
+.scf-costo b{font-size:1.0625rem;font-weight:800;color:var(--scf-ink)}
+.scf-costo small{font-size:.9375rem;line-height:1.4;color:var(--scf-soft)}
+/* La frase dell'UE citata per intero, con un filo a sinistra: si legge come una citazione, non come una promessa. */
+.scf-ue{display:grid;gap:.2rem;margin:0;padding:.1rem 0 .1rem .8rem;border-left:3px solid color-mix(in srgb,var(--color-teal) 55%,transparent)}
+.scf-ue-k{font-size:.875rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--scf-link)}
+.scf-ue-t{font-size:1rem;line-height:1.45;color:var(--scf-ink)}
+.scf-ue-q{quotes:"«" "»"}
+.scf-ue small{font-size:.9375rem;color:var(--scf-soft)}
+.scf-ue-no{display:block;font-size:1rem;line-height:1.45;color:var(--scf-ink-2)}
+
+/* Le azioni, in fondo e allineate tra le carte: prima leggere, poi il prezzo, poi il confronto. */
+.scf-act{display:grid;gap:.2rem;margin-top:auto;padding:.85rem 1rem 1rem}
+.scf-read,.scf-cfr{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;width:fit-content;max-width:100%;font-weight:800;color:var(--scf-link);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}
+/* «Prima leggi» va a capo come una frase: la freccia resta attaccata all'ultima parola, non scappa sul bordo. */
+.scf-read{display:block;padding-block:.55rem;font-size:1.0625rem;line-height:1.35}
+.scf-read svg{display:inline;vertical-align:-.15em;margin-left:.3rem}
+.scf-cfr{font-size:1rem;font-weight:700}
+.scf-read svg,.scf-cfr svg,.scf-shop svg{width:1.05rem;height:1.05rem;flex:none}
+.scf-shop{display:flex;align-items:center;justify-content:center;gap:.45rem;min-height:48px;margin-top:.15rem;padding:.45rem 1rem;border-radius:999px;border:1.5px solid var(--scf-accent);background:var(--scf-card);color:var(--scf-ink);font-size:1rem;font-weight:800;text-align:center;transition:background-color .15s}
+.scf-shop:hover{background:var(--scf-gold);color:var(--scf-gold-ink)}
+.scf-shop-aff{display:block;text-align:center;font-size:.875rem;font-weight:700;color:var(--scf-soft)}
+.scf a:focus-visible{outline:3px solid var(--color-teal);outline-offset:2px;border-radius:8px}
+.scf a.scf-shop:focus-visible,.scf a.scf-tutto:focus-visible{border-radius:999px}
+
+/* ───── In fondo: chi sceglie, sempre in vista, e il Market intero ───── */
+.scf-fondo{display:grid;gap:1rem;margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid var(--scf-line)}
+.scf-chi{max-width:46rem}
+.scf-chi-t{margin:0;font-size:1.0625rem;font-weight:800;color:var(--scf-ink)}
+.scf-chi-d{margin:.3rem 0 0;font-size:1rem;line-height:1.55;color:var(--scf-ink-2)}
+.scf-firma{display:flex;align-items:flex-start;gap:.45rem;margin:.55rem 0 0;font-size:.9375rem;line-height:1.45;color:var(--scf-soft)}
+.scf-firma svg{width:1rem;height:1rem;flex:none;margin-top:.2rem;color:var(--scf-accent)}
+.scf-tutto{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:48px;width:fit-content;max-width:100%;padding:.5rem 1.15rem;border-radius:999px;border:1.5px solid var(--scf-link);color:var(--scf-link);font-weight:800;font-size:1rem;text-align:center}
+.scf-tutto:hover{background:color-mix(in srgb,var(--color-teal) 10%,transparent)}
+.scf-tutto svg{width:1.05rem;height:1.05rem;flex:none}
+
+/* ───── Telefono e tablet: con più di due prodotti una fila da scorrere, con il bordo della carta successiva in vista ───── */
+@media (max-width:1023px){
+  .scf-row{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:min(88%,20rem);overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1 * var(--scf-pad));padding:.25rem var(--scf-pad) .9rem;scroll-padding-inline:var(--scf-pad);overscroll-behavior-x:contain}
   .scf-row > li{scroll-snap-align:start}
 }
+@media (max-width:479px){
+  .scf{border-radius:22px}
+  .scf-avviso-r{padding:.75rem .85rem}
+  .scf-vetrina{padding:.7rem .85rem .8rem}
+  .scf-body{padding:.75rem .85rem 0}
+  .scf-act{padding:.5rem .85rem .8rem}
+  .scf-shop{gap:.35rem;padding-inline:.6rem}
+}
 
-/* 5/12/2026, «60 miglioramenti», sezione 2: stagione, una riga di avvertenze, costo al giorno, confronta. */
-.scf-sta{margin:.35rem 0 0;font-weight:800;font-size:.9375rem;color:var(--color-teal-deep)}
-.scf-perche{margin-top:.35rem}
-.scf-perche summary{display:inline-flex;align-items:center;min-height:44px;font-weight:800;color:var(--color-teal-deep);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
-.scf-costo{margin:.35rem 0 0;font-weight:800;color:var(--color-ink)}
-.scf-comm{margin:.4rem 0 0;font-size:.875rem;line-height:1.45;color:var(--color-muted)}
-.scf-cfr{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;margin-top:.3rem;font-weight:800;color:var(--color-teal-deep);text-decoration:underline;text-underline-offset:4px}
-.scf-cfr svg{width:1rem;height:1rem;flex:none}
+/* ───── Computer: testata in due colonne, tre carte su tutta la larghezza, fondo in riga ───── */
+@media (min-width:1024px){
+  .scf-head{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:3rem;align-items:end}
+  .scf-scorri{display:none}
+  .scf-scorri + .scf-list{margin-top:1.75rem}
+  .scf-list{margin-top:1.75rem;gap:1.25rem}
+  .scf-vetrina{padding:1rem 1.25rem 1.15rem}
+  .scf-pack,.scf-id .wow-jar{width:52px;height:61px}
+  .scf-body{padding:1rem 1.25rem 0}
+  .scf-act{padding:1rem 1.25rem 1.25rem}
+  .scf-fondo{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:2.5rem;margin-top:1.75rem}
+}
+@media (prefers-reduced-motion:reduce){.scf-card,.scf-shop{transition:none}}
+
+/* 19/12/2026: sul telefono la vetrina non deve allungare la home (limite delle prove: 12,2 schermate). */
+.scf-chi-stretto{display:none}
+.scf-chi-stretto summary{display:inline-flex;align-items:center;min-height:44px;font-weight:800;color:var(--scf-link);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+@media (max-width:767px){
+  .scf-chi-largo{display:none}
+  .scf-chi-stretto{display:block}
+  .scf-avviso-r{display:block}
+  .scf-avviso-r .scf-badge{margin-right:.5rem;vertical-align:.1em}
+  .scf .scf-scorri{display:none}
+  .scf .scf-scorri + .scf-list{margin-top:1rem}
+  .scf-firma{margin-top:.2rem}
+  .scf .scf-row{padding-bottom:.4rem}
+  .scf .scf-fondo{margin-top:.75rem;padding-top:.75rem}
+  .scf .scf-head{gap:.8rem}
+  .scf .scf-fondo{gap:.5rem}
+}
+
+/* 19/12/2026 notte: la vetrina non è più alta di quella di prima (prove: home ≤ 12,2 schermate da telefono, 8,3 da computer). */
+.scf .scf-tag-ex{min-height:24px;padding:0 .5rem;letter-spacing:0;text-transform:none}
+.scf .scf-costo{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .45rem}
+.scf .scf-ue{display:block}
+.scf .scf-ue-k{margin-right:.15rem}
+.scf .scf-chi-stretto,.scf .scf-chi-largo{display:none}
+.scf-chi-det summary{display:inline-flex;align-items:center;min-height:44px;font-weight:800;color:var(--scf-link);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.scf-chi-det[open] summary{margin-bottom:.2rem}
+.scf .scf-fondo{align-items:center}
+@media (min-width:1024px){.scf .scf-fondo{margin-top:1.25rem;padding-top:1rem}}
+.scf .scf-avviso-r{padding-block:.65rem}
+.scf-vetrina{position:relative}
+.scf .scf-ue-k{display:inline;font-size:.875rem}
+.scf .scf-fondo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:.5rem 1rem}
+.scf .scf-chi{flex:1 1 12rem;min-width:0}
+.scf .scf-fmt{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem}
+.scf .scf-ue{line-height:1.45}
+.scf .scf-ue-t{display:inline}
+.scf .scf-avviso-r + .scf-avviso-r{border-top:0;padding-top:0}
+@media (max-width:767px){
+  .scf .scf-tag-ex{padding:0 .4rem}
+  .scf .scf-vetrina{gap:.4rem}
+  .scf .scf-act{padding-top:.3rem;padding-bottom:.5rem;gap:0}
+  .scf .scf-read{padding-block:.4rem}
+  .scf .scf-shop{margin-top:.1rem}
+  .scf .scf-fondo{margin-top:.5rem;padding-top:.5rem}
+}
+:root .scf .scf-ue,:root .scf .scf-ue-no{font-size:1rem;line-height:1.45}

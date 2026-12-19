@@ -79,7 +79,7 @@ export function famigliaIncludes(env: Env = process.env): string[] {
     "Fino a cinque familiari, ognuno con la sua scheda",
     "Segui un genitore: i suoi referti, i diari e i promemoria, con il suo consenso",
     "Numeri nel tempo e promemoria per tutta la famiglia",
-    `«Capisci il tuo referto» incluso, fino a ${FAMIGLIA_CAPISCI_INCLUSI} referti l'anno (${FAMIGLIA_CAPISCI_MESE} con un mese)`,
+    `«Capisci il referto» incluso, fino a ${FAMIGLIA_CAPISCI_INCLUSI} referti l'anno (${FAMIGLIA_CAPISCI_MESE} con un mese)`,
     "Il foglio per ogni visita, con domande e ultimi numeri",
     // Lo sconto sulle visite ha senso solo con i medici accesi (src/lib/medici.ts).
     ...(mediciEnabled() && (domicilioEnabled() || videoconsultoEnabled()) ? [domicilioEnabled() && videoconsultoEnabled() ? `${p.discount} in meno su ogni visita a domicilio e videoconsulto` : domicilioEnabled() ? `${p.discount} in meno su ogni visita a domicilio` : `${p.discount} in meno su ogni videoconsulto`] : []),

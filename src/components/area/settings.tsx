@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Download, Loader2, ShieldCheck, ShieldOff, Smartphone, Trash2 } from "lucide-react";
 import { api, formatDateTime } from "./api";
+import { TelefonoApp } from "./notifiche-telefono";
 import { mediciEnabled } from "@/lib/medici";
 import { DATI_SUL_DISPOSITIVO, cancellaDatiSulDispositivo } from "@/lib/dati-sul-dispositivo";
 
@@ -162,6 +163,8 @@ export function Settings({ email, isDemoAccount }: { email: string; isDemoAccoun
           </button>
         </section>
       ) : null}
+
+      <TelefonoApp />
 
       <section className="form-card" aria-labelledby="dispositivo-titolo">
         <h2 id="dispositivo-titolo" className="form-card-title">

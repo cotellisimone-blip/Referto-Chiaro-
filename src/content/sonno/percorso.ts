@@ -53,7 +53,7 @@ export const PERCORSO: SonnoPagina = {
           ],
           stile: "segni",
         },
-        { vai: { href: "/area-personale/diari/sonno", titolo: "Apri il diario del sonno", testo: "Nell'area personale, gratis. C'è anche un account di prova con notti di esempio." } },
+        { vai: { href: "/area-personale/diari/sonno", titolo: "Apri il diario del sonno", testo: "Nel tuo spazio, gratis. C'è anche un account di prova con notti di esempio." } },
         { vai: { href: "/diari/sonno", titolo: "Preferisci la carta?", testo: "Il diario da stampare e la guida in cinque passi." } },
       ],
     },

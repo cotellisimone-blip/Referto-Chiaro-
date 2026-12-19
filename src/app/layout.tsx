@@ -1,4 +1,5 @@
 import { TrackClicks } from "@/components/site/track";
+import { RegistraApp } from "@/components/site/registra-app";
 import { BetaSegnala } from "@/components/beta/segnala";
 import { betaSegnalazioni } from "@/lib/beta";
 import type { Metadata, Viewport } from "next";
@@ -89,6 +90,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteSearch />
         <BackToTop />
         <TrackClicks />
+        <RegistraApp />
       </body>
     </html>
   );

@@ -8,6 +8,7 @@ import {
   FilePlus2,
   Files,
   FolderOpen,
+  LayoutDashboard,
   LineChart,
   LogOut,
   NotebookPen,
@@ -35,6 +36,14 @@ const ITEMS_ALL = [
     short: "Referti",
     icon: Files,
     exact: true,
+  },
+  // 19/12/2026: la salute in una pagina (numeri, date, diari), seconda voce anche nella barra del telefono.
+  {
+    href: "/area-personale/quadro",
+    label: "La salute in una pagina",
+    short: "Quadro",
+    icon: LayoutDashboard,
+    exact: false,
   },
   // 13/11/2026: salute nel tempo e famiglia, le ragioni per tornare.
   {
@@ -130,7 +139,7 @@ const LAST_TAB = MEDICI && VISITE ? byHref("/richieste") : MEDICI && secondoPare
 /** Voci della barra in basso su telefono: referti, nel tempo, nuovo, famiglia, medico (o promemoria). */
 export const AREA_TAB_HREFS = [
   "/area-personale",
-  "/area-personale/nel-tempo",
+  "/area-personale/quadro",
   "/area-personale/famiglia",
   LAST_TAB.href,
 ];
@@ -238,7 +247,7 @@ export function AreaNav({
         <ul className="mx-auto grid max-w-lg grid-cols-5">
           {[
             AREA_ITEMS[0],
-            AREA_ITEMS[1],
+            byHref("/area-personale/quadro"),
             {
               href: "/area-personale/nuovo",
               label: "Nuovo",

@@ -17,7 +17,7 @@ function walk(dir: string, out: string[] = []): string[] {
 
 describe("offerta: tre servizi, prezzi da un'unica fonte", () => {
   it("i tre servizi protagonisti, nell'ordine dei livelli e dei prezzi (ciclo 1)", () => {
-    expect(CORE_SERVICES.map((s) => s.name)).toEqual(["Capisci il tuo referto", "Videoconsulto con medico generalista", "Secondo parere specialistico"]);
+    expect(CORE_SERVICES.map((s) => s.name)).toEqual(["Capisci il referto", "Videoconsulto con medico generalista", "Secondo parere specialistico"]);
     expect(CORE_SERVICES.map((s) => s.level.n)).toEqual([1, 2, 3]);
   });
 

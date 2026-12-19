@@ -34,7 +34,7 @@ export function ProdottiScheda({ scheda, nome }: { scheda: string; nome: string 
         <div className="mk-trio-box">
           <ul className="mk-trio" aria-label={`${nome}: la scelta Cura Privata e due alternative`}>
             {prodotti.map((p) => (
-              <ProdottoCard key={p.id} p={p} />
+              <ProdottoCard key={p.id} p={p} livello={3} />
             ))}
           </ul>
           <Confronto nome={nome} prodotti={prodotti} />
