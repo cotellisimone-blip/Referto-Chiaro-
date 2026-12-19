@@ -5,10 +5,10 @@ import { MoveHorizontal } from "lucide-react";
 
 /** Righe del referto di esempio (sintetico, persona inesistente). Le spiegazioni descrivono, non valutano. */
 const ROWS = [
-  { name: "Glicemia", value: "92", unit: "mg/dL", range: "70 – 99", plain: "Lo zucchero nel sangue al momento del prelievo. Il tuo valore è dentro l'intervallo stampato dal laboratorio." },
-  { name: "Emoglobina glicata", value: "5,1", unit: "%", range: "4,0 – 5,6", plain: "La media dello zucchero nel sangue nelle settimane prima del prelievo. Dentro l'intervallo stampato." },
-  { name: "Colesterolo LDL", value: "134", unit: "mg/dL", range: "< 115", plain: "Il colesterolo che si deposita nelle arterie. Il laboratorio indica come riferimento un valore più basso: è una domanda da portare al medico.", flag: true },
-  { name: "Creatinina", value: "0,89", unit: "mg/dL", range: "0,70 – 1,20", plain: "Una sostanza prodotta dai muscoli ed eliminata dai reni. Il tuo valore è dentro l'intervallo stampato." },
+  { name: "Glicemia", value: "92", unit: "mg/dL", range: "70 – 99", plain: "Lo zucchero nel sangue al momento del prelievo. Il tuo numero è dentro i valori indicati dal laboratorio, da 70 a 99." },
+  { name: "Emoglobina glicata", value: "5,1", unit: "%", range: "4,0 – 5,6", plain: "La media dello zucchero nel sangue nelle settimane prima del prelievo. Dentro i valori del laboratorio, da 4,0 a 5,6." },
+  { name: "Colesterolo LDL", value: "134", unit: "mg/dL", range: "< 115", plain: "Il colesterolo che viaggia nel sangue dentro le particelle LDL. Il laboratorio indica meno di 115: il tuo numero è sopra, 19 in più del limite. Una domanda da portare al medico.", flag: true },
+  { name: "Creatinina", value: "0,89", unit: "mg/dL", range: "0,70 – 1,20", plain: "Una sostanza prodotta dai muscoli ed eliminata dai reni. Il tuo numero è dentro i valori del laboratorio, da 0,70 a 1,20." },
 ];
 
 /** Da dove parte il cursore su telefono: il referto spiegato è tutto leggibile, quello com'è spunta a sinistra. */

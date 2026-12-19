@@ -1,0 +1,625 @@
+/*
+ * 14/12/2026 · Rifinitura di leggibilità («titoli dei riquadri un poco più grandi, lavoro di fino»).
+ *
+ * Una sola scala per i titoli dei riquadri, con il corpo a 18 px:
+ *   S  · titoli di righe ed elenchi     Manrope 19 px / 800 / 1.3
+ *   M  · titolo di riquadro normale     Fraunces 22 px / 600 / 1.2  (mai Fraunces sotto i 20 px)
+ *   L  · riquadro in evidenza           Fraunces 26 px / 600 / 1.15
+ * Il testo sotto un titolo di riquadro non scende sotto i 16–17 px; le note sotto i 15 px.
+ * Le etichette maiuscole restano a 14 px ma con la spaziatura più stretta (0,06–0,08 em), così non vanno a capo.
+ *
+ * Questo foglio arriva PRIMA dei fogli dei componenti: per vincere senza !important ogni regola porta «:root»
+ * davanti (una classe in più di specificità). Non tocca colori né impaginazione.
+ */
+
+/* ───── Testo: niente parole sole sull'ultima riga, titoli bilanciati ───── */
+:root :is(li, dd, summary, figcaption, blockquote) {
+  text-wrap: pretty;
+}
+:root :is(h3, h4, h5, b, strong, p, span):is([class*="-title"], [class$="-t"], [class*="-t "], [class*="card-t"]),
+:root h4 {
+  text-wrap: balance;
+}
+
+/* ───── Scala S: titoli di righe, elenchi, avvisi (Manrope) ───── */
+:root :is(.side-card-title, .callout-title, .sn-vai-t, .sn-riquadro-t, .st-aiuto-t, .ml-referto-t, .prossimo-passo-link b, .mk-card:not(.mk-card-scelta) .mk-name, .scf-name, .gp-g-t, .ht-voce-t b) {
+  font-size: 1.1875rem;
+  line-height: 1.3;
+}
+:root .ml-fiducia-t {
+  font-size: 1.0625rem;
+}
+:root .ml-fiducia-d,
+:root .ml-fonti-regole {
+  font-size: 1rem;
+}
+:root .pdp-tile-title {
+  font-size: 1.125rem;
+  line-height: 1.25;
+}
+@media (min-width: 480px) {
+  :root .pdp-tile-title {
+    font-size: 1.1875rem;
+  }
+}
+:root .mo-con-t {
+  font-size: 1.0625rem;
+  line-height: 1.3;
+}
+:root .menu-step-t b {
+  font-size: 1.1875rem;
+}
+:root .menu-cons-a b {
+  font-size: 1.0625rem;
+}
+:root .menu-cons-a small {
+  font-size: 0.9375rem;
+}
+:root .row-card-title {
+  font-size: 1.25rem;
+}
+:root .tile-card-title {
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+@media (min-width: 640px) {
+  :root .tile-card-title {
+    font-size: 1.5rem;
+  }
+}
+:root .next-card-title {
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+:root .box-title {
+  font-size: 1.625rem;
+}
+:root .guide-card-title {
+  font-size: 1.4375rem;
+  line-height: 1.2;
+}
+/* La descrizione della guida non si taglia più a metà frase dopo due righe. */
+:root .guide-card-text {
+  -webkit-line-clamp: 4;
+}
+
+/* ───── Domande frequenti: una sola voce in tutto il sito (Manrope 19 px), con il segno «+» dove mancava ───── */
+:root .tm .sp-faq summary {
+  font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 1.1875rem;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+}
+:root .dr-faq details {
+  background: var(--note-bg, var(--color-paper));
+  border: 1px solid var(--line, var(--color-line));
+}
+:root .dr-faq summary {
+  position: relative;
+  padding-right: 2rem;
+  font-size: 1.1875rem;
+  line-height: 1.35;
+  list-style: none;
+}
+:root .dr-faq summary::-webkit-details-marker {
+  display: none;
+}
+:root .dr-faq summary::after {
+  content: "+";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ta, var(--color-teal));
+}
+:root .dr-faq details[open] summary::after {
+  content: "–";
+}
+
+/* ───── Home ───── */
+/* Sillabazione automatica nel testo di corrente: «fer-mentati», «inter-vallo» si leggono male. */
+:root .hb-tile h3,
+:root .hb-doc-o h3,
+:root .hb-filo b,
+:root .hb-filo small,
+:root .hb-gp-r b,
+:root .hb-gp-r small,
+:root .hb-answers i,
+:root .hb-mini i,
+:root .hb-mini .hb-say,
+:root .hb-pv b,
+:root .hb-lg i,
+:root .hb-et-c b {
+  hyphens: manual;
+}
+:root .hb-tile h3 {
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.18;
+}
+@media (max-width: 479.98px) {
+  :root .hb-tile {
+    padding: 0.875rem;
+  }
+}
+@media (min-width: 400px) {
+  :root .hb-tile h3 {
+    font-size: 1.25rem;
+  }
+}
+:root .hb-tile p {
+  font-size: 1rem;
+  line-height: 1.45;
+}
+@media (min-width: 640px) {
+  :root .hb-tile h3 {
+    font-size: 1.375rem;
+  }
+  :root .hb-tile p {
+    font-size: 1.0625rem;
+  }
+}
+:root .hb-trust b {
+  font-size: 1.0625rem;
+  line-height: 1.3;
+}
+:root .hb-trust span {
+  font-size: 0.9375rem;
+  line-height: 1.42;
+}
+@media (min-width: 900px) {
+  :root .hb-trust b {
+    font-size: 1.1875rem;
+  }
+  :root .hb-trust span {
+    font-size: 1rem;
+  }
+}
+:root .hb-gp-r b {
+  font-size: 1.0625rem;
+  line-height: 1.28;
+}
+:root .hb-gp-r small {
+  font-size: 0.9375rem;
+  line-height: 1.38;
+}
+:root .hb-foot-note,
+:root .hb-doc-112 {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+/* «Il tuo spazio, gratis»: etichetta e testo in due colonne vere (prima «cifrati.» finiva sotto l'etichetta). */
+:root .hb-sicuro {
+  font-size: 1rem;
+}
+:root .hb-sicuro li {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: baseline;
+}
+:root .hb-sicuro b {
+  display: block;
+  min-width: 0;
+}
+:root .hb-kicker {
+  letter-spacing: 0.08em;
+}
+:root .hb-filo-h {
+  letter-spacing: 0.07em;
+}
+
+/* ───── Sezioni a «tre momenti» (Prevenzione, Lettura referti, Prenditi cura di te, Medico…) ───── */
+:root .tm .ds-card-t {
+  font-size: 1.375rem;
+  line-height: 1.15;
+}
+@media (min-width: 1101px) {
+  :root .tm .ds-cards.ds-cards-3 .ds-card-t {
+    font-size: 1.5625rem;
+  }
+}
+:root .tm .ds-card-d {
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+:root .tm .ds-card-go {
+  font-size: 1rem;
+}
+/* Su telefono, nelle schede senza etichetta, «Scopri →» finiva da solo sopra il titolo. */
+@media (max-width: 600px) {
+  :root .tm .ds-card:not(:has(.ds-card-k)) .ds-card-go {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    margin-top: 10px;
+    align-self: start;
+  }
+}
+:root .tm .ds-card-k {
+  line-height: 1.3;
+  border-radius: 10px;
+}
+:root .tm .ds-int-t {
+  line-height: 1.12;
+}
+:root .tm .ds-int-d {
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+:root .tm .ds-int-go {
+  font-size: 1rem;
+}
+:root .tm .ds-cats b {
+  font-size: 1.1875rem;
+  line-height: 1.28;
+}
+:root .tm .ds-cats span {
+  font-size: 1rem;
+  line-height: 1.42;
+}
+:root .tm .tm-kicker {
+  letter-spacing: 0.08em;
+}
+:root .tm .tm-how b {
+  font-size: 1.1875rem;
+}
+:root .tm .tm-how span.tm-d {
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+
+/* Secondo parere */
+:root .tm .sp-letter-sec h4 {
+  font-size: 1.125rem;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+:root .tm .sp-spec b {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.15;
+  hyphens: manual;
+  overflow-wrap: anywhere;
+}
+:root .tm .sp-spec span:not(.sp-spec-ic) {
+  font-size: 1rem;
+  line-height: 1.42;
+}
+:root .tm .sp-spec small {
+  font-size: 0.9375rem;
+}
+:root .tm .sp-rule h2 {
+  line-height: 1.25;
+}
+:root .tm .sp-qa-card b {
+  font-size: 1.5rem;
+}
+
+/* ───── Temi (Segui un genitore, Sonno, Movimento, Stress…) ───── */
+/* La freccia dei collegamenti restava da sola sulla riga sotto: Tailwind rende ogni svg un blocco. */
+:root svg.ht-ic {
+  display: inline-block;
+}
+:root .ge-passo a {
+  display: inline-block;
+}
+:root .ge-strum-a {
+  align-content: start;
+  align-items: start;
+}
+:root .ge-strum-t {
+  font-size: 1.25rem;
+}
+:root .ge-passo-t {
+  font-size: 1.375rem;
+}
+:root .ht-kicker {
+  letter-spacing: 0.07em;
+}
+:root .es-t {
+  font-size: 1.3125rem;
+}
+/* I passi degli esercizi tornano numerati (Tailwind toglie i numeri agli elenchi). */
+:root .es-come {
+  list-style: decimal;
+  padding-left: 1.4rem;
+  font-size: 1.0625rem;
+}
+:root .es-come li::marker {
+  font-weight: 800;
+  color: var(--color-teal-deep);
+}
+
+/* ───── Market ───── */
+:root .mk-criteri h2 {
+  align-items: flex-start;
+}
+:root .mk-criteri h2 svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-top: 0.3rem;
+  flex: none;
+}
+:root .mk-criteri ol {
+  list-style: decimal;
+  padding-left: 1.6rem;
+}
+:root .mk-criteri li::marker {
+  font-weight: 800;
+  color: var(--mk-gold);
+}
+:root .mk-card-ue-q {
+  font-style: normal;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+:root .mk-ue-note,
+:root .mk-shop,
+:root .mk-rilev,
+:root .mk-cfr-nota,
+:root .mk p.mk-cfr-nota {
+  font-size: 0.9375rem;
+}
+:root .mk-cfr-dentro {
+  font-size: 0.9375rem;
+  min-width: 0;
+}
+:root .mk-cfr summary {
+  font-size: 1.0625rem;
+}
+/* La tabella di confronto aperta allargava la pagina oltre lo schermo (/market/*, 1280 px): le intestazioni
+   vanno a capo, e sotto i 44rem di colonna la tabella diventa una scheda per prodotto. */
+:root .mk-cfr thead th {
+  white-space: normal;
+  letter-spacing: 0.05em;
+}
+:root .mk-cfr-in {
+  overflow-x: auto;
+}
+@container (max-width: 44rem) {
+  :root .mk-cfr thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  :root .mk-cfr table,
+  :root .mk-cfr tbody {
+    display: block;
+  }
+  :root .mk-cfr tbody {
+    display: grid;
+    gap: 0.5rem;
+  }
+  :root .mk-cfr tbody tr {
+    display: grid;
+    gap: 0.15rem;
+    padding: 0.75rem 0.85rem;
+    border-radius: 14px;
+    border: 1px solid var(--mk-line);
+    background: var(--mk-card);
+  }
+  :root .mk-cfr tbody tr.mk-cfr-scelta {
+    border-color: var(--mk-gold-line);
+    background: var(--mk-gold-soft);
+  }
+  :root .mk-cfr tbody th,
+  :root .mk-cfr tbody td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+  :root .mk-cfr .mk-cfr-ruolo {
+    order: -1;
+    margin-bottom: 0.15rem;
+    font-size: 0.875rem;
+  }
+  :root .mk-cfr .mk-cfr-marca {
+    font-size: 0.875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  :root .mk-cfr .mk-cfr-nome {
+    font-size: 1.0625rem;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+}
+
+/* ───── Piè di pagina: le cinque porte allineate in alto, testo un poco più chiaro ───── */
+:root .wow-fdoors a {
+  align-items: flex-start;
+  line-height: 1.25;
+}
+:root .wow-fdoors small {
+  margin-top: 3px;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+/* ───── Guide: la riga del referto in carattere fisso non va a capo con un «·» in testa ───── */
+:root .wow-mono-row {
+  text-transform: none;
+  white-space: nowrap;
+  overflow-x: auto;
+}
+
+/* ───── Secondo giro di misure ───── */
+:root .vt-due h3 {
+  font-size: 1.3125rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+:root .dr-passo h3 {
+  font-size: 1.1875rem;
+}
+:root .tm .sp-cv h3 {
+  font-size: 1.125rem;
+}
+:root .es-dl dt,
+:root .es-dl div {
+  font-size: 1rem;
+}
+:root .hb-docq b {
+  font-size: 1.0625rem;
+}
+:root .hb-docq small {
+  font-size: 0.9375rem;
+}
+
+/* Lettura referti, «1 · 2 · 3»: il numero occupava la riga del disegno e la descrizione finiva accanto al titolo,
+   una parola per riga. Ora: disegno, poi numero a sinistra con titolo e descrizione uno sotto l'altro. */
+:root .tm .tm-how {
+  align-items: start;
+}
+:root .tm .tm-how li:not(.tm-how-cta) {
+  align-items: start;
+}
+:root .tm .tm-how li .wow-scene {
+  grid-row: 1;
+}
+:root .tm .tm-how .tm-n {
+  grid-column: 1;
+  grid-row: 2 / 4;
+}
+:root .tm .tm-how li > b,
+:root .tm .tm-how li > .tm-d {
+  grid-column: 2;
+}
+:root .tm .tm-how li > b {
+  grid-row: 2;
+  align-self: end;
+}
+:root .tm .tm-how li > .tm-d {
+  grid-row: 3;
+  margin-top: 2px;
+}
+:root .tm .tm-how li.tm-how-cta {
+  align-self: end;
+}
+
+/* Market: «su Redcare» e «Ricordami di riordinare» senza il «·» che restava appeso a fine riga. */
+:root .mk-shop {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  column-gap: 0.75rem;
+}
+/* Etichette maiuscole delle schede prodotto: spaziatura più stretta, così «Che cosa contiene, per porzione» sta su una riga. */
+:root .mk-dati dt {
+  letter-spacing: 0.04em;
+}
+:root .mk-dati-costo small {
+  font-size: 0.9375rem;
+}
+:root .mk-cfr-dentro small {
+  font-size: 0.9375rem;
+}
+
+/* Prevenzione, «101 esami»: il bordo sinistro turchese rimasto dal vecchio filetto da 4 px sembrava un errore. */
+:root .tm .ds-cats a.wow-catlink {
+  border-left-color: var(--t-line);
+}
+:root .tm .ds-cats a.wow-catlink:hover {
+  border-left-color: var(--t-line-2);
+}
+
+/* La mia scheda: su telefono le due caselle affiancate tagliavano il suggerimento («Nome del farma…»).
+   Ora una sotto l'altra, con la × accanto. */
+@media (max-width: 479.98px) {
+  :root .ss-fs .ss-righe {
+    gap: 0.75rem;
+  }
+  :root .ss-fs .ss-righe li {
+    grid-template-columns: minmax(0, 1fr) 44px;
+  }
+  :root .ss-fs .ss-righe li > input:first-of-type {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  :root .ss-fs .ss-righe li > input:nth-of-type(2) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  :root .ss-fs .ss-righe li > button {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+}
+
+/* Stress, «Respira con il cerchio»: su telefono «4 dentro · 6 fuori» andava su tre righe dentro la pastiglia.
+   Sotto i 420 px le tre scelte del ritmo diventano righe intere, nome a sinistra e ritmo a destra. */
+@media (max-width: 419.98px) {
+  :root .st-scelte:has(> .st-chip:not(.st-chip-pic)) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  :root .st-chip:not(.st-chip-pic) {
+    flex-direction: row;
+    justify-content: space-between;
+    min-height: 52px;
+    padding: 0.4rem 1rem;
+  }
+  :root .st-chip:not(.st-chip-pic) small {
+    font-size: 0.9375rem;
+    white-space: nowrap;
+  }
+}
+
+/* Pagine per malattia, «In numeri»: la seconda riga dell'etichetta finiva sotto il quadratino colorato;
+   le intestazioni maiuscole andavano su due righe. */
+:root .ml-numeri tbody th {
+  position: relative;
+  padding-left: 2.1rem;
+}
+:root .ml-tacca {
+  position: absolute;
+  left: 1rem;
+  top: 1.25rem;
+  margin: 0;
+}
+@media (max-width: 479.98px) {
+  :root .ml-numeri tbody th {
+    padding-left: 1.85rem;
+  }
+  :root .ml-tacca {
+    left: 0.75rem;
+    top: 1.12rem;
+  }
+}
+:root .ml-numeri thead th {
+  letter-spacing: 0.04em;
+}
+
+/* Revisione finale. */
+/* Le tessere larghe della home («Inizia da te», «Ricevi la tua guida») restano più grandi delle altre. */
+:root .hb-t-wide h3 {
+  font-size: 1.625rem;
+  line-height: 1.12;
+}
+@media (min-width: 640px) {
+  :root .hb-t-wide h3 {
+    font-size: 2rem;
+  }
+}
+:root .tm .tm-note {
+  font-size: 0.9375rem;
+}
+/* Diario del mal di testa: sotto i 480 px il disegno va sopra il testo, che altrimenti stava in 200 px. */
+@media (max-width: 479.98px) {
+  :root .dr-passo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root .dr-passo-art {
+    width: 112px;
+    height: 84px;
+  }
+}

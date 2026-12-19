@@ -53,7 +53,7 @@ test.describe("ciclo 5 · colpo d'occhio e percorso", () => {
 
     // Prima schermata: quanti valori, quanti fuori e quale.
     await expect(glance.getByRole("heading", { name: "5 valori letti" })).toBeInViewport();
-    await expect(glance).toContainText("dentro l'intervallo stampato");
+    await expect(glance).toContainText("dentro i valori del laboratorio");
     await expect(glance).toContainText("sopra");
     await expect(glance.getByText("Colesterolo LDL")).toBeInViewport();
     await expect(glance).toContainText("non un giudizio");
@@ -73,18 +73,18 @@ test.describe("ciclo 5 · colpo d'occhio e percorso", () => {
     await expect(cards).toHaveCount(5, { timeout: 20_000 });
     const first = cards.first();
     await expect(first).toContainText("Colesterolo LDL");
-    await expect(first).toContainText("Sopra l'intervallo stampato");
+    await expect(first).toContainText("Sopra i valori del laboratorio");
     // La voce fuori dall'intervallo è già aperta, le altre sono chiuse.
     await expect(first.locator("details").first()).toHaveAttribute("open", "");
     await expect(cards.nth(1).locator("details").first()).not.toHaveAttribute("open", "");
-    await expect(cards.nth(1)).toContainText("Dentro l'intervallo stampato");
+    await expect(cards.nth(1)).toContainText("Dentro i valori del laboratorio");
 
     // «Da chiedere al medico» porta alla scheda del valore.
     await page.getByTestId("colpo-occhio").getByRole("link", { name: /Colesterolo LDL/ }).or(page.getByTestId("colpo-occhio").getByRole("button", { name: /Colesterolo LDL/ })).click();
     await expect(first).toBeInViewport();
 
     const questions = page.locator("#domande-medico");
-    await expect(questions.getByRole("listitem").first()).toHaveText(/Colesterolo LDL: il numero è sopra l'intervallo stampato dal laboratorio\. Che cosa significa nel mio caso, se significa qualcosa\?/);
+    await expect(questions.getByRole("listitem").first()).toHaveText(/Colesterolo LDL: il numero è sopra i valori di riferimento del laboratorio\. Che cosa significa nel mio caso, se significa qualcosa\?/);
 
     // Nessun aggettivo clinico nel report.
     const text = (await page.locator("main").innerText()).toLowerCase();
@@ -115,7 +115,10 @@ test.describe("ciclo 5 · colpo d'occhio e percorso", () => {
     // 3/12/2026: sotto il report entra «Quando rifai questo esame?» (tre pulsanti, circa 0,4 schermate): il limite passa da 7 a 7,5.
     // 5/12/2026 (venti punti 13, 14, 16): accanto al report entrano «I prossimi tre passi» (finché non sono fatti),
     // «Aggiungi alla schermata Home» e «Dicci com'è andata»: circa 0,45 schermate. Il limite passa da 7,5 a 8,1.
-    expect(screens).toBeLessThan(8.1);
+    // 15/12/2026 (sezione Capisci rifatta, Simone: «migliora tantissimo la comprensibilità»): ogni scheda ha la frase di
+    // primo livello, sopra i valori c'è «Quando non aspettare», sotto le domande «E adesso?» e il prossimo prelievo
+    // (chiuso). Circa 2,3 schermate in più: il limite passa da 8,1 a 10,8.
+    expect(screens).toBeLessThan(10.8);
     const guida = page.getByTestId("guida-personale");
     await expect(guida.getByRole("button", { name: /Apri la guida/ })).toHaveAttribute("aria-expanded", "false");
     await expect(guida.locator(".gp-row").first()).toBeHidden();

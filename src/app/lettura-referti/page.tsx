@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { StepScene } from "@/components/wow/scenes";
 import { FoglioMedico } from "@/components/wow/foglio";
-import { ArrowRight, Check, ChartLine, FileCheck2, MessageCircleQuestionMark, Printer, ShieldCheck, SpellCheck, Stethoscope } from "lucide-react";
-import { Photo } from "@/components/ui/photo";
-import { ILLUSTRATIVE_PHOTOS, SHOW_ILLUSTRATIVE_PHOTOS } from "@/content/media";
+import { ArrowRight, BellRing, Check, ChartLine, CircleCheck, CircleX, FolderHeart, Lock, Phone, Stethoscope, UsersRound } from "lucide-react";
 import { BeforeAfter } from "@/components/offerta/before-after";
-import { MEDICI_HREF, MiniReferto, StatoDomicilio, PercorsoSezioni } from "@/components/sezioni/parts";
-import { GLOSSARY } from "@/content/glossario";
+import { MEDICI_HREF, StatoDomicilio, PercorsoSezioni } from "@/components/sezioni/parts";
+import { VideoComeFunziona } from "@/components/capisci/video-come-funziona";
+import { TreLivelli } from "@/components/capisci/tre-livelli";
+import { QUANDO_NON_ASPETTARE } from "@/domain/reporting/dopo-il-referto";
+import "@/components/capisci/capisci.css";
 import { PRICE_NOTE, VETRINA_TRY, coreService, firstPromoEnabled, firstRefertoCents, formatEuro, priceCents, publicPricesEnabled, serviceStart } from "@/domain/offerta";
 import { FaqList } from "@/components/ui/faq-list";
 import { FAQ } from "@/content/faq";
@@ -23,7 +23,7 @@ import { guidaEsempio } from "@/domain/reporting/guida-personale";
 
 export const metadata: Metadata = {
   title: "Capisci il referto: in parole semplici",
-  description: "Carichi il referto, controlli i valori letti e leggi accanto a ogni riga che cosa misura e dove sta il tuo numero. In parole semplici. Non è una diagnosi.",
+  description: "Per ogni esame una frase semplice: che cosa misura, dove sta il tuo numero e di quanto. Domande per il medico e spazio per i tuoi referti. Non è una diagnosi.",
   alternates: { canonical: "/lettura-referti" },
 };
 
@@ -60,7 +60,7 @@ export default function LetturaRefertiPage() {
             <h1 id="lr-titolo">
               Il tuo referto, <em>in parole semplici.</em>
             </h1>
-            <p className="tm-lead">Carichi il referto, controlli i valori letti e leggi accanto a ogni riga che cosa misura e dove sta il tuo numero. Di norma in pochi minuti.</p>
+            <p className="tm-lead">Per ogni esame, una frase che si capisce: che cosa misura, dove sta il tuo numero rispetto ai valori del laboratorio e di quanto. Poi le domande per il medico, e tutto resta nel tuo spazio.</p>
             <div className="ds-ph-buy">
               {prices ? (
                 <p className="ds-price ds-price-ink">
@@ -81,16 +81,21 @@ export default function LetturaRefertiPage() {
                 </Link>
               </p>
             ) : null}
-            <p className="tm-fine">Non è una diagnosi e non sostituisce il tuo medico. Paghi solo dopo aver controllato i valori.</p>
+            <ul className="cx-trust" aria-label="In breve">
+              <li>
+                <Check aria-hidden className="tm-ic" /> I numeri restano quelli del tuo foglio
+              </li>
+              <li>
+                <Check aria-hidden className="tm-ic" /> Paghi solo dopo averli controllati
+              </li>
+              <li>
+                <Check aria-hidden className="tm-ic" /> Di norma in pochi minuti
+              </li>
+            </ul>
+            <p className="tm-fine">Non è una diagnosi e non sostituisce il tuo medico: ti aiuta a parlarci meglio.</p>
           </div>
-          <div className="ds-ph-art">
-            {SHOW_ILLUSTRATIVE_PHOTOS ? (
-              <figure className="ds-ph-photo ds-ph-photo-mani">
-                <Photo photo={ILLUSTRATIVE_PHOTOS.mani} sizes="(min-width: 821px) 44vw, 100vw" priority />
-                <figcaption className="tm-illus">Immagine illustrativa</figcaption>
-              </figure>
-            ) : null}
-            <MiniReferto />
+          <div className="ds-ph-art cx-video-wrap" id="video">
+            <VideoComeFunziona ctaHref={start.href} ctaLabel={vetrina ? start.label : "Carica il tuo referto"} />
           </div>
         </div>
       </section>
@@ -107,68 +112,59 @@ export default function LetturaRefertiPage() {
             <p>Trascina il cursore con il dito: da una parte il referto com’è, dall’altra lo stesso referto in parole semplici.</p>
           </div>
           <BeforeAfter />
-          <ol className="tm-how">
-            <li>
-              <StepScene n={1} />
-              <span className="tm-n">1</span>
-              <b>Carichi il referto</b>
-              <span className="tm-d">Un PDF o una foto del foglio.</span>
-            </li>
-            <li>
-              <StepScene n={2} />
-              <span className="tm-n">2</span>
-              <b>Controlli i valori letti</b>
-              <span className="tm-d">Li confermi tu, uno per uno.</span>
-            </li>
-            <li>
-              <StepScene n={3} />
-              <span className="tm-n">3</span>
-              <b>Paghi e leggi il report</b>
-              <span className="tm-d">Di norma in pochi minuti.</span>
-            </li>
-            <li className="tm-how-cta">
-              <Link href="/referti/esempio" className="tm-tlink">
-                Apri l’esempio completo
-              </Link>
-            </li>
-          </ol>
+          {/* 15/12/2026: i tre passi li racconta il video in cima; qui resta il rimando all'esempio completo. */}
+          <p className="cx-esempio-link">
+            <Link href="/referti/esempio" className="tm-tlink">
+              Apri l’esempio completo, dal documento al foglio per la visita
+            </Link>
+          </p>
           {prices ? <p className="tm-note">{PRICE_NOTE}</p> : null}
         </div>
       </section>
 
-      <section className="ds-sec-light ds-sec-alt" aria-labelledby="lr-ricevi">
+      <section className="ds-sec-light ds-sec-alt" aria-labelledby="lr-livelli">
         <div className="tm-wrap">
           <div className="tm-sec-h">
             <div>
-              <p className="tm-kicker">Che cosa ricevi</p>
-              <h2 id="lr-ricevi">
-                Un report chiaro, <em>da portare al medico.</em>
+              <p className="tm-kicker">Come lo leggi</p>
+              <h2 id="lr-livelli">
+                Ogni esame, <em>in tre livelli.</em>
               </h2>
             </div>
-            <p>Resta nel tuo spazio: lo ritrovi, lo confronti con il referto precedente, lo stampi.</p>
+            <p>Prima una frase con il tuo numero, poi che cosa misura, poi per chi vuole sapere di più. Tocca un valore e prova: è la stessa scheda del report.</p>
           </div>
-          <ul className="ds-cards ds-cards-3">
-            {[
-              { href: "/referti/esempio", icon: FileCheck2, t: "Riga per riga", d: "Che cosa misura ogni esame e dove sta il tuo numero rispetto all’intervallo stampato." },
-              { href: "/strumenti/domande-per-il-medico", icon: MessageCircleQuestionMark, t: "Le domande giuste", d: "Le domande da fare al medico, legate agli esami del tuo referto." },
-              { href: "/referti/esempio", icon: Printer, t: "Un foglio per la visita", d: "Un PDF di una pagina, da stampare o mostrare dal telefono." },
-              { href: "/famiglia", icon: ChartLine, t: "Nel tempo", d: "Lo stesso esame, referto dopo referto, su un grafico." },
-              { href: "/glossario", icon: SpellCheck, t: "Glossario", d: `${GLOSSARY.length} parole e sigle del referto, in una riga. Gratis.` },
-              { href: "/sicurezza-e-privacy", icon: ShieldCheck, t: "I tuoi dati", d: "Mai venduti. Li cancelli quando vuoi, un referto o tutto." },
-            ].map(({ href, icon: I, t, d }) => (
-              <li key={t}>
-                <Link href={href} className="ds-card ds-card-small">
-                  <span className="ds-card-t">
-                    <I aria-hidden className="tm-ic" />
-                    {t}
-                  </span>
-                  <span className="ds-card-d">{d}</span>
-                  <span className="ds-card-go">
-                    Scopri <ArrowRight aria-hidden className="tm-ic" />
-                  </span>
-                </Link>
-              </li>
-            ))}
+          <TreLivelli />
+        </div>
+      </section>
+
+      <section className="ds-sec-light" aria-labelledby="lr-dopo">
+        <div className="tm-wrap">
+          <div className="tm-sec-h">
+            <div>
+              <p className="tm-kicker">Dopo la lettura</p>
+              <h2 id="lr-dopo">
+                Non ti lasciamo <em>con un numero in mano.</em>
+              </h2>
+            </div>
+            <p>Il report finisce con quello che serve per la visita: che cosa chiedere, che cosa portare, come prepararti alla prossima volta.</p>
+          </div>
+          <ul className="cx-dopo">
+            <li>
+              <b>Le domande per il medico</b>
+              <span>Già scritte, con il nome dei tuoi esami. Più tre domande che aiutano ogni visita.</span>
+            </li>
+            <li>
+              <b>Un foglio di una pagina</b>
+              <span>I tuoi numeri, quelli fuori segnati, e le domande. Da stampare o da mostrare dal telefono.</span>
+            </li>
+            <li>
+              <b>Il prossimo prelievo</b>
+              <span>Digiuno sì o no e che cosa può cambiare il numero, per gli esami del tuo referto. Con il promemoria per la sera prima.</span>
+            </li>
+            <li>
+              <b>Da ascoltare</b>
+              <span>Un tocco e il telefono ti legge il riassunto ad alta voce. Comodo anche per un genitore.</span>
+            </li>
           </ul>
           <div className="wow-sheet-wrap mt-14">
             <div>
@@ -176,12 +172,140 @@ export default function LetturaRefertiPage() {
               <h3 className="wow-h3">
                 Una pagina, <em>da portare al medico.</em>
               </h3>
-              <p className="mt-3 text-[1.125rem] text-[var(--t-soft)]">I tuoi numeri, quelli fuori dall’intervallo segnati, e le domande da fare. Da stampare o da mostrare dal telefono.</p>
+              <p className="mt-3 text-[1.125rem] text-[var(--t-soft)]">I tuoi numeri, quelli fuori dai valori del laboratorio segnati, e le domande da fare.</p>
               <Link href="/referti/esempio" className="tm-tlink mt-4 inline-flex">
                 Apri l’esempio completo
               </Link>
             </div>
             <FoglioMedico />
+          </div>
+        </div>
+      </section>
+
+      <section className="ds-sec-light ds-sec-alt" aria-labelledby="lr-diciamo">
+        <div className="tm-wrap">
+          <div className="tm-sec-h">
+            <div>
+              <p className="tm-kicker">Chiaro anche su questo</p>
+              <h2 id="lr-diciamo">
+                Che cosa ti diciamo, <em>e che cosa no.</em>
+              </h2>
+            </div>
+            <p>Ti diciamo tutto quello che si può dire senza conoscerti. Il resto spetta al medico, ed è giusto così.</p>
+          </div>
+          <div className="cx-sino" data-testid="si-no">
+            <div className="cx-si">
+              <p className="cx-sino-t">
+                <CircleCheck aria-hidden className="tm-ic" /> Te lo diciamo
+              </p>
+              <ul>
+                <li>Che cosa misura ogni esame, in parole semplici</li>
+                <li>Dove sta il tuo numero rispetto ai valori del laboratorio, e di quanto</li>
+                <li>Che cosa vogliono dire unità di misura, sigle e asterischi</li>
+                <li>Che cosa può cambiare un esame, in generale</li>
+                <li>Come prepararti al prossimo prelievo</li>
+                <li>Le domande da fare al medico</li>
+                <li>Se il laboratorio ha scritto «valore critico»: te lo mettiamo in cima, con che cosa fare</li>
+              </ul>
+            </div>
+            <div className="cx-no">
+              <p className="cx-sino-t">
+                <CircleX aria-hidden className="tm-ic" /> Lo lasciamo al medico
+              </p>
+              <ul>
+                <li>Che cosa significa un valore per te</li>
+                <li>Se hai una malattia</li>
+                <li>Che cosa prendere: farmaci, integratori, diete</li>
+                <li>Se e quando ripetere un esame</li>
+                <li>Se una cosa è urgente, quando il laboratorio non lo ha scritto</li>
+              </ul>
+              <p className="cx-no-nota">La spiegazione la scrive un sistema automatico; i numeri restano quelli del tuo referto, confermati da te. Non legge immagini diagnostiche, referti istologici o genetici, e non collega i tuoi numeri a prodotti o diete.</p>
+            </div>
+          </div>
+          <p className="cx-urgenza" data-testid="quando-non-aspettare-pagina">
+            <Phone aria-hidden className="tm-ic" />
+            <span>
+              <b>{QUANDO_NON_ASPETTARE.titolo}.</b> {QUANDO_NON_ASPETTARE.testo}
+            </span>
+          </p>
+        </div>
+      </section>
+
+      <section className="cx-spazio" aria-labelledby="lr-spazio">
+        <div className="tm-wrap cx-spazio-g">
+          <div>
+            <p className="tm-kicker cx-kicker-mint">Il tuo spazio personale</p>
+            <h2 id="lr-spazio">
+              Ogni referto, <em>al suo posto.</em>
+            </h2>
+            <p className="cx-spazio-lead">Il report resta nel tuo spazio, protetto. Al referto successivo lo stesso esame si mette in fila con questo: vedi la sua storia, con i valori del laboratorio accanto.</p>
+            <ul className="cx-spazio-l">
+              <li>
+                <ChartLine aria-hidden className="tm-ic" />
+                <span>
+                  <b>Nel tempo</b> Lo stesso esame, referto dopo referto, su un grafico.
+                </span>
+              </li>
+              <li>
+                <UsersRound aria-hidden className="tm-ic" />
+                <span>
+                  <b>Per chi segui</b> Anche i referti di un genitore, ognuno nella sua scheda.
+                </span>
+              </li>
+              <li>
+                <BellRing aria-hidden className="tm-ic" />
+                <span>
+                  <b>Promemoria</b> Quando il medico ti dice di ripetere un esame, segni la data.
+                </span>
+              </li>
+              <li>
+                <Lock aria-hidden className="tm-ic" />
+                <span>
+                  <b>Tuo e basta</b> Mai venduto. Lo cancelli quando vuoi, un referto o tutto.
+                </span>
+              </li>
+            </ul>
+            <div className="cx-spazio-cta">
+              <Link href={start.href} className="tm-btn tm-btn-carica" data-track="cta-capisci-spazio">
+                {vetrina ? start.label : "Carica il tuo primo referto"} <ArrowRight aria-hidden className="tm-ic" />
+              </Link>
+              <Link href="/famiglia" className="cx-link-mint">
+                Come funziona lo spazio
+              </Link>
+            </div>
+          </div>
+          <div className="cx-spazio-art" aria-hidden>
+            <div className="cx-mock">
+              <div className="cx-mock-h">
+                <FolderHeart className="tm-ic" /> I miei referti
+                <span>Io · Mamma</span>
+              </div>
+              <p className="cx-mock-t">Colesterolo LDL, nel tempo</p>
+              <div className="cx-mock-chart">
+                <i className="cx-mock-band" />
+                <em className="cx-mock-lim">115</em>
+                {[
+                  { x: 12, v: 148, d: "2023" },
+                  { x: 37, v: 141, d: "2024" },
+                  { x: 62, v: 139, d: "2025" },
+                  { x: 87, v: 134, d: "oggi" },
+                ].map((p, i) => (
+                  <span key={p.d} className={i === 3 ? "is-now" : undefined} style={{ left: `${p.x}%`, top: `${88 - ((p.v - 100) / 60) * 78}%` }}>
+                    <b>{p.v}</b>
+                    <small>{p.d}</small>
+                  </span>
+                ))}
+              </div>
+              <ul className="cx-mock-docs">
+                <li>
+                  <b>Esami del sangue</b> <small>oggi · 4 valori</small>
+                </li>
+                <li>
+                  <b>Tiroide</b> <small>marzo 2025 · 3 valori</small>
+                </li>
+              </ul>
+              <span className="cx-esempio">Esempio · valori inventati</span>
+            </div>
           </div>
         </div>
       </section>
@@ -196,7 +320,7 @@ export default function LetturaRefertiPage() {
                 La tua guida personale, <em>costruita sui tuoi esami.</em>
               </h2>
             </div>
-            <p>La tua guida personale, per preparare il tuo piano con il medico o il farmacista: le guide ai tuoi esami, gli integratori collegati, alimentazione e intestino, la visita. È nel report, senza costi in più.</p>
+            <p>La tua guida personale, per preparare il tuo piano con il medico o il farmacista: le guide ai tuoi esami, alimentazione, movimento e intestino, la visita. Scelte dal nome dei tuoi esami, mai dal tuo numero. È nel report, senza costi in più.</p>
           </div>
           {/* Su telefono l'esempio si apre con un tocco: la pagina resta sotto le 9,5 schermate (tests/e2e/pagine-servizio.spec.ts).
               «Esempio con valori inventati» lo dicono la pillola della scheda e la nota dentro la scheda. */}
@@ -222,18 +346,6 @@ export default function LetturaRefertiPage() {
                 Che cosa manca per il servizio reale
               </Link>
             </p>
-          </div>
-          <div className="ds-rule">
-            <ShieldCheck aria-hidden className="tm-ic" />
-            <div>
-              <h2 id="lr-limiti">Che cosa non fa</h2>
-              <ul>
-                <li>Non fa diagnosi e non dice che cosa fare: il giudizio spetta al medico.</li>
-                <li>La spiegazione la scrive un sistema automatico; i numeri restano quelli del tuo referto, confermati da te.</li>
-                <li>Non è per le urgenze: se stai male adesso, chiama il 112.</li>
-                <li>Non legge immagini diagnostiche, referti istologici o genetici.</li>
-              </ul>
-            </div>
           </div>
         </div>
       </section>

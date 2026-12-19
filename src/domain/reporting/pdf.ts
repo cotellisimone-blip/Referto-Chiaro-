@@ -1,4 +1,5 @@
 import { PDFDocument, StandardFonts, rgb, degrees, type PDFFont, type PDFPage } from "pdf-lib";
+import { CRITICO_TESTO, segnalazioniCritiche } from "./valori-critici";
 import fontkit from "@pdf-lib/fontkit";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -211,13 +212,18 @@ export async function renderReportPdf(args: {
     const headline = wrap(`${g.total === 1 ? "Un valore letto" : `${g.total} valori letti`}: ${g.sentence}`, sansBold, 14, innerW);
     const watch = g.ordered.filter((r) => r.glance.position === "above-range" || r.glance.position === "below-range");
     const watchText = watch.length
-      ? watch.map((r) => `${r.item.nameExact} (${r.item.originalValueExact}${r.item.originalUnitExact ? ` ${r.item.originalUnitExact}` : ""}, ${r.glance.short.toLowerCase()} l'intervallo stampato)`).join("; ")
+      ? watch.map((r) => `${r.item.nameExact} (${r.item.originalValueExact}${r.item.originalUnitExact ? ` ${r.item.originalUnitExact}` : ""}, ${r.glance.short.toLowerCase()} i valori del laboratorio${r.glance.distanza ? `: ${r.glance.distanza}` : ""})`).join("; ")
       : g.notComparable === 0
-        ? "Nessun numero è fuori dall'intervallo stampato dal laboratorio."
+        ? "Nessun numero è fuori dai valori di riferimento del laboratorio."
         : "";
     const watchLabel = watch.length ? "Da chiedere al medico: " : "";
     const watchLines = watchText ? wrap(watchLabel + watchText, sans, 11, innerW - 6) : [];
-    const note = "Confronto tra i numeri e gli intervalli stampati sul referto: non è una valutazione clinica.";
+    // 19/12/2026: le parole «valore critico» scritte dal laboratorio entrano anche nel foglio per il medico (valori-critici.ts).
+    const critici = segnalazioniCritiche(
+      exp.items.map((it) => ({ id: it.sourceObservationId, nome: it.nameExact, pagina: it.sourceCitation.page, riga: it.sourceCitation.line, testo: it.sourceCitation.excerpt })),
+      doc.sourceLines,
+    );
+    const note = `${critici.length ? `${critici.map((c) => `${c.nome}: il laboratorio ha scritto «${c.paroleDelLaboratorio}»`).join("; ")}. ${CRITICO_TESTO.cosaFare} ` : ""}Confronto tra i numeri e i valori di riferimento stampati sul referto: non è una valutazione clinica.${critici.length ? "" : " Se adesso stai male, chiama il 112."}`;
     const noteLines = wrap(note, sans, 10.5, innerW);
     const boxH = 36 + headline.length * 19 + (watchLines.length ? 6 + watchLines.length * 16 : 0) + 10 + noteLines.length * 14;
     ctx.page.drawRectangle({ x: M, y: ctx.y - boxH, width: CONTENT_W, height: boxH, color: MIST, borderColor: LINE, borderWidth: 0.6 });
@@ -244,7 +250,7 @@ export async function renderReportPdf(args: {
   }
 
   // ── 01 Valori con posizione ───────────────────────────────────────────────
-  heading(ctx, 1, "I valori e l'intervallo stampato");
+  heading(ctx, 1, "I valori e i valori di riferimento");
   const cols = [M, M + 142, M + 228, M + 310, M + 424];
   const headH = 24;
   ctx.page.drawRectangle({ x: M, y: ctx.y - headH, width: CONTENT_W, height: headH, color: MIST });
@@ -288,7 +294,7 @@ export async function renderReportPdf(args: {
     ctx.y -= rowH;
   }
   ctx.y -= 8;
-  text(ctx, "Posizione: dove cade il numero rispetto all'intervallo stampato dal laboratorio su questo referto. Fonte: pagina e riga del documento.", { size: 10.5, color: MUTED, gap: 1, lh: 13.5 });
+  text(ctx, "Posizione: dove cade il numero rispetto ai valori di riferimento stampati dal laboratorio su questo referto. Fonte: pagina e riga del documento.", { size: 10.5, color: MUTED, gap: 1, lh: 13.5 });
   if (exp.excludedObservations.length) {
     text(ctx, `Non inclusi: ${exp.excludedObservations.map((e) => `${e.nameExact} (${e.reason.replace(/\.$/, "").toLowerCase()})`).join("; ")}.`, {
       size: 10.5,
@@ -332,7 +338,7 @@ export async function renderReportPdf(args: {
     ctx.page.drawText(toWinAnsi(it.nameExact), { x: M + 14, y: ctx.y - 14, size: 13, font: serifBold, color: INK });
     ctx.y -= 21;
     text(ctx, it.plainLanguageDefinition, { indent: 14, gap: 1, lh: 15, maxWidth: CONTENT_W - 14 });
-    text(ctx, `Nel documento: ${it.originalValueExact} ${it.originalUnitExact ?? ""} — intervallo stampato ${it.originalReferenceExact ?? "non riportato"}. ${it.printedRangeNote}`, {
+    text(ctx, `Nel documento: ${it.originalValueExact} ${it.originalUnitExact ?? ""} — valori di riferimento ${it.originalReferenceExact ?? "non riportati"}. ${it.printedRangeNote}`, {
       size: 10.5,
       lh: 14,
       color: TEAL,

@@ -6,13 +6,15 @@ import { test, expect } from "@playwright/test";
  */
 
 for (const path of ["/lettura-referti"]) {
-  test(`${path}: al massimo 9,5 schermate su telefono e azione principale nella prima`, async ({ page }, info) => {
+  test(`${path}: al massimo 14,2 schermate su telefono e azione principale nella prima`, async ({ page }, info) => {
     test.skip(info.project.name !== "mobile", "misura su telefono");
     await page.goto(path);
     const h = await page.evaluate(() => document.documentElement.scrollHeight / window.innerHeight);
     // 17/11/2026: la pagina unica della sezione riunisce la vecchia /referti (7,3 schermate) e /lettura-referti: prova, che cosa ricevi,
     // che cosa include, limiti e domande. Insieme erano oltre 14 schermate da 844 px.
-    expect(h, "schermate").toBeLessThan(9.5);
+    // 15/12/2026 (sezione rifatta su richiesta di Simone: video, tre livelli, dopo la lettura, sì e no, spazio personale):
+    // via i tre passi (li racconta il video) e il riquadro dei limiti (dentro il «sì e no»), ma la pagina passa a ~13,8.
+    expect(h, "schermate").toBeLessThan(14.2);
     const cta = page.locator("#lr-titolo").locator("xpath=ancestor::section[1]").locator("a.tm-btn").first();
     const box = (await cta.boundingBox())!;
     expect(box.y + box.height).toBeLessThan(844);

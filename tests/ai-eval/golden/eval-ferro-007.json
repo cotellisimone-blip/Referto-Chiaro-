@@ -11,7 +11,7 @@
       "originalUnitExact": "ng/mL",
       "originalReferenceExact": "30 - 400",
       "plainLanguageDefinition": "La ferritina è una proteina che immagazzina il ferro. Il suo valore nel sangue viene considerato dal medico quando valuta le riserve di ferro.",
-      "printedRangeNote": "Il numero riportato è al di sotto dell'intervallo stampato dal laboratorio. Ha senso parlarne con il medico, che conosce il contesto.",
+      "printedRangeNote": "Il numero riportato è al di sotto dei valori di riferimento stampati dal laboratorio. Ha senso parlarne con il medico, che conosce il contesto.",
       "sourceCitation": {
         "page": 1,
         "line": 2,
@@ -44,7 +44,7 @@
     }
   ],
   "questionsForDoctor": [
-    "Ferritina: il numero è sotto l'intervallo stampato dal laboratorio. Che cosa significa nel mio caso, se significa qualcosa?",
+    "Ferritina: il numero è sotto i valori di riferimento del laboratorio. Che cosa significa nel mio caso, se significa qualcosa?",
     "Quali informazioni sulla mia storia e sul mio stato di salute servono per leggere correttamente questi risultati?",
     "Ci sono valori che secondo lei è utile approfondire o confrontare con esami precedenti?",
     "C'è qualcosa che dovrei chiarire o portare alla prossima visita?"

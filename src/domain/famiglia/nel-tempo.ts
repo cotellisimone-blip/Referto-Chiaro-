@@ -85,7 +85,7 @@ function signed(delta: number, decimals: number): string {
   return `${delta > 0 ? "+" : "−"}${formatItalianNumber(Math.abs(delta), decimals)}`;
 }
 
-function bandOf(raw: string | null): Series["band"] {
+export function bandOf(raw: string | null): Series["band"] {
   const r = parseReferenceRange(raw);
   if (r.kind === "between") return { low: r.low, high: r.high, raw: raw ?? "" };
   if (r.kind === "below") return { low: null, high: r.high, raw: raw ?? "" };

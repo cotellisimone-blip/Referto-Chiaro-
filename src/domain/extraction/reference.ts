@@ -67,12 +67,12 @@ export function positionInPrintedRange(value: number | null, range: ReferenceRan
 export function describeRangePosition(pos: RangePosition): string {
   switch (pos) {
     case "inside":
-      return "Il numero riportato rientra nell'intervallo stampato dal laboratorio.";
+      return "Il numero riportato rientra nei valori di riferimento stampati dal laboratorio.";
     case "below-range":
-      return "Il numero riportato è al di sotto dell'intervallo stampato dal laboratorio. Ha senso parlarne con il medico, che conosce il contesto.";
+      return "Il numero riportato è al di sotto dei valori di riferimento stampati dal laboratorio. Ha senso parlarne con il medico, che conosce il contesto.";
     case "above-range":
-      return "Il numero riportato è al di sopra dell'intervallo stampato dal laboratorio. Ha senso parlarne con il medico, che conosce il contesto.";
+      return "Il numero riportato è al di sopra dei valori di riferimento stampati dal laboratorio. Ha senso parlarne con il medico, che conosce il contesto.";
     default:
-      return "Non è possibile confrontare il numero con l'intervallo stampato in modo affidabile.";
+      return "Non è possibile confrontare il numero con i valori di riferimento stampati in modo affidabile.";
   }
 }

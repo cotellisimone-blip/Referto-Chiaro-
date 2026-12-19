@@ -162,6 +162,30 @@ export const GLOSSARY: GlossaryEntry[] = [
     definition: "L'albumina è la proteina più abbondante nel sangue, prodotta dal fegato. Il referto ne riporta la concentrazione.",
     reviewStatus: "draft-needs-clinical-review",
   },
+  {
+    key: "sodio",
+    matches: /^sodio\b|^na\b/i,
+    definition: "Il sodio è un sale minerale presente nel sangue. Il referto ne riporta la concentrazione al momento del prelievo.",
+    reviewStatus: "draft-needs-clinical-review",
+  },
+  {
+    key: "potassio",
+    matches: /^potassio\b|^k\b/i,
+    definition: "Il potassio è un sale minerale presente nel sangue, importante per il funzionamento di nervi e muscoli, cuore compreso. Il referto ne riporta la concentrazione.",
+    reviewStatus: "draft-needs-clinical-review",
+  },
+  {
+    key: "cloro",
+    matches: /^clor(?:o|uri)\b/i,
+    definition: "Il cloro è un sale minerale presente nel sangue, che il laboratorio misura di solito insieme a sodio e potassio.",
+    reviewStatus: "draft-needs-clinical-review",
+  },
+  {
+    key: "calcio",
+    matches: /^calcio\b|^calcemia\b/i,
+    definition: "Il calcio è un minerale presente nel sangue. Il referto ne riporta la concentrazione; il medico la legge insieme ad altri esami.",
+    reviewStatus: "draft-needs-clinical-review",
+  },
 ];
 
 export function findGlossaryEntry(nameRaw: string): GlossaryEntry | null {

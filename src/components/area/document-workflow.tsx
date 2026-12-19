@@ -9,6 +9,7 @@ import type { Explanation } from "@/domain/reporting/explanation-schema";
 import type { ReportEnrichment } from "@/domain/reporting/enrich";
 import { Facsimile, revealFacsimileLine } from "@/components/report/facsimile";
 import { VerificationList, isReadableObs } from "@/components/report/verification-list";
+import { fotoCaricata, fotoDiEsempio } from "@/components/report/ritaglio";
 import { ExplanationView } from "@/components/report/explanation-view";
 import { Stepper } from "@/components/report/stepper";
 import { INFORMATIVE_NOTE, coreService } from "@/domain/offerta";
@@ -316,6 +317,8 @@ export function DocumentWorkflow({ documentId, paidNote = "none" }: { documentId
   else phase = "service";
   const step = { reading: 0, verify: 1, service: 2, processing: 3, report: 4, error: 3 }[phase];
   const extracted = doc.extracted;
+  // 19/12/2026: ritaglio della riga accanto a ogni valore. Esempi: dal disegno del facsimile; foto caricate: dalla posizione letta nella foto.
+  const foto = !extracted ? null : extracted.isSynthetic ? fotoDiEsempio(extracted) : fotoCaricata(doc.id, extracted.sourceLines);
 
   return (
     <div>
@@ -397,6 +400,7 @@ export function DocumentWorkflow({ documentId, paidNote = "none" }: { documentId
               onSetAll={setConfirmed}
               onHighlight={setHighlight}
               onReveal={reveal}
+              foto={foto}
             />
             <div className="lg:sticky lg:top-28">
               <Facsimile doc={extracted} highlightLine={highlight} compact />
@@ -538,7 +542,7 @@ export function DocumentWorkflow({ documentId, paidNote = "none" }: { documentId
           </p>
           {/* Su schermi larghi il documento resta in vista mentre si legge: è l'ultimo blocco della colonna e si ferma in alto. */}
           <div className="mt-5 grid gap-8 sm:mt-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] xl:gap-10 [&>*]:min-w-0">
-            <ExplanationView explanation={readyReport.explanation} onReveal={reveal} enrichment={enrichment} />
+            <ExplanationView explanation={readyReport.explanation} onReveal={reveal} enrichment={enrichment} righe={extracted.sourceLines} dataReferto={extracted.reportDate} />
             <aside className="no-print flex flex-col gap-5" aria-label="Documento e download">
               <div id="scarica-riepilogo" className="form-card form-card-accent scroll-mt-28">
                 <h2 className="form-card-title">Il foglio per il medico</h2>

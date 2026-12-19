@@ -1,5 +1,6 @@
 "use client";
 
+import { fotoDiEsempio } from "@/components/report/ritaglio";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Download, Loader2, RotateCcw, ScanEye } from "lucide-react";
@@ -14,6 +15,8 @@ import { track } from "@/components/site/track";
 import { ProvaAvvisami } from "@/components/site/prova-avvisami";
 
 const DOC = lab001 as Omit<typeof lab001, "observations"> & { observations: VerifiableObservation[] };
+/** 19/12/2026: ritaglio della riga accanto a ogni valore, dalla «foto» disegnata dal facsimile. */
+const FOTO = fotoDiEsempio(DOC);
 const readable = isReadableObs;
 
 const STEPS = ["Documento", "Valori", "Spiegazione", "PDF"] as const;
@@ -200,7 +203,7 @@ export function DemoFlow({ vetrina = false, startHref = "/area-personale/nuovo" 
           </div>
 
           <div className="mt-8 grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-10 [&>*]:min-w-0">
-            <VerificationList observations={DOC.observations} confirmed={confirmed} onToggle={toggle} onSetAll={setConfirmed} onHighlight={setHighlight} onReveal={reveal} />
+            <VerificationList observations={DOC.observations} confirmed={confirmed} onToggle={toggle} onSetAll={setConfirmed} onHighlight={setHighlight} onReveal={reveal} foto={FOTO} />
 
             <div className="lg:sticky lg:top-28">
               <Facsimile highlightLine={highlight} compact />
@@ -262,7 +265,7 @@ export function DemoFlow({ vetrina = false, startHref = "/area-personale/nuovo" 
 
           {report.status === "ready" ? (
             <div className="mt-8 grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] xl:gap-10 [&>*]:min-w-0">
-              <ExplanationView explanation={report.explanation} onReveal={reveal} enrichment={report.guida ? { factors: {}, history: {}, guida: report.guida } : null} />
+              <ExplanationView explanation={report.explanation} onReveal={reveal} enrichment={report.guida ? { factors: {}, history: {}, guida: report.guida } : null} righe={DOC.sourceLines} dataReferto={DOC.reportDate} />
 
               {/* Su schermi larghi il documento resta in vista mentre si legge: è l'ultimo blocco della colonna e si ferma in alto. */}
               <aside className="flex flex-col gap-5" aria-label="Documento e download">

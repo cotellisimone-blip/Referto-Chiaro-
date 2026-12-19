@@ -103,8 +103,8 @@ describe("il Market", () => {
       const s = readFileSync(f, "utf8");
       expect(s, f).not.toMatch(/components\/market|content\/market|ScaffaleStrip|PRODOTTI_SCAFFALE/);
     }
-    // Dal report la scheda si apre con ?da=referto e lì i prodotti non si vedono.
-    expect(readFileSync("src/domain/reporting/guida-personale.ts", "utf8")).toContain("?da=referto");
+    // 15/12/2026: il report non porta più a nessuna scheda integratore (prima con ?da=referto, senza prodotti).
+    expect(readFileSync("src/domain/reporting/guida-personale.ts", "utf8")).not.toMatch(/\/integratori\//);
     // «Da dove parto?» lavora solo sui temi e sulle categorie: non legge mai un valore del referto.
     expect(readFileSync("src/components/market/da-dove-parto.tsx", "utf8")).not.toMatch(/domain\/reporting|components\/report|localStorage|sessionStorage|fetch\(/);
   });

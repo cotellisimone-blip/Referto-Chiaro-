@@ -16,6 +16,7 @@ import { PREFS_INIT_SCRIPT, THEME_COLOR } from "@/lib/prefs-init";
 import { mediciEnabled, videoconsultoEnabled } from "@/lib/medici";
 import "./globals.css";
 import "@/components/wow/wow.css";
+import "./rifinitura-leggibilita.css";
 
 const manrope = localFont({
   src: "./fonts/manrope-latin-wght-normal.woff2",

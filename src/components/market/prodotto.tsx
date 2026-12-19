@@ -110,7 +110,7 @@ export function ProdottoCard({ p, economico = false }: { p: ProdottoScaffale; ec
             <span className="sr-only"> su {dest.negozio} (si apre in un&apos;altra scheda)</span>
           </a>
           <p className="mk-shop">
-            su {dest.negozio} ·{" "}
+            <span>su {dest.negozio}</span>
             <a href={`/area-personale/promemoria?riordino=${p.id}`} className="mk-riordina" rel="nofollow">
               Ricordami di riordinare
             </a>

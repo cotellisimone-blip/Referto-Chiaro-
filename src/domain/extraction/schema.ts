@@ -32,7 +32,14 @@ export const ExtractedDocumentSchema = z.object({
   extractionVersion: z.string(),
   /** Righe del documento sorgente (per citazioni e facsimile). */
   sourceLines: z.array(
-    z.object({ page: z.number().int().positive(), line: z.number().int().positive(), text: z.string() }),
+    z.object({
+      page: z.number().int().positive(),
+      line: z.number().int().positive(),
+      text: z.string(),
+      /** 19/12/2026: posizione verticale della riga nella foto caricata (0 = alto, 1 = basso), per il ritaglio nella conferma. */
+      top: z.number().min(0).max(1).optional(),
+      bottom: z.number().min(0).max(1).optional(),
+    }),
   ),
   observations: z.array(ObservationSchema).min(1),
   notice: z.string(),

@@ -235,3 +235,75 @@ details[open] > .val-head .val-more svg { transform: rotate(180deg); }
   .report-print .range-bar > b { border: 2px solid #0c3340; box-shadow: none; }
   .report-print .range-bar > b.out { border-width: 5px; }
 }
+
+/* 15/12/2026 — sezione «Capisci» rifatta: lettura in tre livelli, riassunto del codice, «Quando non aspettare», «E adesso?». */
+.glance-riassunto { margin-top: 0.5rem; font-size: 1.125rem; font-weight: 600; line-height: 1.45; color: var(--color-ink-soft); }
+.glance-allin { padding: 0.875rem 1rem; border-radius: 1.25rem; background: var(--color-paper); border: 1px solid var(--color-line); font-weight: 700; }
+.glance-allin .pos-ico { color: var(--color-teal-deep); background: var(--color-mist); }
+.glance-allin-d { display: block; margin-top: 0.25rem; font-size: 1.0625rem; font-weight: 500; color: var(--color-ink-soft); }
+.ascolta { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; margin-top: 0.75rem; padding: 0 1.125rem; border-radius: 999px; background: var(--color-strong); color: var(--color-on-strong); font-size: 1rem; font-weight: 700; }
+.ascolta[aria-pressed="true"] { background: var(--color-warn); color: var(--color-paper); }
+.urgenza { display: flex; align-items: flex-start; gap: 0.75rem; border-radius: var(--radius-lg); border: 1px solid color-mix(in srgb, var(--color-danger) 30%, transparent); background: color-mix(in srgb, var(--color-danger) 6%, var(--color-paper)); padding: 0.875rem 1rem; font-size: 1.0625rem; line-height: 1.45; color: var(--color-ink); }
+.urgenza b { font-weight: 800; }
+.urgenza-ic { width: 1.375rem; height: 1.375rem; flex-shrink: 0; margin-top: 0.125rem; color: var(--color-danger); }
+.val-frase { display: block; margin-top: 0.875rem; font-size: 1.125rem; font-weight: 600; line-height: 1.45; color: var(--color-ink); }
+.val-segno { display: block; margin-top: 0.375rem; font-size: 1rem; color: var(--color-ink-soft); }
+.val-liv { font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-teal-deep); margin-bottom: 0.375rem; }
+.val-unita { display: flex; align-items: flex-start; gap: 0.5rem; margin-top: 0.25rem; font-size: 1.0625rem; color: var(--color-ink-soft); }
+.val-unita b { color: var(--color-ink); }
+.dopo { border-radius: var(--radius-xl); padding: 1.5rem 1.25rem; background: linear-gradient(165deg, var(--color-tint-capisci), var(--color-paper) 75%); border: 1px solid color-mix(in srgb, var(--color-sage) 24%, transparent); }
+.dopo-t { margin-top: 0.5rem; font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; color: var(--color-ink); }
+.dopo-passi { display: grid; gap: 0.75rem; margin-top: 1rem; }
+.dopo-passi li { display: flex; gap: 0.875rem; align-items: flex-start; border-radius: 1.125rem; background: var(--color-paper); border: 1px solid var(--color-line); padding: 0.875rem 1rem; }
+.dopo-passi b { display: block; font-size: 1.125rem; font-weight: 800; color: var(--color-ink); line-height: 1.3; }
+.dopo-passi li > span:last-child > span { display: block; margin-top: 0.125rem; font-size: 1.0625rem; color: var(--color-ink-soft); }
+.dopo-n { display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; flex-shrink: 0; border-radius: 999px; background: var(--color-strong); color: var(--color-on-strong); font-weight: 800; }
+.prelievo { margin-top: 1rem; border-radius: 1.125rem; border: 1px dashed color-mix(in srgb, var(--color-sage) 50%, transparent); padding: 1rem; background: var(--color-paper); }
+.prelievo-t { display: flex; align-items: center; gap: 0.5rem; font-size: 1.125rem; font-weight: 800; color: var(--color-ink); }
+.prelievo ul { display: grid; gap: 0.625rem; margin-top: 0.75rem; }
+.prelievo li { display: grid; gap: 0.125rem; font-size: 1.0625rem; }
+.prelievo-n { display: inline-flex; align-items: center; gap: 0.375rem; font-weight: 800; color: var(--color-ink); }
+.prelievo-d { font-weight: 700; color: var(--color-teal-deep); }
+.prelievo-f, .prelievo-note { color: var(--color-ink-soft); }
+.prelievo-note { margin-top: 0.75rem; font-size: 1rem; }
+@media (min-width: 640px) {
+  .dopo { padding: 2rem; }
+  .dopo-passi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.prelievo summary { cursor: pointer; list-style: none; min-height: 2.75rem; }
+.prelievo summary::-webkit-details-marker { display: none; }
+.prelievo-sum { display: block; margin-top: 0.25rem; font-size: 1rem; font-weight: 600; color: var(--color-ink-soft); }
+.prelievo-ico { margin-left: auto; transition: transform 200ms ease-out; }
+.prelievo[open] .prelievo-ico { transform: rotate(180deg); }
+.prelievo .prelievo-t { align-items: flex-start; }
+@media (max-width: 639.98px) {
+  .dopo { padding: 1.25rem 1rem; }
+  .dopo-t { font-size: 1.5rem; }
+  .dopo-passi { gap: 0.5rem; }
+  .dopo-passi li { padding: 0.75rem 0.875rem; gap: 0.75rem; }
+  .dopo-n { width: 2rem; height: 2rem; }
+}
+
+/* 19/12/2026 · valori critici scritti dal laboratorio (valori-critici.ts): riquadro in cima e riga nella scheda */
+.critico-lab { border-radius: var(--radius-xl); border: 2px solid color-mix(in srgb, var(--color-danger) 55%, transparent); background: color-mix(in srgb, var(--color-danger) 8%, var(--color-paper)); padding: 1rem 1.125rem 1.125rem; color: var(--color-ink); }
+.critico-lab-t { display: flex; align-items: flex-start; gap: 0.625rem; font-size: 1.1875rem; font-weight: 800; line-height: 1.3; }
+.critico-lab-ic { width: 1.5rem; height: 1.5rem; flex-shrink: 0; margin-top: 0.0625rem; color: var(--color-danger); }
+.critico-lab-list { margin-top: 0.625rem; display: grid; gap: 0.375rem; font-size: 1.0625rem; line-height: 1.45; }
+.critico-lab-list b { font-weight: 800; }
+.critico-lab-src { margin-left: 0.5rem; display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.375rem; border-radius: 999px; background: var(--color-paper); padding: 0 0.875rem; font-size: 0.9375rem; font-weight: 700; color: var(--color-teal-deep); vertical-align: middle; }
+.critico-lab-d { margin-top: 0.625rem; font-size: 1rem; line-height: 1.5; color: var(--color-ink-soft); }
+.critico-lab-cosa { margin-top: 0.5rem; font-size: 1.0625rem; font-weight: 800; line-height: 1.45; }
+.val-critico { display: block; margin-top: 0.5rem; border-left: 3px solid var(--color-danger); padding-left: 0.625rem; font-size: 1rem; line-height: 1.45; color: var(--color-ink); }
+.val-critico b { font-weight: 800; }
+
+/* 19/12/2026 · grafico nel tempo dentro la scheda (serie-della-scheda.ts, stesso disegno di «nel tempo») */
+.val-trend { margin-top: 0.25rem; }
+.val-trend .trend-plot { height: 7.5rem; margin-top: 1.75rem; }
+.val-trend-d { margin-top: 0.375rem; font-size: 1rem; line-height: 1.5; color: var(--color-ink-soft); }
+
+/* 19/12/2026 · ritaglio della riga nella foto del referto, nella conferma (ritaglio.tsx) */
+.ritaglio { margin: 0.75rem 0 0; }
+.ritaglio-box { overflow-x: auto; overflow-y: hidden; width: 100%; border-radius: 0.625rem; border: 1.5px solid color-mix(in srgb, var(--color-teal) 35%, var(--color-line)); background: #fbf8f1; overscroll-behavior-x: contain; }
+.ritaglio-in { overflow: hidden; width: max(100%, 30rem); }
+.ritaglio-box img { display: block; width: 100%; max-width: none; height: auto; user-select: none; }
+.ritaglio figcaption { margin-bottom: 0.375rem; font-size: 0.9375rem; font-weight: 600; line-height: 1.4; color: var(--color-ink-soft); }

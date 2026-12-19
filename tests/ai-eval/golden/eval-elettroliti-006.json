@@ -1,0 +1,90 @@
+{
+  "schemaVersion": "1.0",
+  "sourceDocumentId": "eval-elettroliti-006",
+  "sourceVerified": true,
+  "summary": "Questo documento riporta 4 valori di laboratorio che hai confermato. Qui trovi i numeri esattamente come sono stampati e una spiegazione generale dei termini. Il riepilogo non valuta la tua situazione clinica.",
+  "items": [
+    {
+      "sourceObservationId": "obs-01",
+      "nameExact": "Sodio",
+      "originalValueExact": "141",
+      "originalUnitExact": "mmol/L",
+      "originalReferenceExact": "136 - 145",
+      "plainLanguageDefinition": "Il sodio è un sale minerale presente nel sangue. Il referto ne riporta la concentrazione al momento del prelievo.",
+      "printedRangeNote": "Il numero riportato rientra nei valori di riferimento stampati dal laboratorio.",
+      "sourceCitation": {
+        "page": 1,
+        "line": 4,
+        "excerpt": "Sodio               141         mmol/L     136 - 145"
+      },
+      "interpretationType": "general-term-definition",
+      "limits": "Il significato per la singola persona va discusso con il medico."
+    },
+    {
+      "sourceObservationId": "obs-02",
+      "nameExact": "Potassio",
+      "originalValueExact": "4,3",
+      "originalUnitExact": "mmol/L",
+      "originalReferenceExact": "3,5 - 5,1",
+      "plainLanguageDefinition": "Il potassio è un sale minerale presente nel sangue, importante per il funzionamento di nervi e muscoli, cuore compreso. Il referto ne riporta la concentrazione.",
+      "printedRangeNote": "Il numero riportato rientra nei valori di riferimento stampati dal laboratorio.",
+      "sourceCitation": {
+        "page": 1,
+        "line": 5,
+        "excerpt": "Potassio            4,3         mmol/L     3,5 - 5,1"
+      },
+      "interpretationType": "general-term-definition",
+      "limits": "Il significato per la singola persona va discusso con il medico."
+    },
+    {
+      "sourceObservationId": "obs-03",
+      "nameExact": "Cloro",
+      "originalValueExact": "99",
+      "originalUnitExact": "mmol/L",
+      "originalReferenceExact": "98 - 107",
+      "plainLanguageDefinition": "Il cloro è un sale minerale presente nel sangue, che il laboratorio misura di solito insieme a sodio e potassio.",
+      "printedRangeNote": "Il numero riportato rientra nei valori di riferimento stampati dal laboratorio.",
+      "sourceCitation": {
+        "page": 1,
+        "line": 6,
+        "excerpt": "Cloro               99          mmol/L     98 - 107"
+      },
+      "interpretationType": "general-term-definition",
+      "limits": "Il significato per la singola persona va discusso con il medico."
+    },
+    {
+      "sourceObservationId": "obs-04",
+      "nameExact": "Calcio totale",
+      "originalValueExact": "9,6",
+      "originalUnitExact": "mg/dL",
+      "originalReferenceExact": "8,6 - 10,2",
+      "plainLanguageDefinition": "Il calcio è un minerale presente nel sangue. Il referto ne riporta la concentrazione; il medico la legge insieme ad altri esami.",
+      "printedRangeNote": "Il numero riportato rientra nei valori di riferimento stampati dal laboratorio.",
+      "sourceCitation": {
+        "page": 1,
+        "line": 7,
+        "excerpt": "Calcio totale       9,6         mg/dL      8,6 - 10,2"
+      },
+      "interpretationType": "general-term-definition",
+      "limits": "Il significato per la singola persona va discusso con il medico."
+    }
+  ],
+  "excludedObservations": [
+    {
+      "id": "obs-05",
+      "nameExact": "Magnesio",
+      "reason": "Termine non presente nel glossario revisionabile."
+    }
+  ],
+  "questionsForDoctor": [
+    "Quali informazioni sulla mia storia e sul mio stato di salute servono per leggere correttamente questi risultati?",
+    "Ci sono valori che secondo lei è utile approfondire o confrontare con esami precedenti?",
+    "C'è qualcosa che dovrei chiarire o portare alla prossima visita?"
+  ],
+  "limitations": [
+    "Spiegazione informativa e non clinica: non sostituisce la diagnosi o le indicazioni del medico.",
+    "Gli intervalli sono quelli stampati dal laboratorio sul documento e non sono valori universali.",
+    "In caso di urgenza non usare questo servizio: in Italia chiama il 112."
+  ],
+  "modelAndPromptVersion": "deterministic-demo-v1+policy-informativa-v1"
+}
