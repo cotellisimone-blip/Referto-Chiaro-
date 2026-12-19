@@ -205,6 +205,7 @@ export default function LetturaRefertiPage() {
                 <li>Che cosa può cambiare un esame, in generale</li>
                 <li>Come prepararti al prossimo prelievo</li>
                 <li>Le domande da fare al medico</li>
+                <li>Se il laboratorio ha scritto «valore critico»: te lo mettiamo in cima, con che cosa fare</li>
               </ul>
             </div>
             <div className="cx-no">
@@ -216,7 +217,7 @@ export default function LetturaRefertiPage() {
                 <li>Se hai una malattia</li>
                 <li>Che cosa prendere: farmaci, integratori, diete</li>
                 <li>Se e quando ripetere un esame</li>
-                <li>Se una cosa è urgente</li>
+                <li>Se una cosa è urgente, quando il laboratorio non lo ha scritto</li>
               </ul>
               <p className="cx-no-nota">La spiegazione la scrive un sistema automatico; i numeri restano quelli del tuo referto, confermati da te. Non legge immagini diagnostiche, referti istologici o genetici, e non collega i tuoi numeri a prodotti o diete.</p>
             </div>

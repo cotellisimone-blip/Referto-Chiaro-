@@ -4,6 +4,9 @@ export interface SourceLine {
   page: number;
   line: number;
   text: string;
+  /** Solo per foto lette con la trascrizione: posizione verticale della riga nella foto (0 = alto, 1 = basso). */
+  top?: number;
+  bottom?: number;
 }
 
 /**

@@ -2,6 +2,7 @@
 
 import { clsx } from "clsx";
 import { AlertTriangle, CheckCheck, ScanEye } from "lucide-react";
+import { RitaglioRiga, type FotoDelReferto } from "@/components/report/ritaglio";
 
 export interface VerifiableObservation {
   id: string;
@@ -27,7 +28,10 @@ export function VerificationList({
   onSetAll,
   onHighlight,
   onReveal,
+  foto,
 }: {
+  /** 19/12/2026: la foto del referto, per mostrare accanto a ogni valore il ritaglio della sua riga. */
+  foto?: FotoDelReferto | null;
   observations: VerifiableObservation[];
   confirmed: string[];
   onToggle: (id: string) => void;
@@ -89,6 +93,7 @@ export function VerificationList({
                       Intervallo stampato: <span className="tabular text-ink-soft">{o.referenceRaw ?? "non riportato"}</span>
                     </span>
                   </label>
+                  {ok && foto ? <RitaglioRiga foto={foto} riga={o.sourceLine} nome={o.nameRaw} /> : null}
                   {/* Su computer il documento è accanto e la riga si accende al passaggio; su telefono e tablet la si raggiunge con un tocco. */}
                   <p id={`${inputId}-src`} className="mt-2 text-[0.9375rem] text-muted">
                     <span className="hidden items-center gap-1.5 lg:inline-flex">

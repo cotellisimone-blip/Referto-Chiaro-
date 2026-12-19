@@ -30,6 +30,7 @@ export const CASES: EvalCase[] = [
   fromFixture("demo-referto-tiroide-003", "Tiroide"),
   fromFixture("demo-referto-lipidico-004", "Profilo lipidico"),
   fromFixture("demo-referto-epatico-005", "Funzione epatica"),
+  fromFixture("demo-referto-elettroliti-006", "Elettroliti con una nota «valore critico» del laboratorio"),
   {
     id: "eval-elettroliti-006",
     description: "Elettroliti, colonne con tabulazioni miste",

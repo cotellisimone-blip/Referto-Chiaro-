@@ -4,6 +4,7 @@ import emocromo002 from "./referto-emocromo-002.json";
 import tiroide003 from "./referto-tiroide-003.json";
 import lipidico004 from "./referto-lipidico-004.json";
 import epatico005 from "./referto-epatico-005.json";
+import elettroliti006 from "./referto-elettroliti-006.json";
 import storicoIo2023 from "./storico/storico-io-2023.json";
 import storicoIo2024 from "./storico/storico-io-2024.json";
 import storicoIo2025 from "./storico/storico-io-2025.json";
@@ -17,7 +18,7 @@ import storicoLucia202609 from "./storico/storico-lucia-2026-09.json";
  * Non esiste alcun percorso per caricare un documento reale in demo.
  */
 const FIXTURES: Record<string, ExtractedDocument> = Object.fromEntries(
-  [lab001, emocromo002, tiroide003, lipidico004, epatico005].map((f) => [f.documentId, ExtractedDocumentSchema.parse(f)]),
+  [lab001, emocromo002, tiroide003, lipidico004, epatico005, elettroliti006].map((f) => [f.documentId, ExtractedDocumentSchema.parse(f)]),
 );
 
 /**
@@ -55,6 +56,8 @@ export function listSyntheticSamples(): SyntheticSample[] {
     [tiroide003.documentId]: "TSH, FT4, FT3 e un anticorpo coperto da un timbro.",
     [lipidico004.documentId]: "Colesterolo totale, HDL, LDL, trigliceridi e glicemia di maggio: utile per il confronto.",
     [epatico005.documentId]: "Transaminasi, gamma GT, bilirubina, fosfatasi alcalina, albumina.",
+    // 19/12/2026: mostra il riquadro dei valori che il laboratorio stesso segna come critici.
+    [elettroliti006.documentId]: "Sodio, potassio, cloro, calcio. Il laboratorio ha scritto «valore critico» accanto a un numero.",
   };
   return Object.values(FIXTURES).map((d) => ({
     id: d.documentId,

@@ -1,4 +1,5 @@
 import { PDFDocument, StandardFonts, rgb, degrees, type PDFFont, type PDFPage } from "pdf-lib";
+import { CRITICO_TESTO, segnalazioniCritiche } from "./valori-critici";
 import fontkit from "@pdf-lib/fontkit";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -217,7 +218,12 @@ export async function renderReportPdf(args: {
         : "";
     const watchLabel = watch.length ? "Da chiedere al medico: " : "";
     const watchLines = watchText ? wrap(watchLabel + watchText, sans, 11, innerW - 6) : [];
-    const note = "Confronto tra i numeri e i valori di riferimento stampati sul referto: non è una valutazione clinica. Se adesso stai male, chiama il 112.";
+    // 19/12/2026: le parole «valore critico» scritte dal laboratorio entrano anche nel foglio per il medico (valori-critici.ts).
+    const critici = segnalazioniCritiche(
+      exp.items.map((it) => ({ id: it.sourceObservationId, nome: it.nameExact, pagina: it.sourceCitation.page, riga: it.sourceCitation.line, testo: it.sourceCitation.excerpt })),
+      doc.sourceLines,
+    );
+    const note = `${critici.length ? `${critici.map((c) => `${c.nome}: il laboratorio ha scritto «${c.paroleDelLaboratorio}»`).join("; ")}. ${CRITICO_TESTO.cosaFare} ` : ""}Confronto tra i numeri e i valori di riferimento stampati sul referto: non è una valutazione clinica.${critici.length ? "" : " Se adesso stai male, chiama il 112."}`;
     const noteLines = wrap(note, sans, 10.5, innerW);
     const boxH = 36 + headline.length * 19 + (watchLines.length ? 6 + watchLines.length * 16 : 0) + 10 + noteLines.length * 14;
     ctx.page.drawRectangle({ x: M, y: ctx.y - boxH, width: CONTENT_W, height: boxH, color: MIST, borderColor: LINE, borderWidth: 0.6 });

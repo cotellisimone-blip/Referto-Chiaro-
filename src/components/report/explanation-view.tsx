@@ -11,6 +11,9 @@ import { reportGlance, segnoDelLaboratorio, type ItemGlance } from "@/domain/rep
 import { DOMANDE_IN_PIU, E_ADESSO, QUANDO_NON_ASPETTARE, prossimoPrelievo, spiegaUnita } from "@/domain/reporting/dopo-il-referto";
 import { Ascolta } from "@/components/report/ascolta";
 import { GuidaPersonaleView } from "@/components/report/guida-personale-view";
+import { CRITICO_TESTO, segnalazioniCritiche, type RigaSorgente } from "@/domain/reporting/valori-critici";
+import { serieDellaScheda } from "@/domain/reporting/serie-della-scheda";
+import { TrendChart } from "@/components/famiglia/trend-chart";
 
 const fmtDate = (d: string) => new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(d + "T00:00:00Z"));
 
@@ -57,8 +60,32 @@ export function PositionLabel({ glance, className }: { glance: ItemGlance; class
  *   (già aperta per i valori fuori dall'intervallo) · 3 domande per il medico · 4 limiti.
  * La posizione è un confronto tra numeri fatto dal codice (`glance.ts`), non un giudizio clinico.
  */
-export function ExplanationView({ explanation, onReveal, enrichment }: { explanation: Explanation; onReveal: (line: number) => void; enrichment?: ReportEnrichment | null }) {
+export function ExplanationView({
+  explanation,
+  onReveal,
+  enrichment,
+  righe,
+  dataReferto,
+}: {
+  explanation: Explanation;
+  onReveal: (line: number) => void;
+  enrichment?: ReportEnrichment | null;
+  /** Righe del documento: servono a leggere le note del laboratorio sotto un valore (valori critici). */
+  righe?: RigaSorgente[];
+  /** Data del prelievo di questo referto: è l'ultimo punto del grafico nel tempo dentro la scheda. */
+  dataReferto?: string;
+}) {
   const glance = useMemo(() => reportGlance(explanation), [explanation]);
+  // 19/12/2026: solo parole scritte dal laboratorio, mai una soglia nostra (valori-critici.ts).
+  const critici = useMemo(
+    () =>
+      segnalazioniCritiche(
+        explanation.items.map((it) => ({ id: it.sourceObservationId, nome: it.nameExact, pagina: it.sourceCitation.page, riga: it.sourceCitation.line, testo: it.sourceCitation.excerpt })),
+        righe ?? [],
+      ),
+    [explanation, righe],
+  );
+  const criticoPer = new Map(critici.map((c) => [c.id, c]));
   const watch = glance.ordered.filter((r) => isOut(r.glance));
   const prelievo = useMemo(() => prossimoPrelievo(explanation.items), [explanation]);
   // 15/12/2026: il riassunto lo scrive il codice, con i conteggi; il testo dell'AI resta nel PDF e nei dati.
@@ -85,6 +112,26 @@ export function ExplanationView({ explanation, onReveal, enrichment }: { explana
 
   return (
     <div className="space-y-6">
+      {critici.length ? (
+        <aside className="critico-lab" role="alert" aria-labelledby="critico-t" data-testid="valore-critico-lab">
+          <p id="critico-t" className="critico-lab-t">
+            <Phone aria-hidden className="critico-lab-ic" /> {CRITICO_TESTO.titolo(critici.length)}
+          </p>
+          <ul className="critico-lab-list">
+            {critici.map((c) => (
+              <li key={c.id}>
+                <b>{c.nome}</b>: «{c.paroleDelLaboratorio}»
+                <button type="button" className="critico-lab-src" onClick={() => onReveal(c.riga)}>
+                  <ScanEye aria-hidden className="h-4 w-4" /> riga {c.riga}
+                  <span className="sr-only"> del documento</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="critico-lab-d">{CRITICO_TESTO.spiegazione}</p>
+          <p className="critico-lab-cosa">{CRITICO_TESTO.cosaFare}</p>
+        </aside>
+      ) : null}
       <section className="glance" aria-labelledby="colpo-titolo" data-testid="colpo-occhio">
         <p className="eyebrow">A colpo d&apos;occhio</p>
         <h2 id="colpo-titolo" className="glance-title">
@@ -211,6 +258,11 @@ export function ExplanationView({ explanation, onReveal, enrichment }: { explana
                     </span>
                     <RangeBar glance={g} className="mt-3.5" />
                     <span className="val-frase" data-testid="frase-livello-1">{g.frase}</span>
+                    {criticoPer.get(id) ? (
+                      <span className="val-critico" data-testid="val-critico">
+                        Il laboratorio ha scritto: <b>«{criticoPer.get(id)!.paroleDelLaboratorio}»</b>
+                      </span>
+                    ) : null}
                     {segno ? (
                       <span className="val-segno">
                         Sul foglio il laboratorio ha messo accanto a questo valore il segno <b>«{segno}»</b>.
@@ -247,6 +299,19 @@ export function ExplanationView({ explanation, onReveal, enrichment }: { explana
                         <p className="flex items-center gap-2 font-semibold text-ink">
                           <History aria-hidden className="h-5 w-5 text-teal" /> Nei tuoi referti precedenti
                         </p>
+                        {(() => {
+                          const serie = serieDellaScheda(it, enrichment.history[id], dataReferto);
+                          if (!serie) return null;
+                          return (
+                            <div className="val-trend" data-testid="grafico-scheda">
+                              <TrendChart series={serie} compact />
+                              <p className="val-trend-d">
+                                {serie.changeText}
+                                {serie.band ? <> La fascia colorata sono i valori di riferimento del laboratorio ({serie.band.raw}).</> : <> I valori di riferimento non sono uguali in tutti i referti, quindi la fascia non è disegnata.</>}
+                              </p>
+                            </div>
+                          );
+                        })()}
                         <ul className="mt-1 space-y-0.5 text-[1.0625rem] text-ink-soft">
                           {enrichment.history[id].map((p) => (
                             <li key={p.documentId + p.reportDate}>
