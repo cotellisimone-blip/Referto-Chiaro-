@@ -825,3 +825,25 @@ INSERT INTO schema_migrations(version) VALUES (18) ON CONFLICT DO NOTHING;
 ALTER TABLE diary_entries DROP CONSTRAINT IF EXISTS diary_entries_diary_check;
 ALTER TABLE diary_entries ADD CONSTRAINT diary_entries_diary_check CHECK (diary IN ('pressione', 'glicemia', 'cefalea', 'sonno', 'peso', 'respiro', 'intestino', 'stress', 'movimento'));
 INSERT INTO schema_migrations(version) VALUES (19) ON CONFLICT DO NOTHING;
+
+-- ---------------------------------------------------------------------------
+-- Schema v20 (19/12/2026): le notifiche sul telefono per i promemoria (lo spazio personale come app).
+--  * push_subscriptions: l'indirizzo di consegna che il browser dà quando la persona dice «Avvisami sul telefono».
+--    Nessun dato sanitario: la notifica dice solo che c'è un promemoria e quando.
+--  * reminders.push_sent_at: come email_sent_at, una notifica sola per promemoria.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS push_subscriptions (
+  id uuid PRIMARY KEY,
+  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  endpoint text NOT NULL UNIQUE CHECK (char_length(endpoint) BETWEEN 10 AND 1000),
+  p256dh text NOT NULL CHECK (char_length(p256dh) <= 200),
+  auth text NOT NULL CHECK (char_length(auth) <= 100),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS push_subscriptions_user_idx ON push_subscriptions(user_id);
+GRANT SELECT, INSERT, UPDATE, DELETE ON push_subscriptions TO app_rls;
+ALTER TABLE push_subscriptions ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS push_subscriptions_owner ON push_subscriptions;
+CREATE POLICY push_subscriptions_owner ON push_subscriptions USING (user_id = NULLIF(current_setting('app.user_id', true), '')::uuid) WITH CHECK (user_id = NULLIF(current_setting('app.user_id', true), '')::uuid);
+ALTER TABLE reminders ADD COLUMN IF NOT EXISTS push_sent_at timestamptz;
+INSERT INTO schema_migrations(version) VALUES (20) ON CONFLICT DO NOTHING;

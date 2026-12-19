@@ -265,7 +265,7 @@ test.describe("percorsi A e D", () => {
     await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1440, height: 900 });
     await page.goto("/area-personale");
     const nav = page.getByRole("navigation", { name: "Area personale" }).last();
-    for (const label of isMobile ? ["Referti", "Numeri", "Famiglia", "Agenda"] : ["I miei documenti e report", "Nel tempo", "La famiglia", "Promemoria", "Dossier", "Pagamenti"]) await expect(nav.getByRole("link", { name: label })).toBeVisible();
+    for (const label of isMobile ? ["Referti", "Quadro", "Famiglia", "Agenda"] : ["I miei documenti e report", "Nel tempo", "La famiglia", "Promemoria", "Dossier", "Pagamenti"]) await expect(nav.getByRole("link", { name: label })).toBeVisible();
     for (const label of ["Medico", "Pareri", "Visite e videoconsulti", "I miei pareri"]) await expect(page.getByRole("link", { name: label, exact: true })).toHaveCount(0);
     for (const [path, h] of [["/area-personale/promemoria", /Le prossime cose da fare/], ["/area-personale/ordini", "Pagamenti"]] as const) {
       await page.goto(path);

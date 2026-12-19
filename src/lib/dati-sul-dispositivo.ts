@@ -13,6 +13,9 @@ export const DATI_SUL_DISPOSITIVO: { key: string; cosa: string; sanitario: boole
   { key: "rc-size", cosa: "La dimensione del testo («Aa»)", sanitario: false },
   // 5/12/2026 («20 punti»): «No, grazie» all'icona sul telefono.
   { key: "cp-installa-no", cosa: "Se hai detto «No, grazie» all'icona di Cura Privata sul telefono", sanitario: false },
+  // 19/12/2026 (lo spazio personale come app): la copia per usarlo senza rete e le notifiche già mostrate.
+  { key: "cp-copia-telefono", cosa: "Se hai acceso «Tieni una copia sul telefono» (la copia vera è nella memoria dell'app e si cancella con questa voce)", sanitario: true },
+  { key: "cp-notificati", cosa: "Quali promemoria ti abbiamo già segnalato con una notifica (solo un numero, non il titolo)", sanitario: false },
 ];
 
 /** Cancella dal browser tutto ciò che il sito vi ha salvato. Restituisce quante voci c'erano. */
@@ -24,6 +27,7 @@ export function cancellaDatiSulDispositivo(): number {
       localStorage.removeItem(key);
     }
     sessionStorage.removeItem("rc-demo-v1");
+    cancellaCopiaApp();
     sessionStorage.removeItem("cp-ab-home");
   } catch {
     // Archiviazione del browser bloccata: non c'è niente da cancellare.
@@ -35,7 +39,21 @@ export function cancellaDatiSulDispositivo(): number {
 export function cancellaDatiSanitariSulDispositivo(): void {
   try {
     for (const { key, sanitario } of DATI_SUL_DISPOSITIVO) if (sanitario) localStorage.removeItem(key);
+    cancellaCopiaApp();
   } catch {
     // Archiviazione del browser bloccata.
+  }
+}
+
+/**
+ * 19/12/2026: la copia dei dati dell'area tenuta dall'app per l'uso senza rete (public/sw.js) si cancella insieme al
+ * resto: un messaggio al service worker (che toglie anche le pagine dell'area) e la cancellazione diretta della copia.
+ */
+function cancellaCopiaApp(): void {
+  try {
+    navigator.serviceWorker?.controller?.postMessage({ tipo: "cancella" });
+    if (typeof caches !== "undefined") void caches.delete("cp-dati");
+  } catch {
+    // Nessun service worker: non c'è nessuna copia.
   }
 }

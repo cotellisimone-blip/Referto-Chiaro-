@@ -61,7 +61,7 @@ test("gli indirizzi dei servizi con un medico portano alla sezione Medici, «In 
   await expect(fatto).toBeFocused();
 });
 
-test("un'offerta sola: in Prezzi c'è «Capisci il tuo referto», i servizi con un medico solo come «presto»", async ({ page }) => {
+test("un'offerta sola: in Prezzi c'è «Capisci il referto», i servizi con un medico solo come «presto»", async ({ page }) => {
   // 17/11/2026 (punto 1): senza medici «Servizi» non è una pagina a sé, porta alla home con le tre sezioni.
   const res = await page.request.get("/servizi", { maxRedirects: 0 });
   expect(res.status()).toBe(307);

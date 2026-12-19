@@ -12,13 +12,22 @@ export class ApiError extends Error {
 }
 
 export async function api<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
-  const res = await fetch(path, {
-    method: init?.method ?? "GET",
-    headers: init?.body !== undefined ? { "Content-Type": "application/json" } : undefined,
-    body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,
-    cache: "no-store",
-    credentials: "same-origin",
-  });
+  let res: Response;
+  try {
+    res = await fetch(path, {
+      method: init?.method ?? "GET",
+      headers: init?.body !== undefined ? { "Content-Type": "application/json" } : undefined,
+      body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,
+      cache: "no-store",
+      credentials: "same-origin",
+    });
+  } catch {
+    // 19/12/2026: senza rete il messaggio lo dice, invece di un errore generico.
+    throw new ApiError(0, "offline", "Sei senza rete. Quando torna la connessione, riprova.");
+  }
+  // 19/12/2026 (lo spazio personale come app): la risposta viene dalla copia sul telefono (public/sw.js).
+  const copia = res.headers.get("x-cp-copia");
+  if (copia && typeof window !== "undefined") window.dispatchEvent(new CustomEvent("cp-copia", { detail: copia }));
   const data = (await res.json().catch(() => ({}))) as { error?: string; message?: string } & T;
   if (!res.ok) {
     if (res.status === 401 && typeof window !== "undefined") {

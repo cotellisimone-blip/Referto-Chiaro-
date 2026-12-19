@@ -61,7 +61,7 @@ const FAQ_CON_MEDICI: FaqItem[] = [
   {
     topic: "medico",
     q: "Come funziona il secondo parere?",
-    a: "È la prestazione di uno specialista abilitato, non una risposta automatica, su un quesito circoscritto. Lo specialista esamina i documenti, può chiedere integrazioni o non accettare il caso, senza addebito. Se lo accetta ricevi un parere scritto e firmato entro 5 giorni lavorativi, nella tua area personale: ti avvisiamo per email, senza dati sanitari nel messaggio. Oggi si può provare solo nella demo, con dati inventati.",
+    a: "È la prestazione di uno specialista abilitato, non una risposta automatica, su un quesito circoscritto. Lo specialista esamina i documenti, può chiedere integrazioni o non accettare il caso, senza addebito. Se lo accetta ricevi un parere scritto e firmato entro 5 giorni lavorativi, nel tuo spazio: ti avvisiamo per email, senza dati sanitari nel messaggio. Oggi si può provare solo nella demo, con dati inventati.",
   },
   {
     topic: "medico",

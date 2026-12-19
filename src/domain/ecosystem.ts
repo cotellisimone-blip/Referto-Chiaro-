@@ -25,7 +25,7 @@ export const STATUS_LABEL: Record<EcosystemStatus, string> = {
 export const ECOSYSTEM: EcosystemService[] = [
   {
     id: "referti",
-    name: "Capisci il tuo referto",
+    name: "Capisci il referto",
     short: "Le sigle e i valori del referto di laboratorio spiegati in parole semplici, con le domande da portare al medico.",
     href: "/lettura-referti",
     status: "demo",

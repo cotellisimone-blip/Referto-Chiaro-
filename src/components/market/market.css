@@ -405,3 +405,10 @@
 .mk-criteri h2{display:flex;align-items:center;gap:.5rem;margin:0}
 .mk-criteri h2 svg{width:1.2rem;height:1.2rem;color:var(--mk-gold)}
 .mk-criteri ol{margin:.8rem 0 0;padding-left:1.3rem;display:grid;gap:.4rem;line-height:1.55}
+/* 19/12/2026 (velocità sul telefono): il Market ha 21 categorie. Quelle fuori dallo schermo il browser non le disegna
+   finché non ci si avvicina: stessa pagina, stessi contenuti, molto meno lavoro all'apertura. Le misure di riserva sono
+   quelle reali (circa 2 100 px su telefono, 900 px su computer): i salti alle ancore restano precisi. */
+.mk-cat{content-visibility:auto;contain-intrinsic-size:auto 2100px}
+@media (min-width:640px){.mk-cat{contain-intrinsic-size:auto 1500px}}
+@media (min-width:1024px){.mk-cat{contain-intrinsic-size:auto 900px}}
+@media print{.mk-cat{content-visibility:visible}}

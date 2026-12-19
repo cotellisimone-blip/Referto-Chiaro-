@@ -6,7 +6,7 @@ import { GIORNI_MAX, quotaCents, totaleMinCents } from "@/domain/secondo-parere/
  * ordini leggono da qui. Per cambiare un prezzo si cambia una variabile d'ambiente, non decine di componenti.
  *
  * Listino «Evoluzione v2» indicato dal titolare l'11/11/2026 (sostituisce 49/89/149 del 9/11):
- * - Capisci il tuo referto: primo referto 2,90 € (una volta per cliente), poi 7,90 €. Digitale e automatico,
+ * - Capisci il referto: primo referto 2,90 € (una volta per cliente), poi 7,90 €. Digitale e automatico,
  *   NESSUNA revisione umana.
  * - Parla con un medico: 79 €, medico di medicina generale/internista di orientamento.
  * - Chiedi un secondo parere: da 149 €, specialista della disciplina appropriata.
@@ -72,7 +72,7 @@ export const CORE_SERVICES: CoreService[] = [
   {
     id: "capisci",
     verb: "Capisci.",
-    name: "Capisci il tuo referto",
+    name: "Capisci il referto",
     oneLiner: "Il tuo referto di laboratorio diventa un report ordinato: valori, sigle, spiegazioni in parole semplici e domande utili per il medico.",
     forWhom: "Hai ricevuto un referto pieno di sigle e valori e vuoi capirlo.",
     href: "/lettura-referti",
@@ -89,9 +89,9 @@ export const CORE_SERVICES: CoreService[] = [
       "Dove si colloca ogni valore rispetto all'intervallo stampato, senza giudizi",
       "Da 3 a 5 domande da fare al tuo medico",
       "La tua guida personale, per preparare il tuo piano con il medico o il farmacista: le letture che riguardano i tuoi esami",
-      "Un report PDF da stampare o mostrare in visita, salvato nella tua area personale",
+      "Un report PDF da stampare o mostrare in visita, salvato nel tuo spazio",
     ],
-    receives: "Un report chiaro nella tua area personale, che resta tuo e che puoi riusare con un medico.",
+    receives: "Un report chiaro nel tuo spazio, che resta tuo e che puoi riusare con un medico.",
     notFor: ["Diagnosi o giudizi sulla tua salute", "Indicazioni su farmaci o terapie", "Immagini diagnostiche, referti istologici o genetici"],
     steps: [
       { title: "Carichi il referto", text: "Un PDF o una foto, dall'area personale." },

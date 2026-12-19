@@ -23,7 +23,7 @@ export function OfferPrice({ item, size = "sm", align = "left", className }: { i
 }
 
 /**
- * «Capisci il tuo referto» in grande: il servizio da cui si parte, automatico, con il referto che diventa report.
+ * «Capisci il referto» in grande: il servizio da cui si parte, automatico, con il referto che diventa report.
  * Nome, frase, tempi e prezzo arrivano dal listino unico.
  */
 export function CapisciFeature({ className }: { className?: string }) {

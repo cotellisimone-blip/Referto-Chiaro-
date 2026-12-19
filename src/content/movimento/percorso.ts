@@ -139,7 +139,7 @@ export const PERCORSO_MOVIMENTO: MovimentoPagina = {
         {
           p: "Dopo ogni uscita, trenta secondi: quanti minuti, che attività, quanta fatica da 0 a 10, se hai fatto forza o equilibrio, e i passi del giorno se li conti. Il diario calcola i minuti della settimana, quante settimane hai raggiunto i 150, i giorni di forza e la fatica media, e disegna il grafico.",
         },
-        { vai: { href: "/area-personale/diari/movimento", titolo: "Apri il diario del movimento", testo: "Nell'area personale, gratis. C'è anche un account di prova con un mese di esempio." } },
+        { vai: { href: "/area-personale/diari/movimento", titolo: "Apri il diario del movimento", testo: "Nel tuo spazio, gratis. C'è anche un account di prova con un mese di esempio." } },
         { vai: { href: "/diari/movimento", titolo: "Preferisci la carta?", testo: "Il diario da stampare e la guida in cinque passi." } },
       ],
     },

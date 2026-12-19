@@ -293,6 +293,8 @@ async function purgeHealthData(tx: Parameters<Parameters<typeof withSystem>[0]>[
   await tx.query("DELETE FROM reminders WHERE user_id = $1", [userId]);
   await tx.query("DELETE FROM diary_entries WHERE user_id = $1", [userId]);
   await tx.query("DELETE FROM family_profiles WHERE user_id = $1", [userId]);
+  // 19/12/2026: gli indirizzi per le notifiche sul telefono (senza promemoria non servono più).
+  await tx.query("DELETE FROM push_subscriptions WHERE user_id = $1", [userId]);
 }
 
 /**

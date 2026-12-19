@@ -31,7 +31,7 @@ export const metadata: Metadata = {
  * Sezione 2 «Lettura referti» (15/11/2026 sera, Simone: lettura dei referti e medici separate). Il servizio a pagamento
  * del sito: apertura menta, la prova da toccare, i tre passi, che cosa ricevi, i limiti detti chiaro, e il ponte verso
  * la sezione 3 quando serve un medico.
- * 17/11/2026 (20 interventi, punto 1): è l'unica pagina del servizio. La vecchia /referti («Capisci il tuo referto»)
+ * 17/11/2026 (20 interventi, punto 1): è l'unica pagina del servizio. La vecchia /referti («Capisci il referto»)
  * reindirizza qui e ha portato con sé che cosa include, le domande prima di cominciare, il conteggio delle visite e,
  * nel profilo vetrina, la lista d'attesa. «Carica un referto» porta al caricamento (punto 2), non a un'altra pagina.
  */

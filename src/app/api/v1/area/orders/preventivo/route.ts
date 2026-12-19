@@ -6,7 +6,7 @@ import { mediciEnabled } from "@/lib/medici";
 import { fraseMetodi } from "@/lib/payments/metodi";
 import { domandeRefertoCents, GARANZIA_PRIMO_REFERTO, pacchettoDisplay, pacchettoEnabled, rimborsoEnabled } from "@/domain/convenienza";
 
-/** Prezzo di «Capisci il tuo referto» per l'utente collegato: primo referto in promozione o prezzo standard. */
+/** Prezzo di «Capisci il referto» per l'utente collegato: primo referto in promozione o prezzo standard. */
 export async function GET(req: Request) {
   const g = await requireUser();
   if ("response" in g) return g.response;

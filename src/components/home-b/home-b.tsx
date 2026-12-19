@@ -188,8 +188,12 @@ export function HomeB() {
       </section>
 
       {/* 2 · Il percorso: i passi 1–3; la guida personale arriva con il referto (passo 3) */}
-      <section className="hb-sec" aria-label="Il percorso">
+      <section className="hb-sec" aria-labelledby="hb-percorso-t">
         <div className="hb-wrap">
+          {/* 19/12/2026 (accessibilità): un titolo per chi usa il lettore di schermo, così le tessere (h3) non saltano un livello. */}
+          <h2 id="hb-percorso-t" className="sr-only">
+            Il percorso, passo per passo
+          </h2>
           <div className="hb-grid hb-g-path">
             <div className="hb-cell hb-c1" id="passo-1">
               <Link className="hb-tile hb-t-wide hb-k-pr" href={HOME_B_LINKS.fattiConoscere} data-track="home-passo-1">

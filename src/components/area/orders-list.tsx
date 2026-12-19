@@ -14,7 +14,7 @@ interface Order {
   createdAt: string;
 }
 
-export const SERVICE_NAME: Record<Order["service"], string> = { essenziale: "Capisci il tuo referto", completo: "Capisci più referti", "secondo-parere": "Secondo parere specialistico", videoconsulto: "Videoconsulto con medico generalista", pacchetto3: "Pacchetto da 3 referti", "famiglia-anno": "Piano Famiglia, un anno", "famiglia-mese": "Piano Famiglia, un mese" };
+export const SERVICE_NAME: Record<Order["service"], string> = { essenziale: "Capisci il referto", completo: "Capisci più referti", "secondo-parere": "Secondo parere specialistico", videoconsulto: "Videoconsulto con medico generalista", pacchetto3: "Pacchetto da 3 referti", "famiglia-anno": "Piano Famiglia, un anno", "famiglia-mese": "Piano Famiglia, un mese" };
 
 export function OrdersList() {
   const [orders, setOrders] = useState<Order[] | null>(null);

@@ -133,6 +133,12 @@ export default function SeguiUnGenitorePage() {
                     <p>
                       Il piano costa {fam.amount} l’anno, oppure {fam.monthPass} per un mese, senza rinnovo automatico. Serve quando vuoi tenere le carte del genitore nel tuo spazio.
                     </p>
+                    {/* 19/12/2026 (persone simulate): chi legge il prezzo trova subito dove cominciare, senza scorrere tabella ed esempio. */}
+                    <p className="mt-3">
+                      <Link prefetch={false} href="/famiglia#piano" className="link font-bold" data-testid="genitore-piano-subito">
+                        Attiva il piano o provalo un mese
+                      </Link>
+                    </p>
                   </div>
                   <div className="ge-piano">
                     <table className="ge-confronto">

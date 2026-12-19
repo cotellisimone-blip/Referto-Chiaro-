@@ -6,7 +6,7 @@ import { mediciEnabled, videoconsultoEnabled } from "@/lib/medici";
 
 /**
  * CTA contestuale nelle guide e nel glossario: prima la risposta utile, poi UNA proposta pertinente, senza fretta.
- * Esami di laboratorio → «Capisci il tuo referto». Esami per immagini ed endoscopie (spesso con una diagnosi
+ * Esami di laboratorio → «Capisci il referto». Esami per immagini ed endoscopie (spesso con una diagnosi
  * o un'indicazione già ricevuta) → «Secondo parere». Sempre l'alternativa di parlarne con un medico.
  */
 const PROCEDURAL = new Set(["immagini", "endoscopie"]);
@@ -37,7 +37,7 @@ function copy(id: "capisci" | "secondo-parere", prices: boolean): { title: strin
 }
 
 /**
- * Senza medici (src/lib/medici.ts): per gli esami di laboratorio resta «Capisci il tuo referto», senza l'alternativa
+ * Senza medici (src/lib/medici.ts): per gli esami di laboratorio resta «Capisci il referto», senza l'alternativa
  * del videoconsulto; per esami per immagini ed endoscopie (che «Capisci» non legge) la proposta è lo strumento gratuito
  * con le domande da portare al proprio medico, già aperto sull'esame della guida.
  */

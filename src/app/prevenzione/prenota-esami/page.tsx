@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 const PASSI = [
   { icon: ListChecks, title: "Guardi gli esami di base", text: "L'elenco per la tua età, da cui partire con il tuo medico. Gli esami li decidi con lui." },
-  { icon: FlaskConical, title: "Prenoti in un laboratorio partner", text: "Vicino a te, al prezzo del laboratorio. Un pacchetto di esami di base costa di solito tra 65 e 80 €." },
+  { icon: FlaskConical, title: "Prenoti in un laboratorio partner", text: "Vicino a te, al prezzo del laboratorio. Un pacchetto di esami di base costa di solito tra 30 e 80 €, secondo la città e il laboratorio." },
   { icon: FileCheck2, title: "Il referto arriva già spiegato", text: "La prima lettura del referto è inclusa: niente da caricare." },
 ];
 

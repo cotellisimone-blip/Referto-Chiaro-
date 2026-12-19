@@ -76,7 +76,7 @@ const PAY_FAQ_ALL = [
   ],
   [
     "Posso passare da un servizio all'altro?",
-    "Sì: i documenti che hai già caricato restano nella tua area personale e non li ricarichi. Se inizi con «Capisci il tuo referto» e poi vuoi parlarne con un medico, riparti da dove eri.",
+    "Sì: i documenti che hai già caricato restano nel tuo spazio e non li ricarichi. Se inizi con «Capisci il referto» e poi vuoi parlarne con un medico, riparti da dove eri.",
   ],
   [
     "Come pago?",
@@ -337,7 +337,7 @@ export default function PrezziPage() {
           {medici ? null : <PrestoMedico className="mt-8" />}
           {upgrade && prices && videoconsultoEnabled() ? (
             <p className="mt-4 rounded-2xl bg-mist px-5 py-4 text-lg text-ink">
-              Hai già usato «Capisci il tuo referto»? Per parlarne con un medico
+              Hai già usato «Capisci il referto»? Per parlarne con un medico
               ti scaliamo quanto pagato per il referto:{" "}
               {formatEuro(upgradeCostCents("capisci", "parla-con-un-medico"))}.
             </p>

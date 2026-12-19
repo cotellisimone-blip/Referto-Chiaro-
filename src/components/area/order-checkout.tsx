@@ -279,7 +279,7 @@ export function OrderCheckout({ orderId }: { orderId: string }) {
 
       {order.status === "cancelled" || order.status === "refunded" ? (
         <section className="mt-6 rounded-[var(--radius-lg)] border border-line bg-paper p-5 text-[1.0625rem] text-ink-soft sm:p-7" role="status">
-          <p>{order.status === "cancelled" ? "Ordine annullato: nessun addebito." : order.refundRequestedAt ? "Ordine rimborsato, come promesso. Il report resta nella tua area personale." : "Ordine rimborsato."}</p>
+          <p>{order.status === "cancelled" ? "Ordine annullato: nessun addebito." : order.refundRequestedAt ? "Ordine rimborsato, come promesso. Il report resta nel tuo spazio." : "Ordine rimborsato."}</p>
           <Link href={back} className="btn btn-secondary mt-4">
             {backLabel}
           </Link>

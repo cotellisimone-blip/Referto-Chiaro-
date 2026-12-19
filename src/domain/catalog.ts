@@ -23,7 +23,7 @@ export interface Service {
 export const SERVICES: Service[] = [
   {
     id: "essenziale",
-    name: "Capisci il tuo referto",
+    name: "Capisci il referto",
     tagline: "Una spiegazione leggibile di un referto.",
     priceLabel: formatEuro(orderAmountCents("essenziale")),
     priceNote: PRICE_NOTE,

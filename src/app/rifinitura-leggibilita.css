@@ -623,3 +623,24 @@
     height: 84px;
   }
 }
+
+/* 19/12/2026 (accessibilità vera, riflusso a 320 px con «Aa» acceso): parole lunghe come «Elettroencefalogramma» o
+   «albumina/creatinina» nei titoli uscivano dallo schermo e la pagina scorreva di lato (11 pagine su 576). Sul telefono
+   le parole troppo lunghe vanno a capo con il trattino; sopra i 30rem non cambia nulla. */
+@media (max-width: 30rem) {
+  :root main :is(h1, h2, h3, h4) { hyphens: auto; overflow-wrap: break-word; }
+  :root main :is(p, li, dd, dt, figcaption, summary, blockquote) { overflow-wrap: anywhere; }
+}
+
+/* 19/12/2026 (accessibilità): contrasti e bersagli trovati dal giro su tutte le pagine (visione scura, «Aa», 320 px). */
+/* I pulsanti degli strumenti (.ss-btn) in visione scura: testo bianco su menta chiara (1,56:1). Ora testo scuro (11:1). */
+:root[data-theme="dark"] .ss-btn:not(.ss-btn-line) { color: #061a22; }
+/* Il mini grafico della home: con «Aa» su un telefono da 320 px i cinque punti erano larghi 20 px, sotto i 24 px minimi.
+   Lì il grafico resta da leggere (il valore è scritto accanto) e non si tocca. */
+@media (max-width: 22.5rem) {
+  :root[data-size="large"] .hb-and-tap { display: none; }
+}
+/* Il pulsante «Carica il tuo primo referto» della pagina Referti non va più a capo fuori dallo schermo. */
+@media (max-width: 30rem) {
+  :root .tm .tm-btn { max-width: 100%; white-space: normal; text-align: center; }
+}

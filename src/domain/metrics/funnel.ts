@@ -134,7 +134,7 @@ export const FUNNEL_LABELS: Record<string, string> = {
   "pdp-download": "Punto di Partenza: scheda scaricata o stampata",
   "pdp-to-referto": "Punto di Partenza → «Capisci» (primo referto)",
   "pdp-to-medico": "Punto di Partenza → «Parla con un medico»",
-  "visita-capisci": "Visite a «Capisci il tuo referto»",
+  "visita-capisci": "Visite a «Capisci il referto»",
   "visita-medico": "Visite a «Parla con un medico»",
   "visita-parere": "Visite a «Secondo parere»",
   "esempio-completato": "Esempio di Capisci completato (report visto)",
